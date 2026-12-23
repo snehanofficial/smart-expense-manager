@@ -2,3 +2,9 @@ packages:
   - 'client'
   - 'server'
   - 'shared/contracts'
+
+allowBuilds:
+  '@prisma/client': true
+  '@prisma/engines': true
+  esbuild: true
+  prisma: true

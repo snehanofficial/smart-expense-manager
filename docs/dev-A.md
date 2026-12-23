@@ -1,287 +1,228 @@
-# Dev-A Implementation Plan (Frontend)
+# Smart Expense Manager ---Dev-A End-to-End Module Ownership Plan
 
-## Role and ownership
+## 1. Role and ownership
 
-**Developer:** Dev-A\
-**Responsibility:** React frontend only.\
-**Owned directory:** `client/**`
+**Developer:** Dev-A  
+**Ownership model:** End-to-end feature/module ownership.  
+**Owned feature modules:** Identity & Account, Transactions, and Budget Management.
 
-Dev-A builds the complete user interface and connects it to the API
-contract agreed in `foundations.md`.
+Dev-A owns each assigned module from the user interface through the API, business rules, persistence, validation, tests, and module documentation. Dev-A is not a frontend-only developer.
 
-## Mandatory instructions
+### 1.1 Assigned modules
 
-1.  Read `PROJECT_PLAN.md`, `SPEC.md`, `ARCHITECTURE.md`, `TASKS.md`,
-    and `foundations.md` before starting.
-2.  Complete the four phases in order. Do not skip ahead.
-3.  Work only inside `client/**`. Do not edit `server/**`, Prisma
-    schema, backend migrations, or backend implementation.
-4.  Do not invent API response fields. Use the contract documented by
-    Dev-B and agreed in `foundations.md`.
-5.  If an endpoint or response field is missing, create a clear
-    integration note and ask for the contract to be agreed. Do not make
-    assumptions that will break integration.
-6.  Do not implement AI, OCR, voice, prediction, or other future-release
-    features in the MVP.
-7.  Use synthetic development data only.
-8.  Keep forms accessible, responsive, and validated.
-9.  Use decimal-safe handling for money. Do not introduce floating-point
-    rounding errors in financial displays or calculations.
-10. Do not commit `.env`, secrets, credentials, or real financial data.
-11. Use JavaScript only: `.js` and `.jsx` files. Do not create TypeScript,
-    `.ts`, `.tsx`, `tsconfig` files, interfaces, or type-only abstractions.
-12. Use shadcn/ui configured with the Radix base (`--base radix` and
-    `components.json` with `"tsx": false`). Do not mix Base UI components
-    into this project.
-13. Use the Better Auth React client for registration, login, logout, and
-    session state. Do not create custom authentication HTTP requests or
-    store session tokens in browser storage.
-14. Use TanStack Query for server state, Axios for the `/api/v1` API,
-    React Hook Form + Zod for forms, and Sonner for transient feedback.
+| Module ID | Module | Functional requirements | End-to-end responsibility |
+|---|---|---|---|
+| A-01 | Identity & Account | FR-01 | Registration, sign-in/out, session state, protected access, account profile/preferences, Better Auth integration |
+| A-02 | Transactions | FR-02, FR-03 | Expense, income, categories, transaction history, filters, CRUD and transaction read services |
+| A-03 | Budget Management | FR-04 | Overall monthly budgets, category budgets, utilization, remaining amount, budget history and budget read services |
 
-## Git and phase execution protocol
+### 1.2 Owned code areas
 
-For every phase:
+- `client/src/features/auth/**`
+- `client/src/features/transactions/**` (including expense, income, category and history subfeatures)
+- `client/src/features/budgets/**`
+- `server/src/modules/identity/**`
+- `server/src/modules/transactions/**`
+- `server/src/modules/budgets/**`
+- Tests belonging to the above modules in the agreed client/server test locations.
+- Module contract documentation for Identity, Transactions and Budgets under `docs/contracts/`.
 
-1.  Check the current branch and `git status`.
-2.  Confirm there are no unrelated changes. Do not overwrite uncommitted
-    work.
-3.  Implement only the current phase tasks.
-4.  Run Oxlint, Prettier checks, the production build, and relevant tests.
-    There is no TypeScript or type-checking step.
-5.  Review the diff and confirm all changed files are inside
-    `client/**`.
-6.  Stage only intended files.
-7.  Automatically create a local commit after the phase passes.
-8.  Report commit hash, changed files, checks, and known limitations.
-9.  Ask the user for permission to proceed to the next phase.
-10. Wait for explicit approval before continuing.
+### 1.3 Shared frontend platform ownership
 
-Commit messages: -
-`feat(dev-a): build frontend foundation and app shell` -
-`feat(dev-a): implement authentication and transaction screens` -
-`feat(dev-a): implement budgets and analytics UI` -
-`feat(dev-a): complete dashboard and frontend integration`
+Dev-A also maintains the frontend platform required by all feature owners:
 
-Do not push automatically. Do not create empty commits. If tests fail,
-fix the phase or report the blocker; do not mark it complete. Never
-amend or rewrite existing commits without permission.
+- `client/src/app/**` (providers, route registry, layouts, authenticated shell and navigation).
+- `client/src/components/ui/**` (shadcn/ui components using the Radix base).
+- `client/src/components/common/**` (shared, domain-neutral UI components).
+- `client/src/lib/api-client.js`, `client/src/lib/auth-client.js`, and shared frontend utilities.
+- Tailwind tokens, global styles, React Router setup, TanStack Query provider, React Hook Form/Zod setup, and the global Sonner toaster.
 
-At the end of each phase, use this exact gate:
+Dev-B consumes these shared components and providers. Dev-B owns its feature-specific pages, components, hooks and query definitions.
 
-**"Dev-A Phase \[number\] is complete and committed as `[commit hash]`.
-Checks passed: \[checks\]. Do you approve proceeding to Dev-A Phase
-\[next number\]?"**
+### 1.4 Data and schema ownership
 
-## Phase 1 --- Frontend foundation and application shell
+Dev-A owns the application model definitions and business rules for:
 
-### Tasks
+- Better Auth configuration and the application-specific extension of the Better Auth user model.
+- Better Auth `User`, `Session`, `Account` and `Verification` integration (do not create a parallel password or session system).
+- `Category`, `Expense`, `Income`, `MonthlyBudget` and `CategoryBudget` models and their module-level relations.
 
--   [ ] Inspect the existing `client/` project and preserve useful work.
--   [ ] Set up React + Vite with the JavaScript template only if not already configured.
--   [ ] Configure Tailwind CSS and global styles.
--   [ ] Initialize shadcn/ui with the Radix base (`pnpm dlx shadcn@latest init -t vite -b radix`); set `tsx: false` in `components.json`.
--   [ ] Use the generated shadcn/ui components as the primary component system and Radix primitives as their accessible interaction foundation.
--   [ ] Configure React Router.
--   [ ] Create the agreed feature-oriented folder structure.
--   [ ] Create reusable layout components: app shell, navigation,
-    header, page container.
--   [ ] Add the required shadcn/ui components (button, input, select, dialog, alert dialog, card, badge, table, skeleton, progress, dropdown, sheet, form/field, and tooltip) rather than re-creating them from scratch.
--   [ ] Add Lucide React icons where icons improve clarity; do not use emoji as interface icons.
--   [ ] Create a shared Axios client for `/api/v1`, configured with the agreed API base URL and `withCredentials: true`.
--   [ ] Create the Better Auth React client in `client/src/lib/auth-client.js`; keep auth requests separate from the Axios business API client.
--   [ ] Configure a consistent API error-handling approach.
--   [ ] Configure TanStack Query (`QueryClientProvider`) for server state, caching, mutations, and query invalidation.
--   [ ] Configure React Hook Form with `zodResolver` for forms.
--   [ ] Add a global Sonner toaster for transient success/error feedback; persistent budget alerts remain in the notifications module.
--   [ ] Create responsive public and authenticated layout shells.
--   [ ] Add placeholder route pages for dashboard, transactions, income,
-    budgets, analytics, and notifications.
--   [ ] Add a consistent design system for spacing, typography, colors,
-    and form states.
--   [ ] Do not build backend code or mock a permanent API
-    implementation.
+The Prisma schema file is shared. Dev-A may edit only the model blocks and relation fields belonging to the modules listed above. Migration generation/application is serialized by the Foundation/Integration owner according to `foundations.md`; do not independently create competing migration histories.
 
-### Acceptance criteria
+## 2. Mandatory engineering rules
 
--   Frontend starts locally.
--   Routes render inside the common application shell.
--   Navigation adapts to mobile and desktop.
--   Reusable UI components are available.
--   API client reads configuration from environment variables.
--   No files outside `client/**` are modified.
+1. Read `PROJECT_PLAN.md`, `SPEC.md`, `ARCHITECTURE.md`, `TASKS.md`, `foundations.md`, and the current module contracts before implementation.
+2. Work end-to-end inside the assigned module boundaries. Do not restrict work to `client/**`.
+3. Do not edit Dev-B-owned feature modules: Analytics, Notifications/Budget Alerts, or Dashboard.
+4. Do not edit Dev-B-owned server platform files such as the Express composition root, global middleware, logger, environment loader, or Prisma client setup. Request a change through the shared integration process when required.
+5. Use public module contracts for cross-module reads and writes. Do not import another module's private repository or access its tables directly.
+6. Dev-A owns the authoritative contracts for Identity, Transactions and Budgets. Publish request/response examples, validation rules, service interfaces and error behavior before Dev-B integrates against them.
+7. Keep authentication in Better Auth. Do not implement custom password hashing, session persistence, duplicate `/api/v1/auth/*` endpoints, or browser-stored tokens.
+8. Use JavaScript only (`.js` and `.jsx`). Do not add TypeScript, `.ts`, `.tsx`, `tsconfig`, interfaces or type-only abstractions.
+9. Use the selected stack: React, Vite, shadcn/ui with Radix, React Router, TanStack Query, Axios, React Hook Form, Zod, Sonner, Express 5, Prisma and PostgreSQL.
+10. Validate writes in the UI and again on the server with Zod. Client validation is not a security boundary.
+11. Persist money using Decimal/Numeric and return monetary API values as decimal strings. Do not use binary floating-point for persisted money calculations.
+12. Enforce ownership using the verified Better Auth session. Never trust a client-provided `userId`.
+13. Use synthetic development data only. Never commit `.env`, credentials, tokens, secrets or real financial data.
+14. Do not implement Release 2/3 AI, OCR, voice, prediction or other deferred features in the MVP.
 
-### Checks and commit
+## 3. Cross-module interfaces Dev-A must provide
 
--   Run Oxlint, Prettier check, and the frontend production build.
--   Run available component tests.
--   Inspect responsive layouts at narrow and wide widths.
--   Review `git diff` and ownership boundary.
--   Commit: `feat(dev-a): build frontend foundation and app shell`.
--   Stop and ask permission before Phase 2.
+### 3.1 Transaction read interface
 
-## Phase 2 --- Authentication and transaction management UI
+Dev-A must expose documented read-only service functions for Dev-B's Analytics and Dashboard modules. The exact function names may be finalized during Foundations, but the interface must support:
 
-### Authentication tasks
+- Expense totals for a user and date range.
+- Expense totals grouped by category and date period.
+- Income totals for a user and date range.
+- Recent transactions for a user, with a safe result limit.
+- Category labels/types needed to present summaries.
 
--   [ ] Configure the Better Auth React client using the agreed API base URL.
--   [ ] Build registration page with name, email, and password fields.
--   [ ] Build login page.
--   [ ] Validate auth form inputs with Zod and React Hook Form.
--   [ ] Register with `authClient.signUp.email(...)`.
--   [ ] Sign in with `authClient.signIn.email(...)`.
--   [ ] Read the current session/user through `authClient.useSession()` or `authClient.getSession()`.
--   [ ] Implement protected route behavior based on Better Auth session state.
--   [ ] Implement logout with `authClient.signOut()`.
--   [ ] Handle loading, expired sessions, and unauthorized API responses.
--   [ ] Keep cookies/session credentials managed by Better Auth; do not store tokens in localStorage, sessionStorage, or custom client state.
+The functions must enforce user scope internally and return decimal-safe values. Dev-B must not query Dev-A-owned tables through private repositories.
 
-### Expense tasks
+### 3.2 Budget read interface
 
--   [ ] Build expense list/history page.
--   [ ] Build add expense form.
--   [ ] Build edit expense form.
--   [ ] Build delete confirmation.
--   [ ] Include amount, date, category, and description.
--   [ ] Add category and date-range filters.
--   [ ] Add description search if supported by the API.
--   [ ] Add sorting and pagination if supported by the API.
--   [ ] Show validation and server error messages.
+Dev-A must expose a read-only budget snapshot for a user and selected month, including overall limit, category limits, actual eligible spend, utilization and remaining amounts. Dev-B's Dashboard and Budget Alerts modules consume this interface.
 
-### Income tasks
+### 3.3 Budget-alert integration hook
 
--   [ ] Build income history page.
--   [ ] Build add/edit income forms.
--   [ ] Support monthly allowance and other income sources.
--   [ ] Display amount, date, source/category, and description according
-    to the API contract.
--   [ ] Add date filtering if supported.
+After an expense or budget mutation commits successfully, Dev-A must call the agreed public integration interface owned by Dev-B's Notifications module:
 
-### Acceptance criteria
+`recalculateForFinancialChange({ userId, affectedMonths, affectedCategoryIds, reason })`
 
--   A user can register, log in, and log out through the Better Auth React client and Express handler.
--   The current session is read from Better Auth; protected pages require a valid session.
--   No duplicate `/api/v1/auth/*` authentication endpoints or client-managed tokens are introduced.
--   Expense and income screens support all agreed CRUD operations.
--   Forms display server validation errors clearly.
--   Loading, empty, and error states are implemented.
--   No backend files are modified.
+The call must include both old and new affected periods/categories for edits. Dev-A must not create notification records or duplicate threshold rules. The payload and failure/retry behavior are agreed in `foundations.md` before integration.
 
-### Checks and commit
+## 4. Phase execution plan
 
--   Run lint, build, and frontend tests.
--   Test Better Auth registration, login, session restoration, logout, and expired-session handling against the available backend or agreed API test environment.
--   Test expense and income forms with valid and invalid data.
--   Review changed files.
--   Commit:
-    `feat(dev-a): implement authentication and transaction screens`.
--   Stop and ask permission before Phase 3.
+Dev-A and Dev-B work on different module folders and may progress in parallel after the shared contracts are approved. Do not wait for another developer to finish an entire layer. Use fixtures/mocks that match the agreed module contract while a dependency is still being implemented.
 
-## Phase 3 --- Budget and analytics experience
+### Phase 1 --- Frontend platform and Identity & Account module (A-01)
 
-### Budget UI tasks
+#### Platform tasks
 
--   [ ] Build monthly budget overview.
--   [ ] Build overall monthly budget create/edit form.
--   [ ] Build category budget create/edit controls.
--   [ ] Add month selector.
--   [ ] Display category budget utilization.
--   [ ] Display remaining budget and overspending states.
--   [ ] Warn visually when category allocations exceed the overall
-    budget, based on API data or agreed rules.
--   [ ] Handle months with no budget configured.
+- [ ] Inspect existing files and preserve useful implementation.
+- [ ] Set up React + Vite with the JavaScript template if needed.
+- [ ] Configure Tailwind CSS and global design tokens.
+- [ ] Initialize shadcn/ui with the Radix base and set `tsx: false` in `components.json`.
+- [ ] Configure React Router, TanStack Query, Axios, React Hook Form + Zod, and Sonner.
+- [ ] Build the shared app shell, navigation, layouts, common loading/empty/error states and responsive page container.
+- [ ] Create the shared Axios client for `/api/v1` with credentials enabled; keep Better Auth requests on its own client.
+- [ ] Create the Better Auth React client in `client/src/lib/auth-client.js`.
 
-### Analytics UI tasks
+#### Identity module tasks
 
--   [ ] Build weekly/monthly analytics page.
--   [ ] Add period selector.
--   [ ] Display weekly and monthly spending summaries.
--   [ ] Build category-wise doughnut/pie chart.
--   [ ] Build weekly spending bar chart.
--   [ ] Build monthly trend chart if the API provides the required data.
--   [ ] Display textual chart legends and accessible summaries.
--   [ ] Display highest-spending category and average daily spend if
-    provided.
--   [ ] Handle empty periods and incomplete historical data.
+- [ ] Implement registration, sign-in and sign-out screens using shadcn/Radix components.
+- [ ] Integrate `authClient.signUp.email(...)`, `authClient.signIn.email(...)`, `authClient.signOut()`, and session helpers/hooks.
+- [ ] Implement session-aware authenticated routes and loading/expired-session states.
+- [ ] Configure the Better Auth server integration in `server/src/modules/identity/**` using the Prisma adapter.
+- [ ] Export the Better Auth mount function and session middleware for the Express composition root; coordinate mount order with Dev-B.
+- [ ] Support the agreed account profile/preferences fields, including currency only where included in the accepted contract.
+- [ ] Add module-level Zod validation where application-owned profile endpoints exist.
+- [ ] Add tests for registration, login, logout, session restoration, invalid credentials, protected routes and user isolation.
+- [ ] Publish `docs/contracts/identity.md`.
 
-### Notifications UI tasks
+#### Acceptance criteria
 
--   [ ] Build in-app notification list/panel.
--   [ ] Display overall and category budget alerts.
--   [ ] Show read/unread states.
--   [ ] Implement mark-as-read actions using the agreed endpoints.
--   [ ] Add notification count/indicator.
+- [ ] A user can register, sign in, restore a session, access protected pages and sign out using Better Auth.
+- [ ] No duplicate custom authentication endpoints or client-managed tokens exist.
+- [ ] Auth cookies, trusted origins and server-side session validation work in the agreed local environment.
+- [ ] Shared frontend platform is usable by both developers.
+- [ ] Identity tests pass.
 
-### Acceptance criteria
+### Phase 2 --- Transactions module (A-02)
 
--   Budget forms use the agreed API payloads.
--   Utilization values shown in the UI match backend values.
--   Analytics charts match the returned summary data.
--   Alerts are understandable and can be marked as read.
--   Empty and error states are present.
--   No backend files are modified.
+#### End-to-end tasks
 
-### Checks and commit
+- [ ] Define/maintain Category, Expense and Income model blocks and relations in the agreed Prisma schema.
+- [ ] Implement default expense categories and income sources; support the category contract agreed for MVP.
+- [ ] Implement category listing and type/ownership validation.
+- [ ] Implement expense create, list, get, update and delete endpoints.
+- [ ] Implement income create, list, get, update and delete endpoints.
+- [ ] Implement amount/date/category/description Zod schemas on the server and matching React Hook Form schemas in the UI.
+- [ ] Enforce authenticated user ownership in every query and mutation.
+- [ ] Implement date range, category and description filters; add sorting/pagination according to the agreed API contract.
+- [ ] Build expense and income list/history pages, add/edit forms, delete confirmations and category selectors.
+- [ ] Implement loading, empty, validation, server-error and success states using Sonner only for transient feedback.
+- [ ] Expose the transaction read interface defined in Section 3 for Analytics and Dashboard.
+- [ ] Publish `docs/contracts/transactions.md` with endpoints, payloads, responses, filters and read-service interfaces.
 
--   Run lint, build, and frontend tests.
--   Test chart rendering with empty, small, and larger datasets.
--   Test budget and notification flows against the API.
--   Check keyboard navigation and responsive behavior.
--   Commit: `feat(dev-a): implement budgets and analytics UI`.
--   Stop and ask permission before Phase 4.
+#### Acceptance criteria
 
-## Phase 4 --- Dashboard, integration, and frontend release readiness
+- [ ] Expense and income CRUD work from the UI through PostgreSQL and back.
+- [ ] Invalid amounts, dates, categories and malformed payloads are rejected by the server.
+- [ ] Cross-user read/update/delete attempts cannot access another user's data.
+- [ ] Editing/deleting transactions updates persisted records and the read-service results.
+- [ ] All transaction module tests pass.
 
-### Dashboard tasks
+### Phase 3 --- Budget Management module (A-03)
 
--   [ ] Build the dashboard using the agreed dashboard endpoint.
--   [ ] Display total income.
--   [ ] Display total expenses.
--   [ ] Display balance.
--   [ ] Display savings.
--   [ ] Display monthly budget progress.
--   [ ] Display recent transactions.
--   [ ] Display category-wise spending visualization.
--   [ ] Display latest budget alerts.
--   [ ] Add a quick-add expense action.
--   [ ] Clearly label the period and currency for financial totals.
+#### End-to-end tasks
 
-### Integration tasks
+- [ ] Define/maintain MonthlyBudget and CategoryBudget model blocks and constraints.
+- [ ] Implement get, create and update operations for one overall monthly budget per user/month.
+- [ ] Implement create/update/retrieval of category budgets linked to the selected month.
+- [ ] Validate category ownership/type and the agreed rule when category allocations exceed the overall budget.
+- [ ] Calculate actual spend, utilization and remaining budget using decimal-safe operations and transaction read services.
+- [ ] Keep historical month budgets independent.
+- [ ] Build monthly budget overview, month selector, overall budget form and category budget editor.
+- [ ] Display category utilization, remaining budget, overspending and no-budget states.
+- [ ] Expose the budget snapshot interface defined in Section 3.2.
+- [ ] Call the agreed Notifications integration hook after successful budget changes; do not implement alert threshold logic in this module.
+- [ ] Publish `docs/contracts/budgets.md`.
 
--   [ ] Connect all frontend pages to the real API.
--   [ ] Remove temporary mock data from production paths.
--   [ ] Ensure mutations refresh affected dashboard, history, budget,
-    and analytics data.
--   [ ] Handle network failures and expired sessions.
--   [ ] Verify consistent navigation and route behavior.
--   [ ] Check all API request and response fields against the agreed
-    contract.
--   [ ] Add accessible labels, focus states, and useful empty states.
--   [ ] Verify mobile, tablet, and desktop layouts.
+#### Acceptance criteria
 
-### Acceptance criteria
+- [ ] Monthly and category budgets work end-to-end.
+- [ ] Utilization and remaining amounts match the underlying transactions.
+- [ ] Historical month budgets remain separate.
+- [ ] Budget allocation policy is enforced consistently.
+- [ ] Dashboard/Alerts can consume the published budget snapshot without private database access.
+- [ ] All budget module tests pass.
 
--   A student can complete the full frontend journey: register, sign in,
-    add income, set budgets, record expenses, review analytics, and view
-    dashboard.
--   The dashboard displays all four required financial figures.
--   UI values agree with the backend responses.
--   No feature depends on hard-coded sample data.
--   Frontend production build passes.
--   No files outside `client/**` are modified.
+### Phase 4 --- Dev-A integration and release readiness
 
-### Checks and commit
+- [ ] Integrate the three owned modules with the shared app and server composition roots through the agreed registration interfaces.
+- [ ] Verify authentication protects all private module endpoints.
+- [ ] Verify transaction mutations refresh transaction, budget, analytics and dashboard queries through agreed invalidation events/contracts.
+- [ ] Verify expense create/update/delete and budget edits invoke the notification recalculation hook with all affected periods/categories.
+- [ ] Remove temporary mock data from production paths.
+- [ ] Run unit, API/integration and module end-to-end tests.
+- [ ] Verify responsive layouts, keyboard access, labels, focus states and all loading/empty/error/success states.
+- [ ] Run Oxlint, Prettier check and production builds for all owned client/server workspaces.
+- [ ] Review all changed files and confirm no Dev-B-owned feature files were modified.
+- [ ] Update module contracts and known limitations.
 
--   Run lint, all frontend tests, and production build.
--   Perform end-to-end smoke tests against the integrated backend.
--   Review accessibility and responsive behavior.
--   Review `git diff` and confirm no secrets or unrelated files.
--   Commit: `feat(dev-a): complete dashboard and frontend integration`.
--   Report known integration gaps and the commit hash.
--   Ask the user whether Dev-A work is approved for integration/review.
+#### Acceptance criteria
 
-## Dev-A completion definition
+- [ ] Identity, Transactions and Budgets each pass their own end-to-end acceptance criteria.
+- [ ] Dev-B can integrate using only the public contracts and interfaces.
+- [ ] No cross-module private repository/table access has been introduced.
+- [ ] All checks pass and the full Dev-A-owned modules are ready for integration review.
 
-Dev-A is complete when all four phases are committed, the frontend
-builds successfully, all seven MVP functional areas are represented in
-the UI, and the full primary user journey works against the agreed API.
+## 5. Git, commits and phase gates
+
+For each phase:
+
+1. Check the branch and `git status`; preserve unrelated changes.
+2. Implement only the current owned module/platform scope.
+3. Run Oxlint, Prettier, production build, unit tests and relevant integration tests.
+4. Review the diff for ownership boundaries, secrets and generated clutter.
+5. Stage only intended files and create a local commit after checks pass.
+6. Do not push, amend, rebase, reset or rewrite history without permission.
+7. Report commit hash, module(s), changed files, tests, contracts published and blockers.
+8. Stop at the phase gate and obtain approval before starting the next phase.
+
+Suggested commits:
+
+- `feat(dev-a): establish frontend platform and identity module`
+- `feat(dev-a): deliver end-to-end transactions module`
+- `feat(dev-a): deliver end-to-end budget management module`
+- `test(dev-a): complete owned module integration and hardening`
+
+At each gate use:
+
+**"Dev-A Phase [number] is complete and committed as `[commit hash]`. Modules delivered: [modules]. Checks passed: [checks]. Do you approve proceeding to Dev-A Phase [next number]?"**
+
+## 6. Dev-A completion definition
+
+Dev-A is complete when Identity & Account, Transactions, and Budget Management work end-to-end; their UI, API, business rules, data models, validation, tests and contracts are complete; the public read/integration interfaces are available to Dev-B; and the shared frontend platform is stable for all modules.

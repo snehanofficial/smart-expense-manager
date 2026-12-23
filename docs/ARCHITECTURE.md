@@ -1,4 +1,4 @@
-# System Architecture
+# Smart Expense Manager ---System Architecture
 
 ## 1. Architecture overview
 
@@ -93,28 +93,23 @@ Prisma adapter documentation before implementation.
 ## 3. Repository structure
 
 ``` text
-expense-manager/
+smart-expense-manager/
 ├── client/
 │   ├── public/
 │   └── src/
-│       ├── app/
+│       ├── app/                    # Dev-A: shared app shell and route registry
 │       │   ├── router/
 │       │   └── providers/
 │       ├── components/
-│       │   ├── ui/                 # shadcn/ui components (Radix base)
-│       │   ├── common/
-│       │   ├── layout/
-│       │   ├── dashboard/
-│       │   ├── transactions/
-│       │   ├── budgets/
-│       │   └── charts/
+│       │   ├── ui/                 # Dev-A: shadcn/ui components (Radix base)
+│       │   └── common/             # Dev-A: domain-neutral shared components
 │       ├── features/
-│       │   ├── auth/
-│       │   ├── expenses/
-│       │   ├── income/
-│       │   ├── budgets/
-│       │   ├── analytics/
-│       │   └── notifications/
+│       │   ├── auth/             # Dev-A: Identity & Account
+│       │   ├── transactions/    # Dev-A: expenses, income, categories, history
+│       │   ├── budgets/         # Dev-A: monthly/category budget management
+│       │   ├── analytics/      # Dev-B: analytics & reporting
+│       │   ├── notifications/  # Dev-B: budget alerts & notification center
+│       │   └── dashboard/      # Dev-B: financial dashboard
 │       ├── hooks/
 │       ├── lib/
 │       │   ├── auth-client.js
@@ -127,27 +122,27 @@ expense-manager/
 │   │   ├── schema.prisma
 │   │   └── migrations/
 │   └── src/
-│       ├── config/
+│       ├── config/                # Dev-B: environment and logger configuration
 │       │   ├── env.js
 │       │   └── logger.js
-│       ├── lib/
-│       │   ├── auth.js
+│       ├── lib/                  # Dev-B: shared Prisma client and utilities
 │       │   └── prisma.js
-│       ├── middleware/
-│       │   ├── require-session.js
-│       │   └── validate.js
+│       ├── middleware/           # Dev-B: domain-neutral middleware
+│       │   ├── error-handler.js
+│       │   ├── validate.js
+│       │   └── security.js
 │       ├── modules/
-│       │   ├── users/
-│       │   ├── expenses/
-│       │   ├── income/
-│       │   ├── categories/
-│       │   ├── budgets/
-│       │   ├── analytics/
-│       │   └── notifications/
-│       ├── utils/
-│       ├── app.js
-│       └── server.js
+│       │   ├── identity/         # Dev-A: Better Auth/session integration
+│       │   ├── transactions/     # Dev-A: expenses, income, categories
+│       │   ├── budgets/          # Dev-A: monthly/category budgets
+│       │   ├── analytics/        # Dev-B: weekly/monthly/category reporting
+│       │   ├── notifications/    # Dev-B: threshold alerts and notification APIs
+│       │   └── dashboard/        # Dev-B: summary aggregation
+│       ├── utils/                 # Dev-B: domain-neutral server utilities
+│       ├── app.js                 # Dev-B: composition root; mounts module exports
+│       └── server.js              # Dev-B: server startup
 ├── docs/
+│   ├── contracts/             # Per-module API and internal service contracts
 │   ├── PROJECT_PLAN.md
 │   ├── SPEC.md
 │   ├── ARCHITECTURE.md
@@ -158,44 +153,66 @@ expense-manager/
 └── README.md
 ```
 
-## 4. Backend module responsibilities
+## 4. End-to-end module ownership and boundaries
 
-  -----------------------------------------------------------------------
-  Module                              Responsibility
-  ----------------------------------- -----------------------------------
-  Auth                                Better Auth configuration, Prisma
-                                      adapter, session integration, and
-                                      protected-route middleware; no
-                                      custom password/session implementation
+The project uses vertical feature ownership. Each developer owns both the UI and server implementation of their assigned modules. There is no frontend-only or backend-only developer split.
 
-  Users                               Profile and user preferences
+| Module | Functional requirement | Owner | Client feature | Server module | Data ownership |
+|---|---|---|---|---|---|
+| Identity & Account | FR-01 | Dev-A | `features/auth/**` | `modules/identity/**` | Better Auth schema integration; application-specific User fields |
+| Transactions | FR-02, FR-03 | Dev-A | `features/transactions/**` | `modules/transactions/**` | Category, Expense, Income |
+| Budget Management | FR-04 | Dev-A | `features/budgets/**` | `modules/budgets/**` | MonthlyBudget, CategoryBudget |
+| Analytics & Reporting | FR-05 | Dev-B | `features/analytics/**` | `modules/analytics/**` | Read/aggregation logic; no ownership of transaction source records |
+| Budget Alerts & Notifications | FR-06 | Dev-B | `features/notifications/**` | `modules/notifications/**` | Notification |
+| Dashboard | FR-07 | Dev-B | `features/dashboard/**` | `modules/dashboard/**` | Read-model aggregation; no ownership of source financial records |
 
-  Expenses                            Expense CRUD and filtering
+### 4.1 What end-to-end ownership means
 
-  Income                              Income CRUD and period totals
+The module owner is responsible for all of the following within the module boundary:
 
-  Categories                          Default and user-owned categories
+- User-facing screens, reusable feature components, hooks and query/mutation integration.
+- API routes, controllers, application services and module-specific validation.
+- Prisma model definitions and data integrity rules for models assigned to that module.
+- Authentication/authorization use, ownership checks and safe error behavior.
+- Unit, API/integration and module end-to-end tests.
+- Loading, empty, validation, success and error states.
+- API/internal-service contract documentation and acceptance criteria.
 
-  Budgets                             Monthly and category budget
-                                      management
+A feature is not complete when only its frontend or backend portion is complete.
 
-  Analytics                           Weekly/monthly aggregation and
-                                      category breakdown
+### 4.2 Shared platform ownership
 
-  Notifications                       Budget threshold alerts and read
-                                      state
+| Shared platform | Owner | Files / responsibility |
+|---|---|---|
+| Frontend platform | Dev-A | `client/src/app/**`, `components/ui/**`, `components/common/**`, shared providers/router, shared Axios and Better Auth clients, shared form/query/toast setup |
+| Backend platform | Dev-B | `server/src/app.js`, `server.js`, `config/**`, shared Prisma client, Pino setup, common middleware, health endpoint, router composition and security plumbing |
+| Integration and migrations | Foundations / designated integrator | Root configuration, cross-module contracts, conflict resolution, sequential Prisma migration generation/application and integration gates |
 
-  Shared utilities                    Validation, date ranges, money
-                                      calculations, error handling
-  -----------------------------------------------------------------------
+Dev-B must mount Dev-A's exported Better Auth handler before body parsing and use Dev-A's session middleware for private routes. Dev-A must expose module routers and services without taking ownership of Dev-B's Express composition root.
 
-Recommended module layering:
+### 4.3 Cross-module public interfaces
 
-`Route → Authentication middleware → Validation middleware → Controller → Service → Prisma`
+- Transactions (Dev-A) exposes read-only expense/income aggregations, category metadata and recent transactions for Analytics and Dashboard.
+- Budgets (Dev-A) exposes a read-only budget snapshot for Dashboard and Notifications.
+- Notifications (Dev-B) exposes `recalculateForFinancialChange({ userId, affectedMonths, affectedCategoryIds, reason })`. Transactions/Budgets invoke it after committed changes; Notifications owns threshold rules and Notification writes.
+- Analytics and Dashboard consume published module interfaces. They must not directly access another module's private repository or table.
+- Each owner maintains its own API/service contract under `docs/contracts/`. Contract changes require agreement between the producer and all consumers.
 
-Controllers should handle HTTP concerns. Services should contain
-business rules. Database access should not be duplicated across
-controllers.
+### 4.4 Prisma model and migration boundaries
+
+- Dev-A owns the Better Auth configuration and application User extension, plus Category, Expense, Income, MonthlyBudget and CategoryBudget definitions and their relations.
+- Dev-B owns Notification definition, indexes, deduplication constraints and its relations.
+- Analytics and Dashboard are read/aggregation modules and do not own transaction/budget source models.
+- `schema.prisma` is shared. A module owner edits only its assigned model blocks and relation fields.
+- The integration owner serializes migrations on the integration branch. Never generate concurrent migration histories from diverged schemas. Each module owner supplies the model change and migration verification evidence; the integrator merges and applies migrations in sequence.
+
+### 4.5 Module layering
+
+Within each server module, use a clear internal flow such as:
+
+`Router → Controller → Service → Module repository/data access`
+
+Shared request handling may apply authentication and validation middleware before the route. Controllers handle HTTP details; services own business rules. Cross-module calls must go through documented public service interfaces, not private repositories.
 
 ## 5. Data model
 
@@ -203,6 +220,8 @@ The following is a logical model. Exact fields can be adjusted during
 Prisma implementation.
 
 ### User and Better Auth records
+
+**Owner:** Dev-A (Identity & Account).
 
 Better Auth owns the authentication schema and lifecycle. Generate and
 maintain its required `User`, `Session`, `Account`, and `Verification`
@@ -225,6 +244,7 @@ installed Better Auth version.
 
 ### Category
 
+**Owner:** Dev-A (Transactions).
 -   `id` --- UUID.
 -   `userId` --- nullable for system defaults; set for custom
     categories.
@@ -238,6 +258,7 @@ user. Validate category type before attaching it to a transaction.
 
 ### Expense
 
+**Owner:** Dev-A (Transactions).
 -   `id` --- UUID.
 -   `userId` --- owner.
 -   `categoryId`.
@@ -248,6 +269,7 @@ user. Validate category type before attaching it to a transaction.
 
 ### Income
 
+**Owner:** Dev-A (Transactions).
 -   `id` --- UUID.
 -   `userId` --- owner.
 -   `categoryId` or `source` --- income source.
@@ -258,6 +280,7 @@ user. Validate category type before attaching it to a transaction.
 
 ### MonthlyBudget
 
+**Owner:** Dev-A (Budget Management).
 -   `id` --- UUID.
 -   `userId`.
 -   `month` --- normalized first day of the budget month, or year/month
@@ -269,6 +292,7 @@ Unique constraint: `(userId, month)`.
 
 ### CategoryBudget
 
+**Owner:** Dev-A (Budget Management).
 -   `id` --- UUID.
 -   `userId`.
 -   `monthlyBudgetId`.
@@ -280,6 +304,7 @@ Unique constraint: `(monthlyBudgetId, categoryId)`.
 
 ### Notification
 
+**Owner:** Dev-B (Budget Alerts & Notifications).
 -   `id` --- UUID.
 -   `userId`.
 -   `type` --- e.g. `BUDGET_80`, `BUDGET_90`, `BUDGET_EXCEEDED`.
@@ -315,6 +340,7 @@ Base path: `/api/v1`
 
 ### Authentication
 
+**Module owner:** Dev-A (Identity & Account).
 Better Auth is mounted separately from the versioned financial API.
 
 | Concern | Contract |
@@ -334,7 +360,17 @@ Dev-A and Dev-B must use the same configured base URL and cookie/origin
 settings. The exact Better Auth route internals are provided by the
 library and must not be duplicated in the application API contract.
 
+### Categories
+
+**Module owner:** Dev-A (Transactions).
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/categories` | List system/default and permitted user categories by type |
+
 ### Expenses
+
+**Module owner:** Dev-A (Transactions).
 
   Method   Endpoint          Purpose
   -------- ----------------- ----------------------------------------------
@@ -346,6 +382,8 @@ library and must not be duplicated in the application API contract.
 
 ### Income
 
+**Module owner:** Dev-A (Transactions).
+
   Method   Endpoint        Purpose
   -------- --------------- -----------------------
   GET      `/income`       List income records
@@ -355,6 +393,8 @@ library and must not be duplicated in the application API contract.
   DELETE   `/income/:id`   Delete income
 
 ### Budgets
+
+**Module owner:** Dev-A (Budget Management).
 
   -----------------------------------------------------------------------------------
   Method                  Endpoint                            Purpose
@@ -374,6 +414,8 @@ library and must not be duplicated in the application API contract.
 
 ### Analytics and dashboard
 
+**Module owners:** Dev-B (Analytics & Reporting and Dashboard).
+
   -------------------------------------------------------------------------
   Method                  Endpoint                  Purpose
   ----------------------- ------------------------- -----------------------
@@ -389,6 +431,8 @@ library and must not be duplicated in the application API contract.
   -------------------------------------------------------------------------
 
 ### Notifications
+
+**Module owner:** Dev-B (Budget Alerts & Notifications).
 
   Method   Endpoint                    Purpose
   -------- --------------------------- -----------------------------------

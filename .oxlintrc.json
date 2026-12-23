@@ -8,7 +8,6 @@
   "rules": {
     "no-unused-vars": ["warn", { "argsIgnorePattern": "^_" }],
     "react/react-in-jsx-scope": "off",
-    "react/prop-types": "off",
     "import/no-unassigned-import": "off"
   },
   "settings": {

@@ -1,359 +1,321 @@
-# Development Tasks and Implementation Checklist
+# Smart Expense Manager ---Development Tasks and Module Ownership Tracker
 
 ## 1. How to use this tracker
 
--   Work in the phase order below.
--   Complete and test a task before marking it done.
--   Keep the MVP scope aligned with `SPEC.md`.
--   Do not begin AI enhancements until all P0 tasks and acceptance
-    criteria pass.
+- Work by end-to-end module ownership, not by separating all frontend work from all backend work.
+- Dev-A owns Identity & Account, Transactions, and Budget Management.
+- Dev-B owns Analytics & Reporting, Budget Alerts & Notifications, and Dashboard.
+- A module is complete only when its UI, API, business rules, persistence, validation, tests and contract are complete.
+- Read `foundations.md`, `ARCHITECTURE.md`, `PROJECT_PLAN.md`, and `SPEC.md` before changing shared conventions.
+- Do not begin Release 2/3 features until every P0 module and acceptance criterion passes.
 
 Status legend: `[ ]` Not started · `[x]` Completed · `[~]` In progress
 
-## Phase 0 --- Project setup
-
-### Repository and tooling
-
--   [ ] Create repository and `client/`, `server/`, and `docs/`
-    directories.
--   [ ] Initialize React + Vite using the JavaScript template only.
--   [ ] Initialize Node.js + Express 5 backend using JavaScript ES modules (`"type": "module"`).
--   [ ] Configure Tailwind CSS.
--   [ ] Initialize shadcn/ui with `pnpm dlx shadcn@latest init -t vite -b radix` and set `tsx: false` in `components.json`.
--   [ ] Use Radix primitives through the generated shadcn/ui component layer.
--   [ ] Configure Oxlint and Prettier (do not add TypeScript or `tsconfig`).
--   [ ] Add root README and `.env.example`.
--   [ ] Add development scripts for client and server.
--   [ ] Configure environment-specific settings.
-
-### Database
-
--   [ ] Create PostgreSQL database.
--   [ ] Install and configure Prisma for PostgreSQL.
--   [ ] Configure Better Auth with its Prisma adapter.
--   [ ] Generate Better Auth's required Prisma models with the Better Auth CLI, review them, and add a Prisma migration.
--   [ ] Add application models for categories, expenses, income, budgets, and notifications without duplicating Better Auth auth models.
--   [ ] Configure database connection through environment variables.
--   [ ] Run initial migration.
--   [ ] Add a development seed for default categories.
--   [ ] Verify database connectivity from the API.
-
-**Phase exit:** Both applications start locally and the backend connects
-to PostgreSQL.
-
-## Phase 1 --- Authentication and foundation
-
-### Backend
-
--   [ ] Create Express 5 app and server entry point using JavaScript ES modules.
--   [ ] Validate environment variables with Zod at startup.
--   [ ] Add Helmet, explicit CORS allowlist with credentials, and request-size limits.
--   [ ] Configure Better Auth using its Prisma adapter and the generated auth schema.
--   [ ] Mount `toNodeHandler(auth)` at `/api/auth/*splat` before `express.json()`.
--   [ ] Add centralized error handling and Zod request-validation middleware for `/api/v1`.
--   [ ] Add Pino and `pino-http` with redaction for cookies, authorization headers, passwords, tokens, secrets, and sensitive financial data.
--   [ ] Add authentication middleware using `auth.api.getSession({ headers: fromNodeHeaders(req.headers) })`.
--   [ ] Add ownership/access-control helpers that derive owner IDs from the verified session.
--   [ ] Configure Better Auth authentication rate limits and rate limiting for relevant business API routes.
-
-### Frontend
-
--   [ ] Configure React Router.
--   [ ] Configure the Better Auth React client using the agreed auth base URL.
--   [ ] Build registration and login pages using shadcn/Radix components, React Hook Form, and Zod.
--   [ ] Use `authClient.signUp.email(...)`, `authClient.signIn.email(...)`, `authClient.useSession()` / `getSession()`, and `authClient.signOut()`.
--   [ ] Build protected route handling based on the Better Auth session.
--   [ ] Configure Axios with `withCredentials: true` for the `/api/v1` business API.
--   [ ] Add Sonner for transient success/error feedback; keep field validation errors inline.
-
-### Tests
-
--   [ ] Test Better Auth sign-up, sign-in, session restoration, and sign-out.
--   [ ] Test duplicate email and invalid credentials through Better Auth.
--   [ ] Test protected business API access without a valid session.
--   [ ] Test that users cannot access another user's records.
--   [ ] Test that request logs redact secrets and sensitive fields.
-
-**Phase exit:** Users can register, sign in, sign out, and access protected
-financial endpoints securely through Better Auth.
-
-## Phase 2 --- Categories and financial transactions
-
-### Categories
-
--   [ ] Define default expense categories.
--   [ ] Define income source categories.
--   [ ] Seed default categories.
--   [ ] Implement category listing endpoint.
--   [ ] Validate category type and ownership.
-
-### Expense API
-
--   [ ] Implement create expense.
--   [ ] Implement list expenses.
--   [ ] Implement get expense by ID.
--   [ ] Implement update expense.
--   [ ] Implement delete expense.
--   [ ] Add date-range filter.
--   [ ] Add category filter.
--   [ ] Add description search.
--   [ ] Add sorting and pagination.
--   [ ] Ensure every query is scoped to authenticated user.
-
-### Income API
-
--   [ ] Implement create income.
--   [ ] Implement list income.
--   [ ] Implement get income by ID.
--   [ ] Implement update income.
--   [ ] Implement delete income.
--   [ ] Add date-range filter.
--   [ ] Ensure every query is scoped to authenticated user.
-
-### Frontend
-
--   [ ] Build transaction list/history page.
--   [ ] Build add/edit expense form.
--   [ ] Build delete confirmation.
--   [ ] Build income history page.
--   [ ] Build add/edit income form.
--   [ ] Add category selectors.
--   [ ] Add date and category filters.
--   [ ] Add empty and loading states.
--   [ ] Add success/error feedback.
-
-### Tests
-
--   [ ] Test expense CRUD.
--   [ ] Test income CRUD.
--   [ ] Test invalid and zero/negative amounts.
--   [ ] Test invalid dates and categories.
--   [ ] Test cross-user read/update/delete attempts.
--   [ ] Test filters and pagination.
-
-**Phase exit:** Income and expense records can be managed reliably.
-
-## Phase 3 --- Budget management
-
-### Backend
-
--   [ ] Define monthly budget data model and unique constraint.
--   [ ] Define category budget data model and unique constraint.
--   [ ] Implement get budgets for a month.
--   [ ] Implement create/update monthly budget.
--   [ ] Implement create/update category budget.
--   [ ] Implement monthly spending aggregation.
--   [ ] Implement category spending aggregation.
--   [ ] Calculate utilization percentage.
--   [ ] Calculate remaining budget.
--   [ ] Handle missing budgets and zero budget safely.
--   [ ] Validate category allocations against overall budget policy.
-
-### Frontend
-
--   [ ] Build budgets overview page.
--   [ ] Build monthly budget form.
--   [ ] Build category budget editor.
--   [ ] Display category utilization progress.
--   [ ] Display remaining budget and overspending state.
--   [ ] Add month selector.
--   [ ] Add empty state when no budget exists.
-
-### Tests
-
--   [ ] Test create/update monthly budget.
--   [ ] Test category budget uniqueness.
--   [ ] Test utilization and remaining calculations.
--   [ ] Test month-specific budgets.
--   [ ] Test spending in one category does not affect another category's
-    utilization.
-
-**Phase exit:** Users can manage budgets and see accurate utilization.
-
-## Phase 4 --- Analytics and financial calculations
-
-### Backend
-
--   [ ] Create shared date-range utilities.
--   [ ] Define week start day and timezone policy.
--   [ ] Implement weekly expense summary.
--   [ ] Implement monthly expense summary.
--   [ ] Implement category-wise totals.
--   [ ] Implement category percentages.
--   [ ] Implement average daily spending.
--   [ ] Implement highest-spending category.
--   [ ] Implement previous-period comparison when data exists.
--   [ ] Add dashboard summary calculation service.
--   [ ] Ensure all analytics queries are user-scoped.
-
-### Frontend
-
--   [ ] Build analytics page.
--   [ ] Add weekly/monthly period selector.
--   [ ] Add category doughnut chart.
--   [ ] Add weekly spending bar chart.
--   [ ] Add monthly trend chart.
--   [ ] Add textual totals and chart legends.
--   [ ] Add empty states for periods without transactions.
-
-### Tests
-
--   [ ] Test weekly boundary dates.
--   [ ] Test month/year boundary dates.
--   [ ] Test category totals sum to overall expense total.
--   [ ] Test percentages and rounding.
--   [ ] Compare analytics results with manually calculated fixtures.
-
-**Phase exit:** Weekly/monthly summaries and charts match stored
-transactions.
-
-## Phase 5 --- Budget alerts and notifications
-
-### Backend
-
--   [ ] Define notification model.
--   [ ] Define alert thresholds (suggested defaults: 80%, 90%, over
-    100%).
--   [ ] Implement overall budget threshold evaluation.
--   [ ] Implement category budget threshold evaluation.
--   [ ] Implement duplicate alert prevention.
--   [ ] Re-evaluate alerts after expense create.
--   [ ] Re-evaluate alerts after expense update, including old and new
-    period/category.
--   [ ] Re-evaluate alerts after expense delete.
--   [ ] Implement list notifications.
--   [ ] Implement mark notification as read.
--   [ ] Implement mark all as read.
-
-### Frontend
-
--   [ ] Add notification indicator/count.
--   [ ] Build notifications list or panel.
--   [ ] Display overall/category context in each alert.
--   [ ] Add mark-as-read action.
--   [ ] Display budget warnings on dashboard and budget page.
-
-### Tests
-
--   [ ] Test crossing 80%, 90%, and 100% thresholds.
--   [ ] Test a transaction that jumps over multiple thresholds.
--   [ ] Test duplicate prevention.
--   [ ] Test alerts after editing/deleting expenses.
--   [ ] Test notification ownership and read state.
-
-**Phase exit:** Users receive correct, non-duplicated in-app budget
-warnings.
-
-## Phase 6 --- Dashboard and end-to-end integration
-
-### Backend
-
--   [ ] Finalize dashboard summary endpoint.
--   [ ] Return total income, expenses, balance, and savings.
--   [ ] Return current month budget progress.
--   [ ] Return recent transactions.
--   [ ] Return category summary and latest alerts.
--   [ ] Support a selected period where appropriate.
-
-### Frontend
-
--   [ ] Build dashboard layout.
--   [ ] Add income summary card.
--   [ ] Add expense summary card.
--   [ ] Add balance summary card.
--   [ ] Add savings summary card.
--   [ ] Add budget progress component.
--   [ ] Add category spending chart.
--   [ ] Add recent transactions list.
--   [ ] Add latest alerts.
--   [ ] Add quick-add expense action.
--   [ ] Add responsive navigation and mobile layout.
--   [ ] Add skeleton/loading, empty, and error states.
-
-### Integration
-
--   [ ] Connect all screens to real API data.
--   [ ] Invalidate relevant cached data after mutations.
--   [ ] Verify dashboard values update after adding/editing/deleting
-    transactions.
--   [ ] Verify selected month/period is consistent across pages.
-
-**Phase exit:** The complete student workflow works from registration
-through dashboard and analytics.
-
-## Phase 7 --- Quality assurance and release
-
-### Functional QA
-
--   [ ] Verify every FR-01 through FR-07 acceptance criterion in
-    `SPEC.md`.
--   [ ] Test a new user with no transactions.
--   [ ] Test a user with multiple months of data.
--   [ ] Test large but valid amounts.
--   [ ] Test invalid payloads and missing fields.
--   [ ] Test transaction edits that move records between
-    months/categories.
--   [ ] Test alert behavior after edits and deletions.
-
-### Security QA
-
--   [ ] Verify ownership checks on every private endpoint.
--   [ ] Verify Better Auth owns credential hashing and session persistence; no custom password/session implementation exists.
--   [ ] Verify secrets are not committed.
--   [ ] Verify production Better Auth cookie, trusted-origin, HTTPS, and CORS settings.
--   [ ] Verify Better Auth authentication rate limits and business API rate limiting.
--   [ ] Verify Pino redaction for auth and financial fields.
--   [ ] Verify error responses do not leak internals.
-
-### UI and deployment
-
--   [ ] Test mobile, tablet, and desktop breakpoints.
--   [ ] Check keyboard navigation and form labels.
--   [ ] Check chart labels and color contrast.
--   [ ] Configure production database and environment variables.
--   [ ] Run migrations in deployment environment.
--   [ ] Configure HTTPS.
--   [ ] Create backup and restore procedure.
--   [ ] Add setup, test, and deployment instructions to README.
--   [ ] Prepare demo account/data without using real personal financial
-    information.
-
-**MVP release gate:** All P0 tasks are complete, tests pass, and all 18
-checks in the source requirements checklist are satisfied.
-
-## Phase 8 --- Release 2 enhancements (after MVP)
-
--   [ ] Savings goals with target amount and target date.
--   [ ] Savings goal progress tracking.
--   [ ] CSV export for transactions and reports.
--   [ ] PDF monthly report.
--   [ ] Recurring transaction support.
--   [ ] Pocket-money weekly allowance planner.
--   [ ] PWA installability.
--   [ ] Optional offline transaction draft and later synchronization.
--   [ ] Tamil and English interface support.
--   [ ] Dark mode.
-
-## Phase 9 --- Release 3 intelligence features (after Release 2)
-
--   [ ] Receipt image upload and OCR extraction.
--   [ ] Show extracted amount/date/merchant for user confirmation.
--   [ ] Smart expense category suggestion.
--   [ ] End-of-month expenditure forecast.
--   [ ] Unusual spending detection.
--   [ ] Financial assistant grounded in the user's own records.
--   [ ] Voice-based expense entry with confirmation.
--   [ ] What-if budget simulator.
--   [ ] No-spend challenges and savings nudges.
--   [ ] Explainable financial habit score, if validated and useful.
-
-## Cross-cutting engineering checklist
-
--   [ ] Monetary values use Decimal/Numeric storage and safe
-    calculations.
--   [ ] All private records are user-scoped.
--   [ ] Date/time behavior is consistent.
--   [ ] API validation is enforced server-side.
--   [ ] Errors are handled consistently.
--   [ ] Tests cover core calculations and access control.
--   [ ] No AI feature can silently create or alter a transaction.
+## 2. Shared foundation tasks
+
+**Owner:** Foundations / Integration owner, with Dev-A and Dev-B supplying their platform/module inputs.
+
+- [ ] Confirm two-developer vertical ownership and publish the module matrix.
+- [ ] Initialize/normalize root repository, `client/`, `server/`, and `docs/`.
+- [ ] Confirm JavaScript-only configuration (`.js`, `.jsx`, no TypeScript files/configuration).
+- [ ] Confirm pnpm workspace/scripts and safe `.env.example` placeholders.
+- [ ] Confirm shadcn/ui Radix base and `tsx: false`.
+- [ ] Agree Better Auth base path, client methods, Express 5 handler order, Prisma adapter and session contract.
+- [ ] Agree common API response/error format, date/time policy and decimal-string money serialization.
+- [ ] Agree module public interfaces and API contract locations under `docs/contracts/`.
+- [ ] Agree cross-module boundary rules and the budget-alert recalculation interface.
+- [ ] Agree serialized Prisma schema/migration workflow; do not generate competing migrations on parallel branches.
+- [ ] Agree branch, commit, test, review and integration gates.
+
+### Dev-A shared frontend platform
+
+- [ ] Initialize React + Vite using the JavaScript template.
+- [ ] Configure Tailwind CSS and shadcn/ui with the Radix base (`tsx: false`).
+- [ ] Configure React Router, shared app shell, responsive navigation and route registry.
+- [ ] Configure Axios for `/api/v1`, Better Auth React client, TanStack Query, React Hook Form + Zod and Sonner.
+- [ ] Provide shared shadcn/Radix UI components and domain-neutral common components.
+
+### Dev-B shared backend platform
+
+- [ ] Initialize Node.js ES modules and Express 5 application/server entry points.
+- [ ] Configure Zod environment validation, PostgreSQL and Prisma client.
+- [ ] Configure Pino/pino-http with redaction, Helmet, CORS allowlist, rate limiting and request-size limits.
+- [ ] Provide common error handling, validation middleware, health endpoint and router composition.
+- [ ] Mount Dev-A's exported Better Auth handler before `express.json()` and consume Dev-A's session middleware; do not implement custom authentication.
+
+**Foundation exit:** Both developers can work in their own shared-platform or feature-module paths without editing each other's feature code; the public interfaces and migration workflow are documented.
+
+## 3. Dev-A --- Identity & Account (A-01 / FR-01)
+
+**End-to-end owner:** Dev-A  
+**Client:** `client/src/features/auth/**`  
+**Server:** `server/src/modules/identity/**`  
+**Contract:** `docs/contracts/identity.md`
+
+### UI and client integration
+
+- [ ] Configure Better Auth React client.
+- [ ] Build registration and login pages using shadcn/Radix components.
+- [ ] Validate form fields using React Hook Form + Zod.
+- [ ] Implement sign-up, sign-in, sign-out and current-session loading.
+- [ ] Implement authenticated route behavior, session restoration and expired-session handling.
+- [ ] Add accessible loading, error and success states.
+
+### Server and data
+
+- [ ] Configure Better Auth with the Prisma adapter.
+- [ ] Generate/review the Better Auth auth schema; do not create duplicate password/session models.
+- [ ] Export Better Auth handler mounting and server-side session middleware for the shared Express composition root.
+- [ ] Configure trusted origins and cookie/session behavior through the agreed deployment contract.
+- [ ] Extend the Better Auth user record only for approved application-specific profile fields.
+- [ ] Ensure every private route can derive the authenticated user from verified server context.
+
+### Tests and acceptance
+
+- [ ] Test registration, duplicate email, login success/failure, session restoration and logout.
+- [ ] Test protected route behavior and unauthenticated business API access.
+- [ ] Test that authentication secrets/cookies are not exposed in logs.
+- [ ] Publish the identity contract and integration instructions.
+
+**Exit:** Better Auth works end-to-end; no custom parallel auth implementation exists.
+
+## 4. Dev-A --- Transactions (A-02 / FR-02 and FR-03)
+
+**End-to-end owner:** Dev-A  
+**Client:** `client/src/features/transactions/**`  
+**Server:** `server/src/modules/transactions/**`  
+**Models:** Category, Expense, Income  
+**Contract:** `docs/contracts/transactions.md`
+
+### UI and client integration
+
+- [ ] Build expense history/list page.
+- [ ] Build add/edit expense form and delete confirmation.
+- [ ] Build income history/list page and add/edit forms.
+- [ ] Add category selectors and date/category/type filters.
+- [ ] Add description search, sorting and pagination where agreed.
+- [ ] Implement loading, empty, validation, network-error and success states.
+- [ ] Connect all forms and lists to the real `/api/v1` endpoints using Axios and TanStack Query.
+
+### Server, data and business rules
+
+- [ ] Define category, expense and income model blocks, relations and indexes.
+- [ ] Seed default expense categories and income sources using synthetic/default data.
+- [ ] Implement category listing and category type/availability validation.
+- [ ] Implement expense create/list/get/update/delete endpoints.
+- [ ] Implement income create/list/get/update/delete endpoints.
+- [ ] Add date range, category and description filters, sorting and pagination as agreed.
+- [ ] Validate amount, date, category/source and description with server-side Zod.
+- [ ] Enforce user ownership on every read/update/delete query.
+- [ ] Store amounts as Decimal/Numeric and serialize as decimal strings.
+- [ ] Expose read-only transaction aggregate and recent-transaction services for Analytics and Dashboard.
+- [ ] Invoke the agreed budget-alert recalculation interface after successful expense mutations, passing both old/new affected scopes on edits.
+
+### Tests and acceptance
+
+- [ ] Test expense and income CRUD end-to-end.
+- [ ] Test invalid, zero, negative and high-precision amounts.
+- [ ] Test invalid dates, categories, and cross-user record IDs.
+- [ ] Test filters, sorting, pagination and empty history.
+- [ ] Test transaction read services against known fixtures.
+- [ ] Verify edits/deletions change totals and downstream budget snapshots.
+- [ ] Publish the transaction API and service contract.
+
+**Exit:** Expense and income workflows work end-to-end and provide stable read interfaces to Dev-B.
+
+## 5. Dev-A --- Budget Management (A-03 / FR-04)
+
+**End-to-end owner:** Dev-A  
+**Client:** `client/src/features/budgets/**`  
+**Server:** `server/src/modules/budgets/**`  
+**Models:** MonthlyBudget, CategoryBudget  
+**Contract:** `docs/contracts/budgets.md`
+
+### UI and client integration
+
+- [ ] Build monthly budget overview and month selector.
+- [ ] Build overall monthly budget create/edit form.
+- [ ] Build category budget editor.
+- [ ] Display actual spend, utilization, remaining amount and overspending states.
+- [ ] Warn when category allocations exceed the overall budget according to the agreed product policy.
+- [ ] Implement no-budget, loading, validation and error states.
+
+### Server, data and business rules
+
+- [ ] Define monthly/category budget model blocks and unique constraints.
+- [ ] Implement create/update/retrieve monthly and category budgets.
+- [ ] Enforce one overall budget per user/month and one category budget per budget/category.
+- [ ] Calculate eligible spend, utilization and remaining amount using decimal-safe operations.
+- [ ] Keep historical month budgets independent.
+- [ ] Define safe behavior for absent/zero budgets and category allocation overflow.
+- [ ] Expose a read-only budget snapshot service for Dashboard and Notifications.
+- [ ] Invoke Dev-B's budget-alert recalculation hook after successful budget changes.
+
+### Tests and acceptance
+
+- [ ] Test budget creation/update and uniqueness constraints.
+- [ ] Test month/year boundaries and historical months.
+- [ ] Test overall/category utilization and remaining amounts.
+- [ ] Test zero/missing budgets and category allocation policy.
+- [ ] Test that category spending affects only the correct category budget.
+- [ ] Publish the budget API and read-service contract.
+
+**Exit:** Budget management works end-to-end and exposes a stable snapshot to Dev-B.
+
+## 6. Dev-B --- Analytics & Reporting (B-01 / FR-05)
+
+**End-to-end owner:** Dev-B  
+**Client:** `client/src/features/analytics/**`  
+**Server:** `server/src/modules/analytics/**`  
+**Contract:** `docs/contracts/analytics.md`
+
+### UI and client integration
+
+- [ ] Build weekly/monthly analytics page and period selector.
+- [ ] Build category-wise doughnut/pie chart.
+- [ ] Build weekly spending bar chart.
+- [ ] Build monthly trend chart.
+- [ ] Display textual totals, percentages, average daily spend and highest category where data exists.
+- [ ] Provide accessible chart legends and empty/partial-history states.
+- [ ] Connect the page to analytics endpoints using TanStack Query.
+
+### Server and calculations
+
+- [ ] Consume Dev-A's published transaction read services; do not query private transaction repositories.
+- [ ] Implement weekly and monthly expense summary APIs.
+- [ ] Implement category totals and percentages.
+- [ ] Implement average daily expense and highest-spending category.
+- [ ] Implement previous-period comparisons when data exists.
+- [ ] Enforce the shared timezone, week-start and month-boundary policy.
+- [ ] Ensure queries are user-scoped and monetary values are decimal-safe.
+
+### Tests and acceptance
+
+- [ ] Test empty and populated periods.
+- [ ] Test week/year/month boundaries and timezone behavior.
+- [ ] Test category totals reconcile to the overall total.
+- [ ] Test percentages, rounding and previous-period comparisons.
+- [ ] Test charts using small and larger datasets.
+- [ ] Publish analytics endpoint and aggregation contract.
+
+**Exit:** Analytics UI and API reconcile with underlying transactions and pass end-to-end tests.
+
+## 7. Dev-B --- Budget Alerts & Notifications (B-02 / FR-06)
+
+**End-to-end owner:** Dev-B  
+**Client:** `client/src/features/notifications/**`  
+**Server:** `server/src/modules/notifications/**`  
+**Model:** Notification  
+**Contract:** `docs/contracts/notifications.md`
+
+### UI and client integration
+
+- [ ] Build notification list/panel.
+- [ ] Display overall/category alert context and read/unread states.
+- [ ] Add unread notification count/indicator.
+- [ ] Implement mark-as-read and mark-all-as-read actions.
+- [ ] Use Sonner only for transient action feedback; persistent alerts must come from the Notifications API.
+
+### Server, data and business rules
+
+- [ ] Define Notification model, ownership, indexes and deduplication key.
+- [ ] Consume Dev-A's budget snapshot and expose `recalculateForFinancialChange(...)`.
+- [ ] Implement overall and category threshold evaluation (suggested defaults 80%, 90%, over 100%).
+- [ ] Recalculate after expense/income and budget changes using authoritative server data.
+- [ ] Handle threshold jumps, edits moving periods/categories, and deletions reducing utilization.
+- [ ] Prevent duplicate alerts for the same user/period/scope/category/threshold.
+- [ ] Implement list, mark-read and mark-all-read endpoints.
+- [ ] Enforce notification ownership.
+
+### Tests and acceptance
+
+- [ ] Test 80%, 90% and over-100% threshold crossings.
+- [ ] Test a mutation that crosses multiple thresholds.
+- [ ] Test duplicate prevention and idempotent recalculation.
+- [ ] Test expense create/update/delete and budget update integration.
+- [ ] Test user isolation and notification read state.
+- [ ] Publish the alert recalculation and notification API contracts.
+
+**Exit:** Correct, non-duplicated alerts are persisted and visible end-to-end.
+
+## 8. Dev-B --- Dashboard (B-03 / FR-07)
+
+**End-to-end owner:** Dev-B  
+**Client:** `client/src/features/dashboard/**`  
+**Server:** `server/src/modules/dashboard/**`  
+**Contract:** `docs/contracts/dashboard.md`
+
+### UI and client integration
+
+- [ ] Build dashboard layout and financial summary cards.
+- [ ] Display total income, total expenses, balance and savings.
+- [ ] Display monthly budget progress and remaining budget.
+- [ ] Display recent transactions.
+- [ ] Display category-wise spending visualization.
+- [ ] Display latest budget alerts/notifications.
+- [ ] Add quick-add expense navigation/action.
+- [ ] Clearly label selected period and currency.
+- [ ] Implement skeleton/loading, empty, error and no-budget states.
+
+### Server and aggregation
+
+- [ ] Implement `GET /api/v1/dashboard/summary`.
+- [ ] Compose from public transaction, budget, analytics and notification services.
+- [ ] Do not duplicate calculations or query another module's private tables.
+- [ ] Return income, expenses, balance and MVP savings for the selected period.
+- [ ] Return budget progress, recent transactions, category summary and latest alerts.
+- [ ] Enforce session ownership and decimal-string money serialization.
+
+### Tests and acceptance
+
+- [ ] Test a new account with no transactions or budgets.
+- [ ] Test multiple months of data and selected periods.
+- [ ] Reconcile dashboard totals against Transactions and Analytics.
+- [ ] Reconcile budget progress against Budget Management.
+- [ ] Verify latest alerts against Notifications.
+- [ ] Publish dashboard response contract.
+
+**Exit:** Dashboard works end-to-end and shows all mandatory financial figures accurately.
+
+## 9. Shared integration and release checklist
+
+- [ ] Confirm every module contract is published and version-aligned.
+- [ ] Confirm all private endpoints use Better Auth session context.
+- [ ] Confirm no module directly reads/writes another module's private repositories or data.
+- [ ] Confirm transaction/budget mutations trigger alert recalculation.
+- [ ] Confirm mutations invalidate/refetch affected TanStack Query data.
+- [ ] Run module unit tests, API/integration tests and full Playwright user journey.
+- [ ] Test mobile, tablet and desktop layouts, keyboard access, labels and focus states.
+- [ ] Test empty accounts, malformed requests, high-precision money and date boundaries.
+- [ ] Run Oxlint, Prettier and production builds.
+- [ ] Verify Pino redaction, CORS, Better Auth cookies/trusted origins, rate limits and error handling.
+- [ ] Verify migrations are sequential and reproducible from a clean database.
+- [ ] Verify `.env`, secrets, credentials and real financial data are not committed.
+- [ ] Confirm all FR-01 through FR-07 acceptance criteria in `SPEC.md` pass.
+
+**MVP release gate:** Every assigned module passes its end-to-end acceptance criteria and all original P0 requirements pass together.
+
+## 10. Later releases (not part of MVP)
+
+### Release 2
+
+- [ ] Savings goals and progress tracking.
+- [ ] CSV/PDF report export.
+- [ ] Recurring transactions.
+- [ ] Pocket-money weekly allowance planner.
+- [ ] PWA installability and optional offline drafts/synchronization.
+- [ ] Tamil/English interface and dark mode.
+
+### Release 3
+
+- [ ] Receipt image upload and OCR extraction with user confirmation.
+- [ ] Smart expense category suggestion.
+- [ ] End-of-month spending forecast.
+- [ ] Unusual spending detection.
+- [ ] Financial assistant grounded in the user's own data.
+- [ ] Voice-based expense entry with confirmation.
+- [ ] What-if budget simulator.
+- [ ] No-spend challenges and savings nudges.
+- [ ] Explainable financial habit score, if validated and useful.
+
+Later-release tasks must be assigned to the same module owners unless the project owner explicitly changes the ownership matrix.

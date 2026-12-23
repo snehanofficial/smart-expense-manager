@@ -14,10 +14,10 @@ For UI work, read `DESIGN.md` for direction and `docs/DESIGN_SYSTEM.md` for comp
 
 ## Strict ownership boundaries
 
-| Area | Owner | Allowed paths |
-| --- | --- | --- |
-| Frontend | **Dev-A** | `client/**` only |
-| Backend | **Dev-B** | `server/**` only |
+| Area              | Owner           | Allowed paths                                                           |
+| ----------------- | --------------- | ----------------------------------------------------------------------- |
+| Frontend          | **Dev-A**       | `client/**` only                                                        |
+| Backend           | **Dev-B**       | `server/**` only                                                        |
 | Shared foundation | **Foundations** | Root config, `shared/contracts/**`, `docs/**`, `AGENTS.md`, `DESIGN.md` |
 
 - Dev-A must **never** edit `server/**`, Prisma schema, or migrations.
@@ -49,6 +49,7 @@ git worktree add ../sem-dev-b -b dev-b/mvp HEAD
 ```
 
 Commit rules:
+
 - Use conventional commits (e.g. `feat(dev-a): ...`, `feat(dev-b): ...`, `chore(foundation): ...`).
 - Run `pnpm lint`, `pnpm format:check`, `pnpm test`, and `pnpm build` (for frontend changes) before committing.
 - Never push, force-push, amend, or rewrite history automatically without explicit user approval.

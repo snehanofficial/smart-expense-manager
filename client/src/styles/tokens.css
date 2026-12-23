@@ -1,0 +1,125 @@
+/* Authoritative design tokens from DESIGN.md — Ledgerline Dark Finance */
+:root {
+  /* Core brand & semantic colors */
+  --primary: #c8dd8a;
+  --on-primary: #171b12;
+  --primary-hover: #d5e7a0;
+  --primary-pressed: #b6cc79;
+  --primary-disabled: #89966a;
+  --on-primary-disabled: #171b12;
+
+  --secondary: #3ccf98;
+  --on-secondary: #071b12;
+
+  --success: #61d6a7;
+  --on-success: #071b12;
+  --warning: #f0c779;
+  --on-warning: #211a0b;
+  --danger: #ef8e88;
+  --on-danger: #261010;
+  --danger-hover: #f5a19b;
+  --danger-pressed: #d97873;
+  --danger-disabled: #80504d;
+  --info: #8eb8ee;
+  --on-info: #101c2a;
+
+  /* Dark surface hierarchy */
+  --background: #0b0e0c;
+  --surface: #1d211e;
+  --surface-raised: #252a26;
+  --surface-sunken: #121613;
+  --surface-hover: #2c322d;
+  --surface-pressed: #303831;
+  --surface-selected: #353d2d;
+
+  /* Text colors */
+  --on-surface: #f0f3ec;
+  --on-surface-secondary: #c0c7bb;
+  --on-surface-muted: #aab2a5;
+  --on-surface-disabled: #858d80;
+
+  /* Borders & overlays */
+  --border-subtle: #3b433c;
+  --border-default: #4a544b;
+  --border-strong: #657064;
+  --border-focus: #c8dd8a;
+  --overlay: #000000a6;
+  --scrim: #000000b8;
+
+  /* Semantic containers */
+  --success-container: #18382b;
+  --warning-container: #3b301b;
+  --danger-container: #3f2424;
+  --info-container: #1c2d40;
+
+  /* Charts */
+  --chart-grid: #343b35;
+  --chart-neutral: #858d82;
+
+  /* shadcn semantic aliases mapped to Ledgerline tokens */
+  --foreground: var(--on-surface);
+  --card: var(--surface);
+  --card-foreground: var(--on-surface);
+  --popover: var(--surface-raised);
+  --popover-foreground: var(--on-surface);
+  --primary-foreground: var(--on-primary);
+  --secondary-foreground: var(--on-secondary);
+  --muted: var(--surface-raised);
+  --muted-foreground: var(--on-surface-muted);
+  --accent: var(--surface-selected);
+  --accent-foreground: var(--on-surface);
+  --destructive: var(--danger);
+  --destructive-foreground: var(--on-danger);
+  --border: var(--border-subtle);
+  --input: var(--border-default);
+  --ring: var(--border-focus);
+  --sidebar: var(--surface);
+  --sidebar-foreground: var(--on-surface);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--on-primary);
+  --sidebar-accent: var(--surface-selected);
+  --sidebar-accent-foreground: var(--on-surface);
+  --sidebar-border: var(--border-subtle);
+  --sidebar-ring: var(--border-focus);
+
+  /* Typography */
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  /* Radii */
+  --radius-none: 0px;
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+  --radius: var(--radius-sm);
+
+  /* Spacing & dimensions */
+  --page-gutter-mobile: 16px;
+  --page-gutter-laptop: 24px;
+  --page-gutter-desktop: 32px;
+  --section-gap: 24px;
+  --section-gap-large: 32px;
+  --card-padding: 16px;
+  --card-padding-large: 20px;
+  --control-height: 40px;
+  --control-height-touch: 44px;
+  --sidebar-width: 232px;
+  --sidebar-collapsed-width: 72px;
+  --header-height: 64px;
+  --content-max-width: 1600px;
+
+  /* Elevation */
+  --shadow-dialog: 0 16px 48px rgba(0, 0, 0, 0.32);
+
+  /* Motion */
+  --motion-state-change: 120ms ease-out;
+  --motion-control-press: 80ms ease-out;
+  --motion-surface-enter: 220ms cubic-bezier(0.2, 0, 0, 1);
+  --motion-surface-exit: 160ms cubic-bezier(0.3, 0, 1, 1);
+  --motion-dialog-enter: 180ms cubic-bezier(0.2, 0, 0, 1);
+  --motion-dialog-exit: 120ms ease-in;
+  --motion-progress-update: 400ms ease-in-out;
+  --motion-toast-enter: 180ms ease-out;
+}

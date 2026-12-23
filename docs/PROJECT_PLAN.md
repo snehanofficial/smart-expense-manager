@@ -1,4 +1,4 @@
-# Smart Personal Expense and Budget Management System
+# Smart Expense Manager ---Smart Personal Expense and Budget Management System
 
 ## Project Plan
 
@@ -135,63 +135,44 @@ These may be considered after the core system is stable.
 
 `Register → Sign in → Add income → Set budget → Record expenses → Review dashboard/analytics → Adjust spending`
 
-## 6. Functional workstreams
+## 6. Functional workstreams and end-to-end owners
 
-  -----------------------------------------------------------------------
-  Workstream              Deliverables            Priority
-  ----------------------- ----------------------- -----------------------
-  Foundation              Project setup,          P0
-                          database,               
-                          authentication,         
-                          authorization           
+| Workstream / module | Deliverables | Owner | Priority |
+|---|---|---|---|
+| Identity & Account | Better Auth registration/login/logout, session, protected access and account preferences | Dev-A | P0 |
+| Transactions | Expense/income CRUD, categories, history, filters and transaction read services | Dev-A | P0 |
+| Budget Management | Monthly/category budgets, utilization, remaining amounts and budget snapshot | Dev-A | P0 |
+| Analytics & Reporting | Weekly/monthly summaries, category breakdowns, metrics and charts | Dev-B | P0 |
+| Budget Alerts & Notifications | Threshold evaluation, persistent in-app notifications, deduplication and read state | Dev-B | P0 |
+| Dashboard | Income, expenses, balance, savings, budget progress, recent activity and alerts | Dev-B | P0 |
+| Frontend platform | React/Vite app shell, shared components, providers, routing and shared client utilities | Dev-A (shared platform) | P0 |
+| Backend platform | Express bootstrap, Prisma client, environment/security middleware, Pino logging and router composition | Dev-B (shared platform) | P0 |
+| Foundation/integration | Shared contracts, schema migration sequencing, integration gates and cross-module coordination | Foundations / integrator | P0 |
+| Quality | Each owner tests their modules end-to-end; both participate in full workflow and release QA | Dev-A + Dev-B | P0 |
+| Enhancements | Export, savings goals, recurring transactions and mobile improvements | Assigned module owner; later approval | P1 |
+| Intelligence | OCR, prediction, assistant and anomaly detection | Assigned module owner; later approval | P2 |
 
-  Transactions            Expense and income      P0
-                          CRUD, categories,       
-                          history                 
+### 6.1 Ownership rule
 
-  Budgeting               Monthly and category    P0
-                          budgets, utilization    
-                          calculations            
+Dev-A and Dev-B own complete vertical modules, not separate frontend and backend layers. The owner of a module delivers its UI, API, validation, business rules, persistence changes, tests, documentation and acceptance criteria. Each owner maintains the authoritative contract for their module under `docs/contracts/`.
 
-  Analytics               Weekly/monthly          P0
-                          summaries, category     
-                          breakdowns              
-
-  Alerts                  Threshold evaluation    P0
-                          and in-app              
-                          notifications           
-
-  Dashboard               Financial summary,      P0
-                          budget progress, recent 
-                          activity                
-
-  Quality                 Validation, security,   P0
-                          responsive UI, testing  
-
-  Enhancements            Export, savings goals,  P1
-                          recurring transactions  
-
-  Intelligence            OCR, prediction,        P2
-                          assistant, anomaly      
-                          detection               
-  -----------------------------------------------------------------------
+Cross-module dependencies use documented public service interfaces. Transactions/Budgets (Dev-A) provide read-only data services to Analytics/Dashboard (Dev-B). Notifications (Dev-B) provides the budget-alert recalculation interface invoked by Dev-A after relevant financial mutations. Dashboard composes public services and does not duplicate calculations or query private repositories.
 
 ## 7. Implementation phases
 
-### Phase 1 --- Foundation
+### Phase 1 --- Shared platform and Identity foundation
 
--   Initialize frontend and backend projects.
--   Configure environment variables and database connection.
--   Define Prisma schema and run initial migration.
--   Configure Better Auth with its Prisma adapter and generated auth schema.
--   Mount the Better Auth Express handler and integrate server-side session lookup.
--   Add authorization middleware and user-scoped database access.
--   Add common error handling and request validation.
+-   Dev-A establishes the shared frontend platform and delivers Identity & Account end-to-end.
+-   Dev-B establishes the shared backend platform: Express 5, environment validation, Prisma client, Pino, security middleware and router composition.
+-   Dev-A configures Better Auth with its Prisma adapter and exports the handler/session contract.
+-   Dev-B mounts the Better Auth handler in the Express composition root before body parsing and consumes Dev-A's session middleware.
+-   Foundations coordinates schema/migration sequencing and confirms the module contracts.
 
-**Exit condition:** A user can securely create an account, sign in, and
-access only their own protected profile.
+**Exit condition:** The shared client/server platforms are available, and a user can securely register, sign in, restore a session, sign out and access only their own protected resources.
 
-### Phase 2 --- Financial transactions
+### Phase 2 --- Transactions module (Dev-A)
+
+**End-to-end owner:** Dev-A (UI, API, schema, validation, tests and contract).
 
 -   Implement expense create/read/update/delete.
 -   Implement income create/read/update/delete.
@@ -202,7 +183,9 @@ access only their own protected profile.
 **Exit condition:** Transactions persist correctly and are isolated by
 user.
 
-### Phase 3 --- Budget system
+### Phase 3 --- Budget Management module (Dev-A)
+
+**End-to-end owner:** Dev-A (UI, API, schema, calculations, tests and contract).
 
 -   Implement one overall monthly budget per user and month.
 -   Implement category budgets linked to a month.
@@ -214,7 +197,9 @@ user.
 **Exit condition:** Budget utilization is accurate for current and
 historical months.
 
-### Phase 4 --- Analytics
+### Phase 4 --- Analytics & Reporting module (Dev-B)
+
+**End-to-end owner:** Dev-B (UI, API, aggregation, tests and contract). This module consumes Dev-A's transaction read services.
 
 -   Implement weekly and monthly aggregation endpoints.
 -   Implement category totals and percentage breakdowns.
@@ -224,7 +209,9 @@ historical months.
 **Exit condition:** Dashboard and analytics use the same trusted
 calculation rules.
 
-### Phase 5 --- Budget monitoring and alerts
+### Phase 5 --- Budget Alerts & Notifications module (Dev-B)
+
+**End-to-end owner:** Dev-B (UI, API, Notification model, threshold rules, tests and contract). This module consumes Dev-A's budget snapshot.
 
 -   Evaluate overall and category budget utilization after transaction
     changes.
@@ -235,18 +222,21 @@ calculation rules.
 **Exit condition:** Alerts are generated correctly on create, update,
 and delete operations.
 
-### Phase 6 --- Dashboard and integration
+### Phase 6 --- Dashboard module (Dev-B) and cross-module integration
+
+**End-to-end owner:** Dev-B (UI, API, composition, tests and contract). Dashboard consumes the public services of the other modules.
 
 -   Display total income, expenses, balance, and savings.
 -   Add budget progress, recent transactions, category chart, and
     alerts.
 -   Add loading, empty, and error states.
--   Integrate all frontend pages with the API.
+-   Dev-B composes the dashboard from public Transactions, Budgets, Analytics and Notifications services.
+-   Both developers integrate and verify the complete user journey across their owned modules.
 
 **Exit condition:** A user can complete the full primary journey without
 manual calculations.
 
-### Phase 7 --- Quality and release
+### Phase 7 --- Joint quality and release
 
 -   Test authorization and cross-user access.
 -   Test financial calculations and date boundaries.
@@ -347,8 +337,12 @@ in `SPEC.md`.
 
 ## 11. Definition of done
 
-A feature is complete only when: - Its UI and API work together. -
-Server-side validation is implemented. - Ownership/authorization is
-enforced. - Loading, empty, success, and error states are handled. -
-Relevant tests pass. - It works at mobile and desktop widths. - It is
-documented sufficiently for another developer to run and maintain it.
+A feature is complete only when its named module owner has delivered the complete vertical slice:
+
+- UI and API work together against the real contract.
+- Business rules, server-side validation and authorization are implemented.
+- Required data model changes are integrated through the migration process.
+- Unit, API/integration and relevant end-to-end tests pass.
+- Loading, empty, success and error states are handled.
+- Responsive behavior is verified at mobile and desktop widths.
+- The module contract and setup/test notes are documented.

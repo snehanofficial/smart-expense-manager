@@ -1,8 +1,8 @@
-# Product and Software Requirements Specification
+# Smart Expense Manager ---Product and Software Requirements Specification
 
 ## 1. Document purpose
 
-This document defines the requirements for CD05, a Smart Personal
+This document defines the requirements for a Smart Personal
 Expense and Budget Management System for college students. It separates
 requirements stated in the project brief from implementation decisions
 proposed for the MVP.
@@ -48,7 +48,12 @@ goals are a later enhancement.
 
 ## 5. Functional requirements
 
+**Module ownership note:** Owners listed below are accountable end-to-end across client and server implementation. Ownership assigns delivery responsibility only; it does not remove, weaken or change any requirement or acceptance criterion. See `foundations.md` and `ARCHITECTURE.md` for module boundaries and public interface rules.
+
 ### FR-01 --- User registration and login
+**End-to-end module owner:** Dev-A — Identity & Account.
+
+
 
 **Priority:** P0
 
@@ -67,6 +72,9 @@ User A cannot read, update, or delete User B's records by changing an
 ID.
 
 ### FR-02 --- Expense management
+**End-to-end module owner:** Dev-A — Transactions.
+
+
 
 **Priority:** P0
 
@@ -92,6 +100,9 @@ it from totals and recalculates budget utilization. - Invalid amounts,
 dates, and categories are rejected by the server.
 
 ### FR-03 --- Income management
+**End-to-end module owner:** Dev-A — Transactions.
+
+
 
 **Priority:** P0
 
@@ -112,6 +123,9 @@ totals update after create, edit, and delete operations. - Income
 records are private to their owner.
 
 ### FR-04 --- Budget planning
+**End-to-end module owner:** Dev-A — Budget Management.
+
+
 
 **Priority:** P0
 
@@ -134,6 +148,9 @@ spending and remaining amounts match the underlying transactions. -
 Historical month budgets remain associated with their correct month.
 
 ### FR-05 --- Expense analytics
+**End-to-end module owner:** Dev-B — Analytics & Reporting.
+
+
 
 **Priority:** P0
 
@@ -157,6 +174,9 @@ rather than misleading values. - Chart values match the corresponding
 summary totals.
 
 ### FR-06 --- Budget alerts
+**End-to-end module owner:** Dev-B — Budget Alerts & Notifications.
+
+
 
 **Priority:** P0
 
@@ -180,6 +200,9 @@ utilization; the system must not leave stale budget figures. -
 Notifications can be marked as read.
 
 ### FR-07 --- Dashboard
+**End-to-end module owner:** Dev-B — Dashboard.
+
+
 
 **Priority:** P0
 

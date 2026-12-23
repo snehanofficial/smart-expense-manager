@@ -58,20 +58,20 @@ This repository is JavaScript and JSX only (`.js` / `.jsx`). TypeScript is not u
 
 ## Common scripts
 
-| Command | Purpose |
-| --- | --- |
-| `pnpm dev` | Run client and server concurrently |
-| `pnpm dev:client` | Run only the frontend dev server |
-| `pnpm dev:server` | Run only the backend dev server |
-| `pnpm build` | Build the frontend production bundle |
-| `pnpm lint` | Run Oxlint across the workspace |
-| `pnpm format` | Format files with Prettier |
-| `pnpm format:check` | Check formatting without writing |
-| `pnpm test` | Run contracts, server, and client tests |
-| `pnpm db:generate` | Generate Prisma Client |
-| `pnpm db:validate` | Validate `server/prisma/schema.prisma` |
-| `pnpm db:migrate` | Run Prisma development migrations |
-| `pnpm db:seed` | Seed default expense and income categories |
+| Command             | Purpose                                    |
+| ------------------- | ------------------------------------------ |
+| `pnpm dev`          | Run client and server concurrently         |
+| `pnpm dev:client`   | Run only the frontend dev server           |
+| `pnpm dev:server`   | Run only the backend dev server            |
+| `pnpm build`        | Build the frontend production bundle       |
+| `pnpm lint`         | Run Oxlint across the workspace            |
+| `pnpm format`       | Format files with Prettier                 |
+| `pnpm format:check` | Check formatting without writing           |
+| `pnpm test`         | Run contracts, server, and client tests    |
+| `pnpm db:generate`  | Generate Prisma Client                     |
+| `pnpm db:validate`  | Validate `server/prisma/schema.prisma`     |
+| `pnpm db:migrate`   | Run Prisma development migrations          |
+| `pnpm db:seed`      | Seed default expense and income categories |
 
 ## Documentation
 

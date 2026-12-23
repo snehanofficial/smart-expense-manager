@@ -1,342 +1,230 @@
-# Dev-B Implementation Plan (Backend)
+# Smart Expense Manager ---Dev-B End-to-End Module Ownership Plan
 
-## Role and ownership
+## 1. Role and ownership
 
-**Developer:** Dev-B\
-**Responsibility:** Backend API, business logic, database, and
-server-side tests.\
-**Owned directories:** `server/**`
+**Developer:** Dev-B  
+**Ownership model:** End-to-end feature/module ownership.  
+**Owned feature modules:** Analytics & Reporting, Budget Alerts & Notifications, and Dashboard.
 
-Dev-B builds the secure REST API and financial calculation services
-consumed by Dev-A.
+Dev-B owns each assigned module from its UI through the API, domain logic, persistence, validation, tests and module documentation. Dev-B is not a backend-only developer.
 
-## Mandatory instructions
+### 1.1 Assigned modules
 
-1.  Read `PROJECT_PLAN.md`, `SPEC.md`, `ARCHITECTURE.md`, `TASKS.md`,
-    and `foundations.md` before starting.
-2.  Complete the four phases in order. Do not skip ahead.
-3.  Work only inside `server/**`. Do not edit `client/**`.
-4.  Publish and maintain the authoritative API contract for Dev-A.
-5.  Do not invent or silently change shared conventions. Propose
-    contract changes and get agreement first.
-6.  Do not implement AI, OCR, voice, prediction, or future-release
-    features in the MVP.
-7.  Enforce authentication and user ownership in every private endpoint.
-8.  Store money using Decimal/Numeric and serialize monetary API values
-    as decimal strings.
-9.  Use synthetic development data only.
-10. Never commit `.env`, secrets, credentials, tokens, or real financial
-    data.
-11. Use JavaScript ES modules only: `.js` files, no TypeScript, `.ts`,
-    `.tsx`, `tsconfig`, or type-checking workflow.
-12. Use Better Auth with its Prisma adapter for authentication. Do not
-    implement custom password hashing, session tables, or parallel
-    register/login/logout endpoints.
-13. Use Zod for environment and request validation; use Pino and
-    `pino-http` for structured, redacted logging.
+| Module ID | Module | Functional requirements | End-to-end responsibility |
+|---|---|---|---|
+| B-01 | Analytics & Reporting | FR-05 | Weekly/monthly summaries, category breakdowns, trend metrics, chart UI, period filters and analytics APIs |
+| B-02 | Budget Alerts & Notifications | FR-06 | Threshold evaluation, durable notification records, notification APIs, in-app notification UI, read/unread state |
+| B-03 | Dashboard | FR-07 | Financial summary aggregation, dashboard API, summary cards, budget progress, recent activity, category chart and latest alerts |
 
-## Git and phase execution protocol
+### 1.2 Owned code areas
 
-For every phase:
+- `client/src/features/analytics/**`
+- `client/src/features/notifications/**`
+- `client/src/features/dashboard/**`
+- `server/src/modules/analytics/**`
+- `server/src/modules/notifications/**`
+- `server/src/modules/dashboard/**`
+- Tests belonging to the above modules in the agreed client/server test locations.
+- Module contract documentation for Analytics, Notifications and Dashboard under `docs/contracts/`.
 
-1.  Check the current branch and `git status`.
-2.  Confirm there are no unrelated changes. Do not overwrite uncommitted
-    work.
-3.  Implement only the current phase tasks.
-4.  Run server linting, tests, and relevant database checks.
-5.  Review the diff and confirm all changed files are inside
-    `server/**`.
-6.  Stage only intended files.
-7.  Automatically create a local commit after the phase passes.
-8.  Report commit hash, changed files, checks, and known limitations.
-9.  Ask the user for permission to proceed to the next phase.
-10. Wait for explicit approval before continuing.
+### 1.3 Shared backend platform ownership
 
-Commit messages: -
-`feat(dev-b): establish database and API foundation` -
-`feat(dev-b): implement authentication and transaction APIs` -
-`feat(dev-b): implement budgets analytics and alerts` -
-`feat(dev-b): complete dashboard API and backend hardening`
+Dev-B maintains the backend platform used by all feature modules:
 
-Do not push automatically. Do not create empty commits. If checks fail,
-fix the phase or report the blocker; do not mark it complete. Never
-amend or rewrite existing commits without permission.
+- `server/src/app.js` and `server/src/server.js` (Express composition root and server startup).
+- `server/src/config/**` (environment loading/validation and configuration).
+- `server/src/lib/prisma.js`, shared logger setup and domain-neutral utilities.
+- `server/src/middleware/**` for common error handling, request validation plumbing, security and request context. The Better Auth session implementation itself remains owned by Dev-A's Identity module.
+- Express router composition, health endpoint, Helmet, CORS allowlist, rate limiting and Pino/pino-http setup.
 
-At the end of each phase, use this exact gate:
+Dev-B must mount Dev-A's exported Better Auth handler before body-parsing middleware as required by the approved Express 5 integration contract. Dev-B must consume Dev-A's session middleware and must not implement a second authentication system.
 
-**"Dev-B Phase \[number\] is complete and committed as `[commit hash]`.
-Checks passed: \[checks\]. Do you approve proceeding to Dev-B Phase
-\[next number\]?"**
+### 1.4 Data and schema ownership
 
-## Phase 1 --- Backend foundation, database, and API conventions
+Dev-B owns the `Notification` model, notification persistence rules, indexes, uniqueness/deduplication strategy and module-level relations. Analytics and Dashboard are read/aggregation modules and must not take ownership of `Expense`, `Income`, `Category`, or budget records.
 
-### Project setup
+The Prisma schema file is shared. Dev-B may edit only the Notification model block and its relation fields. Migration generation/application is serialized by the Foundation/Integration owner according to `foundations.md`.
 
--   [ ] Inspect the existing `server/` project and preserve useful work.
--   [ ] Set up Node.js and Express if not already configured.
--   [ ] Configure Node.js ES modules (`"type": "module"`) and JavaScript `.js` source files only.
--   [ ] Set up Express 5 and the documented server entry point.
--   [ ] Validate environment variables at startup with Zod (including `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, and the allowed frontend origin).
--   [ ] Add centralized error handling.
--   [ ] Configure Helmet, CORS with an explicit origin allowlist and credentials, and appropriate request-size limits.
--   [ ] Configure Better Auth and mount `toNodeHandler(auth)` at `/api/auth/*splat` before `express.json()`; follow the Better Auth Express integration order.
--   [ ] Add health-check endpoint.
--   [ ] Configure Pino and `pino-http` for structured request/application logs, with redaction for cookies, authorization headers, passwords, tokens, secrets, and sensitive financial fields.
+## 2. Mandatory engineering rules
 
-### Database setup
+1. Read `PROJECT_PLAN.md`, `SPEC.md`, `ARCHITECTURE.md`, `TASKS.md`, `foundations.md`, and the current module contracts before implementation.
+2. Work end-to-end inside assigned modules. Do not restrict work to `server/**`.
+3. Do not edit Dev-A-owned feature modules: Identity, Transactions or Budget Management.
+4. Dev-B owns the backend platform files listed in Section 1.3, but must not move business rules out of the feature modules into global middleware.
+5. Consume Dev-A's published transaction and budget read interfaces. Do not access Dev-A-owned tables through private repositories or directly write their records.
+6. Dev-B owns the authoritative contracts for Analytics, Notifications and Dashboard. Publish endpoint, request/response, aggregation, threshold and integration-event contracts before Dev-A integrates with them.
+7. Use JavaScript ES modules only (`.js` and `.jsx`); no TypeScript, `.ts`, `.tsx`, `tsconfig` or type-checking workflow.
+8. Use Zod for environment and request validation; validate every private API request server-side.
+9. Enforce authenticated user scope using the middleware exported by Dev-A's Identity module. Never trust a client-supplied `userId`.
+10. Use Decimal/Numeric-safe calculations and decimal-string monetary API values. Do not use binary floating-point for persisted money calculations.
+11. Use Pino and `pino-http` with redaction for passwords, cookies, authorization headers, tokens, secrets and sensitive financial fields. Do not log full financial payloads.
+12. Use the selected stack: React, Vite, shadcn/ui with Radix, React Router, TanStack Query, Axios, React Hook Form, Zod, Sonner, Express 5, Prisma and PostgreSQL.
+13. Use synthetic development data only. Never commit `.env`, credentials, tokens, secrets or real financial data.
+14. Do not implement Release 2/3 AI, OCR, voice, prediction or other deferred features in the MVP.
 
--   [ ] Configure Prisma.
--   [ ] Configure PostgreSQL connection through environment variables.
--   [ ] Configure Better Auth's Prisma adapter for PostgreSQL.
--   [ ] Generate the Better Auth `User`, `Session`, `Account`, and `Verification` schema with the Better Auth CLI; review the generated schema before applying migrations.
--   [ ] Extend the Better Auth user model only for application-specific fields such as `currency`; do not add a separate `passwordHash` field or duplicate auth user table.
--   [ ] Define Expense, Income, Category, MonthlyBudget, CategoryBudget, and Notification models.
--   [ ] Use identifier types compatible with the generated Better Auth user ID and the agreed application schema.
--   [ ] Use Decimal/Numeric for monetary fields.
--   [ ] Add ownership relations and appropriate indexes.
--   [ ] Add unique constraints for budget period uniqueness and category allocations; Better Auth owns email uniqueness in its user schema.
--   [ ] Create and verify Prisma migrations, then regenerate Prisma Client.
--   [ ] Add seed script for predefined categories using
-    synthetic/default data.
+## 3. Cross-module interfaces Dev-B must consume and provide
 
-### API contract
+### 3.1 Read interfaces consumed from Dev-A
 
--   [ ] Implement a consistent API version prefix `/api/v1`.
--   [ ] Define success and error response shapes.
--   [ ] Define validation error response details.
--   [ ] Define date and money serialization rules.
--   [ ] Document request/response schemas for the endpoints Dev-A needs.
--   [ ] Confirm Better Auth base path, React client methods, session contract, cookie attributes, trusted origins, CORS, and credentials behavior with Foundations and Dev-A.
--   [ ] Keep API documentation aligned with actual implementation.
+- Transaction read services for expense/income totals, category breakdown inputs and recent transaction records.
+- Budget snapshot services for overall/category limits, actual spend, utilization and remaining amounts.
 
-### Acceptance criteria
+These interfaces are documented by Dev-A in `docs/contracts/transactions.md` and `docs/contracts/budgets.md`. Dev-B may use contract-matching fixtures while the implementations are in progress.
 
--   Server starts and connects to PostgreSQL.
--   Prisma migrations run successfully.
--   Health endpoint responds.
--   Error handling and validation conventions are established.
--   Database money fields use Decimal/Numeric.
--   API contract is documented and shared.
--   No frontend files are modified.
+### 3.2 Budget-alert recalculation interface owned by Dev-B
 
-### Checks and commit
+Dev-B must expose the internal public function:
 
--   Run server lint/tests.
--   Run Prisma schema validation and migration checks.
--   Verify database connection and health endpoint.
--   Review migrations and indexes.
--   Review `git diff` and ownership boundary.
--   Commit: `feat(dev-b): establish database and API foundation`.
--   Stop and ask permission before Phase 2.
+`recalculateForFinancialChange({ userId, affectedMonths, affectedCategoryIds, reason })`
 
-## Phase 2 --- Authentication, authorization, expenses, and income APIs
+Dev-A calls this function after successful expense/income or budget mutations when those changes can affect budget thresholds. Dev-B owns threshold evaluation, notification creation, deduplication and notification persistence. Dev-A must never write Notification records directly.
 
-### Authentication
+The handler must re-read the authoritative budget snapshot after the source transaction commits. It must be idempotent for repeated calls and must handle both old and new month/category scopes when a transaction is edited.
 
--   [ ] Configure Better Auth with email/password enabled and the Prisma adapter.
--   [ ] Configure `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, trusted origins, and production cookie settings through validated environment variables.
--   [ ] Mount the Better Auth Express 5 catch-all handler at `/api/auth/*splat` before `express.json()`.
--   [ ] Use the Better Auth Prisma schema and migrations; do not hand-create password/session/account/verification persistence.
--   [ ] Do not implement custom `/api/v1/auth/register`, `/login`, `/logout`, or `/me` handlers. Better Auth owns the authentication transport and session endpoints.
--   [ ] Add server-side session middleware using `auth.api.getSession({ headers: fromNodeHeaders(req.headers) })`.
--   [ ] Set the authenticated session/user context on the request for downstream authorization; derive owner IDs only from this context.
--   [ ] Configure Better Auth's rate limits for sign-up/sign-in and generic abuse protection for relevant application API routes.
--   [ ] Ensure authentication failures do not expose whether a password or account detail was correct unnecessarily.
+### 3.3 Dashboard composition interface
 
-### Authorization
+Dashboard consumes public read services from Transactions, Budgets, Analytics and Notifications. It must not reach into private module repositories or duplicate calculations. The Dashboard contract must define the selected-period behavior and all returned values.
 
--   [ ] Derive user ID from authenticated server context.
--   [ ] Add ownership checks to every expense and income query.
--   [ ] Prevent client-supplied `userId` from controlling record
-    ownership.
--   [ ] Return appropriate not-found/forbidden behavior without leaking
-    another user's records.
+## 4. Phase execution plan
 
-### Expense APIs
+Dev-A and Dev-B work on different module folders and may progress in parallel after the shared contracts are approved. Use contract fixtures for dependencies that are not yet merged. A module is not complete merely because its API or screen exists; it must pass its end-to-end acceptance criteria.
 
--   [ ] Implement create expense.
--   [ ] Implement list expenses.
--   [ ] Implement get expense by ID.
--   [ ] Implement update expense.
--   [ ] Implement delete expense.
--   [ ] Validate amount, date, category, and description.
--   [ ] Implement date/category filters.
--   [ ] Implement search/sorting/pagination where agreed.
--   [ ] Validate that selected category is an expense category available
-    to the user.
+### Phase 1 --- Backend platform and Analytics & Reporting module (B-01)
 
-### Income APIs
+#### Backend platform tasks
 
--   [ ] Implement create income.
--   [ ] Implement list income.
--   [ ] Implement get income by ID.
--   [ ] Implement update income.
--   [ ] Implement delete income.
--   [ ] Support allowance and other income sources.
--   [ ] Validate amount, date, source/category, and description.
--   [ ] Implement date filters.
--   [ ] Validate that selected category/source is valid.
+- [ ] Inspect the existing server and preserve useful work.
+- [ ] Configure Node.js ES modules (`"type": "module"`) and JavaScript `.js` files only.
+- [ ] Set up Express 5 application and server entry points.
+- [ ] Validate environment variables at startup with Zod, including `DATABASE_URL`, Better Auth settings and allowed frontend origin.
+- [ ] Configure PostgreSQL and Prisma client; keep Prisma schema model ownership as defined in Foundations and Architecture.
+- [ ] Configure Helmet, explicit CORS origin allowlist with credentials, request-size limits and appropriate rate limiting.
+- [ ] Configure Pino and `pino-http` with required redaction.
+- [ ] Add centralized error handling, request validation plumbing and health endpoint.
+- [ ] Mount Dev-A's exported Better Auth handler at `/api/auth/*splat` before `express.json()` and use Dev-A's session middleware for private business routes.
+- [ ] Establish router composition so each feature owner exports a module router and Dev-B mounts it in the shared composition root; module owners must not edit `server/src/app.js` directly.
+- [ ] Agree with Dev-A that Dev-B feature folders export route definitions for Dev-A's shared frontend route registry; Dev-B does not edit the shared route registry directly.
 
-### Acceptance criteria
+#### Analytics module tasks
 
--   Better Auth sign-up, sign-in, sign-out, and server-side session retrieval work.
--   Private business API routes accept only a valid Better Auth session.
--   Expense and income CRUD endpoints work.
--   All private queries are scoped to the authenticated user.
--   Server validation rejects invalid financial input.
--   API responses follow the agreed contract.
--   No frontend files are modified.
+- [ ] Agree the transaction read-service interface with Dev-A and publish/consume a fixture matching it.
+- [ ] Implement weekly expense summary endpoint.
+- [ ] Implement monthly expense summary endpoint.
+- [ ] Implement category-wise totals and percentages.
+- [ ] Implement average daily expenditure and highest-spending category where data exists.
+- [ ] Implement previous-period comparison where a valid comparison period exists.
+- [ ] Use a single documented week-start, timezone and month-boundary policy.
+- [ ] Ensure analytics are user-scoped and money values remain decimal-safe.
+- [ ] Build analytics page with weekly/monthly period controls, category doughnut/pie chart, weekly bar chart, monthly trend chart, textual summaries and accessible legends.
+- [ ] Implement loading, empty, error and partial-history states.
+- [ ] Add unit, API/integration and UI tests.
+- [ ] Publish `docs/contracts/analytics.md`.
 
-### Checks and commit
+#### Acceptance criteria
 
--   Test Better Auth sign-up/sign-in success and failure cases, session retrieval, and sign-out.
--   Test expense and income CRUD.
--   Test invalid amount/date/category values.
--   Test cross-user access attempts for read, update, and delete.
--   Run lint, unit tests, API tests, and migration checks.
--   Commit:
-    `feat(dev-b): implement authentication and transaction APIs`.
--   Stop and ask permission before Phase 3.
+- [ ] Backend platform starts, connects to PostgreSQL and exposes a health endpoint.
+- [ ] Logs redact secrets and sensitive financial fields.
+- [ ] Analytics UI and API work end-to-end against the accepted transaction read interface.
+- [ ] Chart values reconcile with the returned summary totals.
+- [ ] Analytics tests pass for empty periods, week/year boundaries, rounding and multiple categories.
 
-## Phase 3 --- Budgets, analytics, and alert engine
+### Phase 2 --- Budget Alerts & Notifications module (B-02)
 
-### Budget service
+#### End-to-end tasks
 
--   [ ] Implement create/update monthly budget.
--   [ ] Implement create/update category budget.
--   [ ] Implement retrieval of budgets for a selected month.
--   [ ] Enforce unique monthly budget per user and month.
--   [ ] Enforce unique category budget per monthly budget and category.
--   [ ] Validate category ownership/type.
--   [ ] Calculate overall and category utilization.
--   [ ] Calculate remaining budget.
--   [ ] Define and implement behavior when category allocations exceed
-    overall budget.
--   [ ] Ensure historical budgets remain separate by month.
+- [ ] Define/maintain Notification model, ownership relation, indexes and a unique/deduplication key.
+- [ ] Agree the budget snapshot and recalculation interface with Dev-A.
+- [ ] Implement the overall and category threshold rules (MVP defaults: 80%, 90%, and over 100%, unless the approved product contract changes them).
+- [ ] Implement `recalculateForFinancialChange(...)` as the single public integration hook.
+- [ ] Re-read authoritative budget snapshots after each source mutation; do not trust percentages supplied by the client.
+- [ ] Handle transactions that cross multiple thresholds in one operation.
+- [ ] Handle edits that move an expense between months/categories and deletions that reduce utilization.
+- [ ] Prevent duplicate notifications for the same user, period, scope, category and threshold.
+- [ ] Implement list notifications, mark-as-read and mark-all-as-read endpoints.
+- [ ] Enforce notification ownership on reads and writes.
+- [ ] Build notification list/panel, unread count, read/unread indicators and clear overall/category context.
+- [ ] Use Sonner only for short-lived feedback; persistent budget alerts must be stored and retrievable.
+- [ ] Add unit, API/integration and UI tests for threshold crossing, duplicate prevention, edits, deletes and user isolation.
+- [ ] Publish `docs/contracts/notifications.md` including the recalculation interface and error/retry behavior.
 
-### Financial calculations
+#### Acceptance criteria
 
--   [ ] Centralize monetary calculations in service/util functions.
--   [ ] Use decimal-safe operations.
--   [ ] Define shared week and month boundary functions.
--   [ ] Document timezone policy.
--   [ ] Ensure edits that move an expense between dates/categories
-    recalculate both affected scopes.
+- [ ] Alerts are generated for configured overall and category thresholds.
+- [ ] Repeated recalculation does not create duplicate alerts.
+- [ ] Expense and budget edits/deletions leave notification/budget status consistent with the agreed policy.
+- [ ] Users can list and mark only their own notifications as read.
+- [ ] Notification UI and API pass end-to-end tests.
 
-### Analytics service
+### Phase 3 --- Dashboard module (B-03)
 
--   [ ] Implement weekly expense summary.
--   [ ] Implement monthly expense summary.
--   [ ] Implement category-wise totals and percentages.
--   [ ] Implement average daily expenditure.
--   [ ] Implement highest-spending category.
--   [ ] Implement previous-period comparison when sufficient data
-    exists.
--   [ ] Ensure all analytics are scoped to the authenticated user.
--   [ ] Return data in the documented API contract.
+#### End-to-end tasks
 
-### Budget alert service
+- [ ] Agree the public data-service contracts with Dev-A and the Analytics/Notifications modules.
+- [ ] Implement `GET /api/v1/dashboard/summary`.
+- [ ] Return total income, total expenses, balance and MVP savings for the selected period.
+- [ ] Return current month overall/category budget progress and remaining amounts.
+- [ ] Return recent transactions, category expenditure summary and latest notification summary.
+- [ ] Ensure all data is scoped to the authenticated user and currency/period metadata is explicit.
+- [ ] Compose from public module services; do not duplicate financial calculations or query private module repositories.
+- [ ] Build dashboard summary cards, budget progress, category chart, recent transactions, latest alerts and quick-add navigation/action.
+- [ ] Clearly identify period and currency; format decimal-string values without precision loss.
+- [ ] Implement loading, empty, error and no-budget states.
+- [ ] Add dashboard API/service/UI tests, including a new user with no transactions and a user with multiple months of records.
+- [ ] Publish `docs/contracts/dashboard.md`.
 
--   [ ] Implement suggested thresholds: 80%, 90%, and over 100%.
--   [ ] Evaluate overall monthly budget utilization.
--   [ ] Evaluate category budget utilization.
--   [ ] Trigger evaluation after expense creation.
--   [ ] Trigger evaluation after expense update, covering old and new
-    month/category.
--   [ ] Trigger evaluation after expense deletion.
--   [ ] Prevent duplicate alerts for the same user, period, scope,
-    category, and threshold.
--   [ ] Handle transactions that cross multiple thresholds in one
-    operation.
--   [ ] Implement notification list endpoint.
--   [ ] Implement mark-as-read and mark-all-as-read endpoints.
+#### Acceptance criteria
 
-### Acceptance criteria
+- [ ] Dashboard displays all four mandatory financial figures.
+- [ ] Dashboard values match transaction, budget and analytics module results.
+- [ ] All additional dashboard sections use real API data.
+- [ ] Dashboard works for empty accounts and selected periods.
+- [ ] Dashboard UI and API pass end-to-end tests.
 
--   Monthly and category budgets are correct.
--   Weekly/monthly analytics match source transactions.
--   Budget utilization and remaining amounts are correct.
--   Alerts are created at configured thresholds and are not duplicated.
--   Notification access is user-scoped.
--   No frontend files are modified.
+### Phase 4 --- Dev-B integration and backend release readiness
 
-### Checks and commit
+- [ ] Integrate owned module routers and public interfaces through the agreed composition root.
+- [ ] Verify every private route uses Dev-A's Better Auth session middleware.
+- [ ] Verify Analytics and Dashboard use only public read interfaces from Dev-A modules.
+- [ ] Verify expense/income/budget mutations invoke `recalculateForFinancialChange` with the complete affected scopes.
+- [ ] Verify notification updates are reflected in Dashboard and notification queries.
+- [ ] Run unit, API/integration and module end-to-end tests for all Dev-B-owned modules.
+- [ ] Run Oxlint, Prettier check and production builds for owned workspaces.
+- [ ] Review Pino redaction, security middleware, ownership checks, database indexes and error responses.
+- [ ] Document startup, migration, seed, test and deployment commands for the shared backend platform.
+- [ ] Review changed files and confirm no Dev-A-owned feature modules were modified.
+- [ ] Update module contracts and known limitations.
 
--   Test month/year and week boundary calculations.
--   Test Decimal calculations and rounding.
--   Test category aggregation and percentages.
--   Test budget create/update and uniqueness.
--   Test alert threshold crossing, multiple threshold jumps, duplicate
-    prevention, expense edits, and deletion.
--   Run lint, unit tests, API tests, and migration checks.
--   Commit: `feat(dev-b): implement budgets analytics and alerts`.
--   Stop and ask permission before Phase 4.
+#### Acceptance criteria
 
-## Phase 4 --- Dashboard API, integration support, and backend hardening
+- [ ] Analytics, Notifications and Dashboard each pass their end-to-end acceptance criteria.
+- [ ] No cross-module private repository/table access exists.
+- [ ] Shared backend platform and all Dev-B modules pass required checks.
+- [ ] Dev-A's modules can integrate using the published public interfaces.
 
-### Dashboard API
+## 5. Git, commits and phase gates
 
--   [ ] Implement `GET /api/v1/dashboard/summary`.
--   [ ] Return total income for the selected period.
--   [ ] Return total expenses for the selected period.
--   [ ] Return balance = income minus expenses.
--   [ ] Return MVP savings = income minus expenses.
--   [ ] Return monthly budget utilization and remaining budget.
--   [ ] Return recent transactions.
--   [ ] Return category-wise expenditure summary.
--   [ ] Return latest budget alerts or notification summary.
--   [ ] Clearly define period defaults and response currency.
--   [ ] Ensure dashboard values agree with analytics and transaction
-    endpoints.
+For each phase:
 
-### Integration support
+1. Check the branch and `git status`; preserve unrelated changes.
+2. Implement only the current owned module/platform scope.
+3. Run Oxlint, Prettier, production build, unit tests and relevant integration tests.
+4. Review the diff for ownership boundaries, secrets and generated clutter.
+5. Stage only intended files and create a local commit after checks pass.
+6. Do not push, amend, rebase, reset or rewrite history without permission.
+7. Report commit hash, module(s), changed files, tests, contracts published and blockers.
+8. Stop at the phase gate and obtain approval before starting the next phase.
 
--   [ ] Compare every endpoint with the shared API contract.
--   [ ] Publish accurate request/response examples for Dev-A.
--   [ ] Resolve API mismatches through an agreed contract change.
--   [ ] Support frontend integration testing.
--   [ ] Ensure transaction mutations update all affected dashboard and
-    budget calculations.
--   [ ] Remove temporary development-only routes from production
-    configuration.
+Suggested commits:
 
-### Backend hardening
+- `feat(dev-b): establish backend platform and analytics module`
+- `feat(dev-b): deliver end-to-end budget alerts and notifications`
+- `feat(dev-b): deliver end-to-end dashboard module`
+- `test(dev-b): complete owned module integration and hardening`
 
--   [ ] Add appropriate database indexes.
--   [ ] Review transaction boundaries for multi-step updates.
--   [ ] Review Better Auth rate limits, Express rate limiting, and security middleware.
--   [ ] Review CORS allowlists, Better Auth trusted origins, and cookie settings.
--   [ ] Ensure production errors do not expose stack traces or secrets.
--   [ ] Verify Pino redaction prevents logging credentials, cookies, tokens, secrets, and unnecessary financial details.
--   [ ] Add tests for empty accounts and months with no activity.
--   [ ] Add tests for large valid amounts and malformed requests.
--   [ ] Document migration, seed, test, and startup commands.
--   [ ] Verify backup and restore guidance is documented.
+At each gate use:
 
-### Acceptance criteria
+**"Dev-B Phase [number] is complete and committed as `[commit hash]`. Modules delivered: [modules]. Checks passed: [checks]. Do you approve proceeding to Dev-B Phase [next number]?"**
 
--   Dashboard returns all four required financial figures.
--   Dashboard values agree with the transaction and analytics services.
--   All MVP API endpoints are implemented and documented.
--   Authorization and validation tests pass.
--   Production build/start configuration is documented.
--   No frontend files are modified.
+## 6. Dev-B completion definition
 
-### Checks and commit
-
--   Run all backend unit and integration tests.
--   Run Prisma validation and migration checks.
--   Run security and ownership test suite.
--   Run API smoke tests for the complete student workflow.
--   Review `git diff`, secrets, and ownership boundaries.
--   Commit: `feat(dev-b): complete dashboard API and backend hardening`.
--   Report commit hash, endpoint coverage, test results, and integration
-    notes.
--   Ask the user whether Dev-B work is approved for integration/review.
-
-## Dev-B completion definition
-
-Dev-B is complete when all four phases are committed, the database
-migrations are valid, all MVP endpoints are implemented, ownership
-checks are enforced, financial calculations are tested, and the API
-contract is ready for frontend integration.
+Dev-B is complete when Analytics & Reporting, Budget Alerts & Notifications, and Dashboard work end-to-end; their UI, API, business rules, data model where applicable, validation, tests and contracts are complete; the budget-alert integration hook and read-service consumption are verified; and the shared backend platform is stable for all modules.

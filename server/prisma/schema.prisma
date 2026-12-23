@@ -1,0 +1,204 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// --- Better Auth models (compatible with Better Auth 1.3.x Prisma adapter) ---
+// Do not add passwordHash or duplicate auth tables. Better Auth owns credentials & sessions.
+
+model User {
+  id            String    @id
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  currency      String    @default("INR")
+  timezone      String    @default("Asia/Kolkata")
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  sessions       Session[]
+  accounts       Account[]
+  categories     Category[]
+  expenses       Expense[]
+  incomeRecords  Income[]
+  monthlyBudgets MonthlyBudget[]
+  categoryBudgets CategoryBudget[]
+  notifications  Notification[]
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String    @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime? @default(now())
+  updatedAt  DateTime? @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// --- Domain models ---
+
+enum CategoryType {
+  EXPENSE
+  INCOME
+}
+
+enum NotificationType {
+  BUDGET_80
+  BUDGET_90
+  BUDGET_EXCEEDED
+}
+
+enum NotificationScope {
+  OVERALL
+  CATEGORY
+}
+
+model Category {
+  id        String       @id @default(uuid()) @db.Uuid
+  userId    String?
+  user      User?        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String       @db.VarChar(80)
+  type      CategoryType
+  isDefault Boolean      @default(false)
+  createdAt DateTime     @default(now())
+
+  expenses        Expense[]
+  incomeRecords   Income[]
+  categoryBudgets CategoryBudget[]
+  notifications   Notification[]
+
+  @@index([userId, type])
+  @@index([isDefault, type])
+  @@map("category")
+}
+
+model Expense {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categoryId  String   @db.Uuid
+  category    Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  amount      Decimal  @db.Decimal(14, 2)
+  date        DateTime @db.Date
+  description String   @default("") @db.VarChar(280)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId, date])
+  @@index([userId, categoryId, date])
+  @@map("expense")
+}
+
+model Income {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categoryId  String   @db.Uuid
+  category    Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  amount      Decimal  @db.Decimal(14, 2)
+  date        DateTime @db.Date
+  description String   @default("") @db.VarChar(280)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId, date])
+  @@index([userId, categoryId, date])
+  @@map("income")
+}
+
+model MonthlyBudget {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  month     DateTime @db.Date
+  amount    Decimal  @db.Decimal(14, 2)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  categoryBudgets CategoryBudget[]
+
+  @@unique([userId, month])
+  @@index([userId])
+  @@map("monthly_budget")
+}
+
+model CategoryBudget {
+  id              String        @id @default(uuid()) @db.Uuid
+  userId          String
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  monthlyBudgetId String        @db.Uuid
+  monthlyBudget   MonthlyBudget @relation(fields: [monthlyBudgetId], references: [id], onDelete: Cascade)
+  categoryId      String        @db.Uuid
+  category        Category      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  amount          Decimal       @db.Decimal(14, 2)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@unique([monthlyBudgetId, categoryId])
+  @@index([userId, categoryId])
+  @@map("category_budget")
+}
+
+model Notification {
+  id           String            @id @default(uuid()) @db.Uuid
+  userId       String
+  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type         NotificationType
+  scope        NotificationScope
+  budgetPeriod String            @db.VarChar(7)
+  categoryId   String?           @db.Uuid
+  category     Category?         @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  dedupeKey    String            @unique @db.VarChar(180)
+  message      String            @db.VarChar(500)
+  isRead       Boolean           @default(false)
+  createdAt    DateTime          @default(now())
+
+  @@index([userId, isRead, createdAt])
+  @@index([userId, budgetPeriod])
+  @@map("notification")
+}
