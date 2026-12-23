@@ -10,6 +10,7 @@ import { BudgetsPage } from '@/features/budgets/BudgetsPage';
 import { ExpensesPage } from '@/features/expenses/ExpensesPage';
 import { IncomePage } from '@/features/income/IncomePage';
 import { NotificationsPage } from '@/features/notifications/NotificationsPage';
+import { OpportunitiesPage } from '@/features/opportunities/OpportunitiesPage';
 import { SavingsGoalDetailPage } from '@/features/savings-goals/SavingsGoalDetailPage';
 import { SavingsGoalsPage } from '@/features/savings-goals/SavingsGoalsPage';
 import { SettingsPage } from '@/features/settings/SettingsPage';
@@ -71,6 +72,7 @@ export const routeConfig = [
           { path: 'budgets', element: <BudgetsPage /> },
           { path: 'savings-goals', element: <SavingsGoalsPage /> },
           { path: 'savings-goals/:id', element: <SavingsGoalDetailPage /> },
+          { path: 'opportunities', element: <OpportunitiesPage /> },
           {
             path: 'analytics',
             element: (

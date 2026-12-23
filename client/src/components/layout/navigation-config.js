@@ -2,6 +2,7 @@ import {
   BarChart3,
   Bell,
   LayoutDashboard,
+  Lightbulb,
   PiggyBank,
   ReceiptText,
   Settings,
@@ -25,6 +26,7 @@ export const NAVIGATION_GROUPS = [
     items: [
       { to: '/budgets', label: 'Budgets', icon: PiggyBank, mobilePrimary: true },
       { to: '/savings-goals', label: 'Savings Goals', icon: Target, mobilePrimary: false },
+      { to: '/opportunities', label: 'Opportunities', icon: Lightbulb, mobilePrimary: false },
       { to: '/analytics', label: 'Analytics', icon: BarChart3, mobilePrimary: true },
       { to: '/notifications', label: 'Notifications', icon: Bell, mobilePrimary: false },
     ],

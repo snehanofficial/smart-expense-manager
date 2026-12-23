@@ -214,7 +214,10 @@ describe('DashboardPage', () => {
   it('renders error state and retries when clicking Try again', async () => {
     apiClient.get
       .mockRejectedValueOnce({ message: 'Server unavailable' })
-      .mockResolvedValueOnce({ data: { data: POPULATED_DASHBOARD } });
+      .mockResolvedValueOnce({ data: { data: POPULATED_DASHBOARD } })
+      .mockResolvedValue({
+        data: { data: { summary: { totalEstimatedMonthlySavings: '0.00' }, opportunities: [] } },
+      });
 
     renderDashboard();
 
@@ -222,7 +225,8 @@ describe('DashboardPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
 
     expect(await screen.findByText('Weekly groceries')).toBeInTheDocument();
-    expect(apiClient.get).toHaveBeenCalledTimes(2);
+    const dashboardCalls = apiClient.get.mock.calls.filter(([url]) => url === '/dashboard/summary');
+    expect(dashboardCalls).toHaveLength(2);
   });
 
   it('renders financial overview, budget progress, category chart, recent transactions, notifications, and quick actions', async () => {
@@ -263,16 +267,31 @@ describe('DashboardPage', () => {
   });
 
   it('updates query when stepping to the previous month', async () => {
-    apiClient.get.mockResolvedValue({ data: { data: POPULATED_DASHBOARD } });
+    apiClient.get.mockImplementation((url) => {
+      if (url === '/financial-insights/saving-opportunities') {
+        return Promise.resolve({
+          data: { data: { summary: { totalEstimatedMonthlySavings: '0.00' }, opportunities: [] } },
+        });
+      }
+      return Promise.resolve({ data: { data: POPULATED_DASHBOARD } });
+    });
     renderDashboard();
 
     await screen.findByText('Weekly groceries');
+    expect(await screen.findByText('Opportunities to Save')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /View all opportunities/i })).toHaveAttribute(
+      'href',
+      '/opportunities'
+    );
 
     const prevButton = screen.getByRole('button', { name: 'Previous month' });
     await userEvent.click(prevButton);
 
     await waitFor(() => {
-      expect(apiClient.get).toHaveBeenCalledTimes(2);
+      const dashboardCalls = apiClient.get.mock.calls.filter(
+        ([url]) => url === '/dashboard/summary'
+      );
+      expect(dashboardCalls).toHaveLength(2);
     });
   });
 
