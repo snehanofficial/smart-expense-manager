@@ -5,13 +5,32 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 function renderNotificationBadge(type) {
-  if (type === 'BUDGET_EXCEEDED') {
-    return <StatusBadge variant="danger" label="Exceeded" />;
+  switch (type) {
+    case 'BUDGET_EXCEEDED':
+      return <StatusBadge variant="danger" label="Exceeded" />;
+    case 'BUDGET_90':
+      return <StatusBadge variant="warning" label="90%" />;
+    case 'BUDGET_80':
+      return <StatusBadge variant="info" label="80%" />;
+    case 'GOAL_PROGRESS_100':
+      return <StatusBadge variant="success" label="Goal reached" />;
+    case 'GOAL_PROGRESS_75':
+      return <StatusBadge variant="success" label="75% goal" />;
+    case 'GOAL_PROGRESS_50':
+      return <StatusBadge variant="info" label="50% goal" />;
+    case 'GOAL_PROGRESS_25':
+      return <StatusBadge variant="info" label="25% goal" />;
+    case 'GOAL_OVERDUE':
+      return <StatusBadge variant="danger" label="Goal overdue" />;
+    case 'GOAL_UPCOMING_TARGET':
+      return <StatusBadge variant="warning" label="Due soon" />;
+    case 'GOAL_CONTRIBUTION_RECORDED':
+      return <StatusBadge variant="success" label="Saved" />;
+    case 'GOAL_CREATED':
+      return <StatusBadge variant="info" label="New goal" />;
+    default:
+      return <StatusBadge variant="info" label="Alert" />;
   }
-  if (type === 'BUDGET_90') {
-    return <StatusBadge variant="warning" label="90%" />;
-  }
-  return <StatusBadge variant="info" label="80%" />;
 }
 
 export function DashboardNotificationsSection({ notifications }) {
@@ -59,7 +78,11 @@ export function DashboardNotificationsSection({ notifications }) {
                   <div className="flex flex-wrap items-center gap-1.5">
                     {renderNotificationBadge(item.type)}
                     <Badge variant="default">
-                      {item.scope === 'CATEGORY' ? item.categoryName || 'Category' : 'Overall'}
+                      {item.scope === 'SAVINGS_GOAL'
+                        ? item.savingsGoalName || 'Savings Goal'
+                        : item.scope === 'CATEGORY'
+                          ? item.categoryName || 'Category'
+                          : 'Overall'}
                     </Badge>
                   </div>
                   {!item.isRead ? (

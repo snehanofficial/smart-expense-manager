@@ -24,25 +24,32 @@ import {
 } from './useNotifications';
 
 function getThresholdMeta(type) {
-  if (type === NOTIFICATION_TYPES.BUDGET_EXCEEDED) {
-    return {
-      label: 'Exceeded (>100%)',
-      variant: 'danger',
-      Icon: AlertOctagon,
-    };
+  switch (type) {
+    case NOTIFICATION_TYPES.BUDGET_EXCEEDED:
+      return { label: 'Exceeded (>100%)', variant: 'danger', Icon: AlertOctagon };
+    case NOTIFICATION_TYPES.BUDGET_90:
+      return { label: 'Near limit (90%)', variant: 'warning', Icon: AlertTriangle };
+    case NOTIFICATION_TYPES.BUDGET_80:
+      return { label: 'Approaching (80%)', variant: 'info', Icon: Info };
+    case NOTIFICATION_TYPES.GOAL_CREATED:
+      return { label: 'Goal created', variant: 'info', Icon: Info };
+    case NOTIFICATION_TYPES.GOAL_CONTRIBUTION_RECORDED:
+      return { label: 'Contribution', variant: 'success', Icon: Check };
+    case NOTIFICATION_TYPES.GOAL_PROGRESS_25:
+      return { label: '25% milestone', variant: 'info', Icon: Info };
+    case NOTIFICATION_TYPES.GOAL_PROGRESS_50:
+      return { label: '50% milestone', variant: 'info', Icon: Info };
+    case NOTIFICATION_TYPES.GOAL_PROGRESS_75:
+      return { label: '75% milestone', variant: 'success', Icon: Check };
+    case NOTIFICATION_TYPES.GOAL_PROGRESS_100:
+      return { label: 'Goal reached', variant: 'success', Icon: CheckCheck };
+    case NOTIFICATION_TYPES.GOAL_UPCOMING_TARGET:
+      return { label: 'Upcoming target', variant: 'warning', Icon: AlertTriangle };
+    case NOTIFICATION_TYPES.GOAL_OVERDUE:
+      return { label: 'Goal overdue', variant: 'danger', Icon: AlertOctagon };
+    default:
+      return { label: 'Notification', variant: 'info', Icon: Info };
   }
-  if (type === NOTIFICATION_TYPES.BUDGET_90) {
-    return {
-      label: 'Near limit (90%)',
-      variant: 'warning',
-      Icon: AlertTriangle,
-    };
-  }
-  return {
-    label: 'Approaching (80%)',
-    variant: 'info',
-    Icon: Info,
-  };
 }
 
 function formatTimestamp(isoString, timezone = DEFAULT_TIMEZONE) {
@@ -156,9 +163,11 @@ export function NotificationsPage() {
             {items.map((item) => {
               const threshold = getThresholdMeta(item.type);
               const scopeLabel =
-                item.scope === NOTIFICATION_SCOPES.CATEGORY
-                  ? `Category: ${item.categoryName || 'Budgeted Category'}`
-                  : 'Overall Budget';
+                item.scope === NOTIFICATION_SCOPES.SAVINGS_GOAL
+                  ? `Goal: ${item.savingsGoalName || 'Savings Goal'}`
+                  : item.scope === NOTIFICATION_SCOPES.CATEGORY
+                    ? `Category: ${item.categoryName || 'Budgeted Category'}`
+                    : 'Overall Budget';
               const isItemPending =
                 markReadMutation.isPending && markReadMutation.variables === item.id;
 
@@ -182,9 +191,11 @@ export function NotificationsPage() {
 
                           <Badge variant="default">{scopeLabel}</Badge>
 
-                          <Badge variant="default" className="tabular-nums">
-                            {item.budgetPeriod}
-                          </Badge>
+                          {item.budgetPeriod ? (
+                            <Badge variant="default" className="tabular-nums">
+                              {item.budgetPeriod}
+                            </Badge>
+                          ) : null}
 
                           {!item.isRead ? (
                             <Badge variant="primary">Unread</Badge>

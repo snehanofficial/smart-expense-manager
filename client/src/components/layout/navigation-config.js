@@ -5,6 +5,7 @@ import {
   PiggyBank,
   ReceiptText,
   Settings,
+  Target,
   Wallet,
 } from 'lucide-react';
 
@@ -23,6 +24,7 @@ export const NAVIGATION_GROUPS = [
     label: 'Planning',
     items: [
       { to: '/budgets', label: 'Budgets', icon: PiggyBank, mobilePrimary: true },
+      { to: '/savings-goals', label: 'Savings Goals', icon: Target, mobilePrimary: false },
       { to: '/analytics', label: 'Analytics', icon: BarChart3, mobilePrimary: true },
       { to: '/notifications', label: 'Notifications', icon: Bell, mobilePrimary: false },
     ],

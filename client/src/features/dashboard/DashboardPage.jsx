@@ -17,6 +17,7 @@ import { DashboardBudgetSection } from './DashboardBudgetSection';
 import { DashboardCategoryChart } from './DashboardCategoryChart';
 import { DashboardNotificationsSection } from './DashboardNotificationsSection';
 import { DashboardRecentTransactions } from './DashboardRecentTransactions';
+import { DashboardSavingsGoalsSection } from './DashboardSavingsGoalsSection';
 import { DashboardSummaryCards } from './DashboardSummaryCards';
 import { useDashboardSummary } from './useDashboardSummary';
 
@@ -148,6 +149,8 @@ export function DashboardPage() {
             />
             <DashboardNotificationsSection notifications={data.notifications} />
           </div>
+
+          <DashboardSavingsGoalsSection savingsGoals={data.savingsGoals} currency={data.currency} />
         </>
       ) : null}
     </PageContainer>

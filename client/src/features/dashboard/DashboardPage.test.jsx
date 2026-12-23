@@ -121,6 +121,28 @@ const POPULATED_DASHBOARD = {
       },
     ],
   },
+  savingsGoals: {
+    activeCount: 1,
+    completedCount: 0,
+    totalCount: 1,
+    combinedTargetAmount: '30000.00',
+    combinedSavedAmount: '6000.00',
+    combinedRemainingAmount: '24000.00',
+    overallProgressPercent: '20.00',
+    goalsPreview: [
+      {
+        id: 'goal-1',
+        name: 'Buy a laptop',
+        status: 'IN_PROGRESS',
+        savedAmount: '6000.00',
+        targetAmount: '30000.00',
+        progressPercent: '20.00',
+        targetDate: '2027-06-23',
+        daysRemaining: 182,
+      },
+    ],
+    upcomingTargets: [],
+  },
   degradedModules: [],
 };
 
@@ -230,6 +252,14 @@ describe('DashboardPage', () => {
     // Quick action navigation links
     expect(screen.getByRole('link', { name: /Add expense/i })).toHaveAttribute('href', '/expenses');
     expect(screen.getByRole('link', { name: /Add income/i })).toHaveAttribute('href', '/income');
+
+    // Savings goals integration
+    expect(screen.getByText('Savings Goals')).toBeInTheDocument();
+    expect(screen.getByText('Buy a laptop')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /View all goals/i })).toHaveAttribute(
+      'href',
+      '/savings-goals'
+    );
   });
 
   it('updates query when stepping to the previous month', async () => {
