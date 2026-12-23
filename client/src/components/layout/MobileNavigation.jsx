@@ -24,12 +24,14 @@ export function MobileNavigationDrawer() {
       <SheetContent side="left" closeLabel="Close navigation" className="p-0">
         <SheetHeader className="border-b border-border-subtle px-5 py-4">
           <SheetTitle className="flex items-center gap-2.5 type-headline-sm">
-            <span
-              className="flex size-7 items-center justify-center rounded-sm bg-primary type-label-md font-semibold text-on-primary"
+            <img
+              src="/favicon.svg"
+              alt=""
+              width={28}
+              height={28}
+              className="size-7 shrink-0"
               aria-hidden="true"
-            >
-              L
-            </span>
+            />
             Ledgerline
           </SheetTitle>
         </SheetHeader>

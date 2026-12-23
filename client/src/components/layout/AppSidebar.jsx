@@ -69,12 +69,14 @@ export function AppSidebar({ className }) {
       )}
     >
       <div className="flex h-16 shrink-0 items-center justify-center gap-2.5 border-b border-border-subtle px-4 lg:justify-start lg:px-5">
-        <div
-          className="flex size-8 shrink-0 items-center justify-center rounded-sm bg-primary type-label-lg text-on-primary"
+        <img
+          src="/favicon.svg"
+          alt=""
+          width={32}
+          height={32}
+          className="size-8 shrink-0"
           aria-hidden="true"
-        >
-          L
-        </div>
+        />
         <span className="hidden type-headline-sm text-on-surface lg:inline">Ledgerline</span>
       </div>
 
