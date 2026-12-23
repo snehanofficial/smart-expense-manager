@@ -384,4 +384,418 @@ describe('notifications API & budget-alert recalculation', () => {
     expect(afterAll.body.data).toHaveLength(0);
     expect(afterAll.body.meta.unreadCount).toBe(0);
   });
+
+  it('evaluates exact 79.99%, 80%, 90%, 100%, and >100% threshold boundaries', async () => {
+    const { evaluateCrossedThresholds } =
+      await import('../src/modules/notifications/notifications.service.js');
+
+    expect(evaluateCrossedThresholds(7999n, 10000n)).toEqual([]);
+    expect(evaluateCrossedThresholds(8000n, 10000n)).toEqual(['BUDGET_80']);
+    expect(evaluateCrossedThresholds(9000n, 10000n)).toEqual(['BUDGET_80', 'BUDGET_90']);
+    expect(evaluateCrossedThresholds(10000n, 10000n)).toEqual(['BUDGET_80', 'BUDGET_90']);
+    expect(evaluateCrossedThresholds(10001n, 10000n)).toEqual([
+      'BUDGET_80',
+      'BUDGET_90',
+      'BUDGET_EXCEEDED',
+    ]);
+  });
+
+  it('re-arms thresholds after utilization drops and later re-crosses, and handles budget updates', async () => {
+    const snapshots = new Map([
+      [
+        'user_a:2026-12',
+        {
+          month: '2026-12',
+          currency: 'INR',
+          overallLimit: '1000.00',
+          totalSpent: '850.00', // 85% -> BUDGET_80
+          categories: [],
+        },
+      ],
+    ]);
+
+    const { service, repo } = buildTestHarness(snapshots);
+
+    const r1 = await service.recalculateForFinancialChange({
+      userId: 'user_a',
+      affectedMonths: ['2026-12'],
+      reason: 'expense.created',
+    });
+    expect(r1.createdCount).toBe(1);
+
+    // Budget limit raised to 2000.00 -> utilization drops to 42.5% -> stale alert cleared
+    snapshots.set('user_a:2026-12', {
+      month: '2026-12',
+      currency: 'INR',
+      overallLimit: '2000.00',
+      totalSpent: '850.00',
+      categories: [],
+    });
+
+    const r2 = await service.recalculateForFinancialChange({
+      userId: 'user_a',
+      affectedMonths: ['2026-12'],
+      reason: 'budget.upserted',
+    });
+    expect(r2.removedCount).toBe(1);
+    expect(repo.store).toHaveLength(0);
+
+    // Spending increases and re-crosses 80% (1650 / 2000 = 82.5%) -> fresh alert created
+    snapshots.set('user_a:2026-12', {
+      month: '2026-12',
+      currency: 'INR',
+      overallLimit: '2000.00',
+      totalSpent: '1650.00',
+      categories: [],
+    });
+
+    const r3 = await service.recalculateForFinancialChange({
+      userId: 'user_a',
+      affectedMonths: ['2026-12'],
+      reason: 'expense.created',
+    });
+    expect(r3.createdCount).toBe(1);
+    expect(repo.store).toHaveLength(1);
+    expect(repo.store[0].type).toBe('BUDGET_80');
+  });
+
+  it('prevents duplicates under concurrent recalculation and validates input / retry errors', async () => {
+    const snapshots = new Map([
+      [
+        'user_a:2026-12',
+        {
+          month: '2026-12',
+          currency: 'INR',
+          overallLimit: '1000.00',
+          totalSpent: '1050.00',
+          categories: [],
+        },
+      ],
+    ]);
+
+    const { service, repo } = buildTestHarness(snapshots);
+
+    // Invalid input throws 400 VALIDATION_ERROR
+    await expect(
+      service.recalculateForFinancialChange({
+        userId: '',
+        affectedMonths: ['bad-month'],
+      })
+    ).rejects.toMatchObject({ statusCode: 400, code: 'VALIDATION_ERROR' });
+
+    // Concurrent calls for the same (userId, month)
+    await Promise.all([
+      service.recalculateForFinancialChange({
+        userId: 'user_a',
+        affectedMonths: ['2026-12'],
+        reason: 'expense.created',
+      }),
+      service.recalculateForFinancialChange({
+        userId: 'user_a',
+        affectedMonths: ['2026-12'],
+        reason: 'expense.created',
+      }),
+    ]);
+
+    expect(repo.store).toHaveLength(3);
+  });
+
+  it('propagates snapshot reader failure cleanly and succeeds on retry', async () => {
+    const repo = createInMemoryNotificationRepo();
+    let shouldFail = true;
+    const service = createNotificationsService({
+      notificationRepo: repo,
+      budgetSnapshotReader: {
+        async getBudgetSnapshotForMonth({ month }) {
+          if (shouldFail) {
+            throw new Error('Transient DB connection error');
+          }
+          return {
+            month,
+            currency: 'INR',
+            overallLimit: '1000.00',
+            totalSpent: '800.00',
+            categories: [],
+          };
+        },
+      },
+    });
+
+    await expect(
+      service.recalculateForFinancialChange({
+        userId: 'user_a',
+        affectedMonths: ['2026-12'],
+        reason: 'expense.created',
+      })
+    ).rejects.toThrow('Transient DB connection error');
+
+    shouldFail = false;
+    const retryResult = await service.recalculateForFinancialChange({
+      userId: 'user_a',
+      affectedMonths: ['2026-12'],
+      reason: 'expense.created',
+    });
+    expect(retryResult.createdCount).toBe(1);
+  });
+
+  it('supports empty notification list and pagination metadata', async () => {
+    const snapshots = new Map([
+      [
+        'user_a:2026-12',
+        {
+          month: '2026-12',
+          currency: 'INR',
+          overallLimit: '1000.00',
+          totalSpent: '1050.00', // 3 alerts
+          categories: [],
+        },
+      ],
+    ]);
+
+    const { app, service } = buildTestHarness(snapshots);
+
+    mockGetSession.mockResolvedValue({
+      session: { id: 's_a' },
+      user: { id: 'user_a' },
+    });
+
+    const emptyRes = await request(app).get('/api/v1/notifications');
+    expect(emptyRes.status).toBe(200);
+    expect(emptyRes.body.data).toEqual([]);
+    expect(emptyRes.body.meta).toEqual({
+      page: 1,
+      limit: 20,
+      total: 0,
+      totalPages: 0,
+      unreadCount: 0,
+    });
+
+    await service.recalculateForFinancialChange({
+      userId: 'user_a',
+      affectedMonths: ['2026-12'],
+      reason: 'expense.created',
+    });
+
+    const page1 = await request(app).get('/api/v1/notifications?page=1&limit=2');
+    expect(page1.status).toBe(200);
+    expect(page1.body.data).toHaveLength(2);
+    expect(page1.body.meta).toEqual({
+      page: 1,
+      limit: 2,
+      total: 3,
+      totalPages: 2,
+      unreadCount: 3,
+    });
+
+    const page2 = await request(app).get('/api/v1/notifications?page=2&limit=2');
+    expect(page2.status).toBe(200);
+    expect(page2.body.data).toHaveLength(1);
+  });
+
+  it('evaluates exact 79.99%, 80%, 90%, 100%, and >100% threshold boundaries', async () => {
+    const { evaluateCrossedThresholds } =
+      await import('../src/modules/notifications/notifications.service.js');
+
+    expect(evaluateCrossedThresholds(7999n, 10000n)).toEqual([]);
+    expect(evaluateCrossedThresholds(8000n, 10000n)).toEqual(['BUDGET_80']);
+    expect(evaluateCrossedThresholds(9000n, 10000n)).toEqual(['BUDGET_80', 'BUDGET_90']);
+    expect(evaluateCrossedThresholds(10000n, 10000n)).toEqual(['BUDGET_80', 'BUDGET_90']);
+    expect(evaluateCrossedThresholds(10001n, 10000n)).toEqual([
+      'BUDGET_80',
+      'BUDGET_90',
+      'BUDGET_EXCEEDED',
+    ]);
+  });
+
+  it('re-arms thresholds after utilization drops and later re-crosses, and handles budget updates', async () => {
+    const snapshots = new Map([
+      [
+        'user_a:2026-12',
+        {
+          month: '2026-12',
+          currency: 'INR',
+          overallLimit: '1000.00',
+          totalSpent: '850.00', // 85% -> BUDGET_80
+          categories: [],
+        },
+      ],
+    ]);
+
+    const { service, repo } = buildTestHarness(snapshots);
+
+    const r1 = await service.recalculateForFinancialChange({
+      userId: 'user_a',
+      affectedMonths: ['2026-12'],
+      reason: 'expense.created',
+    });
+    expect(r1.createdCount).toBe(1);
+
+    // Budget limit raised to 2000.00 -> utilization drops to 42.5% -> stale alert cleared
+    snapshots.set('user_a:2026-12', {
+      month: '2026-12',
+      currency: 'INR',
+      overallLimit: '2000.00',
+      totalSpent: '850.00',
+      categories: [],
+    });
+
+    const r2 = await service.recalculateForFinancialChange({
+      userId: 'user_a',
+      affectedMonths: ['2026-12'],
+      reason: 'budget.upserted',
+    });
+    expect(r2.removedCount).toBe(1);
+    expect(repo.store).toHaveLength(0);
+
+    // Spending increases and re-crosses 80% (1650 / 2000 = 82.5%) -> fresh alert created
+    snapshots.set('user_a:2026-12', {
+      month: '2026-12',
+      currency: 'INR',
+      overallLimit: '2000.00',
+      totalSpent: '1650.00',
+      categories: [],
+    });
+
+    const r3 = await service.recalculateForFinancialChange({
+      userId: 'user_a',
+      affectedMonths: ['2026-12'],
+      reason: 'expense.created',
+    });
+    expect(r3.createdCount).toBe(1);
+    expect(repo.store).toHaveLength(1);
+    expect(repo.store[0].type).toBe('BUDGET_80');
+  });
+
+  it('prevents duplicates under concurrent recalculation and validates input / retry errors', async () => {
+    const snapshots = new Map([
+      [
+        'user_a:2026-12',
+        {
+          month: '2026-12',
+          currency: 'INR',
+          overallLimit: '1000.00',
+          totalSpent: '1050.00',
+          categories: [],
+        },
+      ],
+    ]);
+
+    const { service, repo } = buildTestHarness(snapshots);
+
+    // Invalid input throws 400 VALIDATION_ERROR
+    await expect(
+      service.recalculateForFinancialChange({
+        userId: '',
+        affectedMonths: ['bad-month'],
+      })
+    ).rejects.toMatchObject({ statusCode: 400, code: 'VALIDATION_ERROR' });
+
+    // Concurrent calls for the same (userId, month)
+    await Promise.all([
+      service.recalculateForFinancialChange({
+        userId: 'user_a',
+        affectedMonths: ['2026-12'],
+        reason: 'expense.created',
+      }),
+      service.recalculateForFinancialChange({
+        userId: 'user_a',
+        affectedMonths: ['2026-12'],
+        reason: 'expense.created',
+      }),
+    ]);
+
+    expect(repo.store).toHaveLength(3);
+  });
+
+  it('propagates snapshot reader failure cleanly and succeeds on retry', async () => {
+    const repo = createInMemoryNotificationRepo();
+    let shouldFail = true;
+    const service = createNotificationsService({
+      notificationRepo: repo,
+      budgetSnapshotReader: {
+        async getBudgetSnapshotForMonth({ month }) {
+          if (shouldFail) {
+            throw new Error('Transient DB connection error');
+          }
+          return {
+            month,
+            currency: 'INR',
+            overallLimit: '1000.00',
+            totalSpent: '800.00',
+            categories: [],
+          };
+        },
+      },
+    });
+
+    await expect(
+      service.recalculateForFinancialChange({
+        userId: 'user_a',
+        affectedMonths: ['2026-12'],
+        reason: 'expense.created',
+      })
+    ).rejects.toThrow('Transient DB connection error');
+
+    shouldFail = false;
+    const retryResult = await service.recalculateForFinancialChange({
+      userId: 'user_a',
+      affectedMonths: ['2026-12'],
+      reason: 'expense.created',
+    });
+    expect(retryResult.createdCount).toBe(1);
+  });
+
+  it('supports empty notification list and pagination metadata', async () => {
+    const snapshots = new Map([
+      [
+        'user_a:2026-12',
+        {
+          month: '2026-12',
+          currency: 'INR',
+          overallLimit: '1000.00',
+          totalSpent: '1050.00', // 3 alerts
+          categories: [],
+        },
+      ],
+    ]);
+
+    const { app, service } = buildTestHarness(snapshots);
+
+    mockGetSession.mockResolvedValue({
+      session: { id: 's_a' },
+      user: { id: 'user_a' },
+    });
+
+    const emptyRes = await request(app).get('/api/v1/notifications');
+    expect(emptyRes.status).toBe(200);
+    expect(emptyRes.body.data).toEqual([]);
+    expect(emptyRes.body.meta).toEqual({
+      page: 1,
+      limit: 20,
+      total: 0,
+      totalPages: 0,
+      unreadCount: 0,
+    });
+
+    await service.recalculateForFinancialChange({
+      userId: 'user_a',
+      affectedMonths: ['2026-12'],
+      reason: 'expense.created',
+    });
+
+    const page1 = await request(app).get('/api/v1/notifications?page=1&limit=2');
+    expect(page1.status).toBe(200);
+    expect(page1.body.data).toHaveLength(2);
+    expect(page1.body.meta).toEqual({
+      page: 1,
+      limit: 2,
+      total: 3,
+      totalPages: 2,
+      unreadCount: 3,
+    });
+
+    const page2 = await request(app).get('/api/v1/notifications?page=2&limit=2');
+    expect(page2.status).toBe(200);
+    expect(page2.body.data).toHaveLength(1);
+  });
 });

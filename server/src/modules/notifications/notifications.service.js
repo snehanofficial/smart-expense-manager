@@ -1,11 +1,21 @@
+import { z } from 'zod';
 import {
   BUDGET_THRESHOLDS,
   ERROR_CODES,
   NOTIFICATION_SCOPES,
   NOTIFICATION_TYPES,
+  monthKeySchema,
+  uuidSchema,
 } from '@smart-expense-manager/contracts';
 import { AppError } from '../../utils/app-error.js';
 import { formatPaiseToMoney, parseMoneyToPaise } from '../../utils/money.js';
+
+const recalculateInputSchema = z.object({
+  userId: z.string().min(1, 'userId is required.'),
+  affectedMonths: z.array(monthKeySchema).default([]),
+  affectedCategoryIds: z.array(uuidSchema).optional(),
+  reason: z.string().min(1).max(120).optional(),
+});
 
 /**
  * Evaluates which budget thresholds are currently crossed using exact integer paise arithmetic.
@@ -78,6 +88,22 @@ export function createNotificationsService({ notificationRepo, budgetSnapshotRea
     );
   }
 
+  // Per-(userId, month) in-process mutex to serialize concurrent recalculations.
+  const activeLocks = new Map();
+
+  async function withMonthLock(lockKey, task) {
+    const previous = activeLocks.get(lockKey) ?? Promise.resolve();
+    const current = previous.catch(() => {}).then(task);
+    activeLocks.set(lockKey, current);
+    try {
+      return await current;
+    } finally {
+      if (activeLocks.get(lockKey) === current) {
+        activeLocks.delete(lockKey);
+      }
+    }
+  }
+
   return {
     async listNotifications({ userId, page = 1, limit = 20, unreadOnly = false }) {
       const { items, total, unreadCount } = await notificationRepo.listByUser({
@@ -129,11 +155,26 @@ export function createNotificationsService({ notificationRepo, budgetSnapshotRea
 
     /**
      * Authoritative budget-alert recalculation hook invoked after financial writes commit.
-     * Evaluates overall and category budgets for each affected month, creates missing
-     * threshold alerts idempotently, and removes alerts for thresholds no longer crossed.
+     * Validates input, serializes concurrent runs per (userId, month), evaluates overall
+     * and category budgets, creates missing alerts idempotently, and clears stale alerts
+     * when utilization drops below a threshold (re-arming for future crossings).
      */
-    async recalculateForFinancialChange({ userId, affectedMonths = [] }) {
-      const uniqueMonths = [...new Set(affectedMonths.filter(Boolean))];
+    async recalculateForFinancialChange(rawInput) {
+      const parsed = recalculateInputSchema.safeParse(rawInput);
+      if (!parsed.success) {
+        throw new AppError(
+          400,
+          ERROR_CODES.VALIDATION_ERROR,
+          'Invalid recalculation input.',
+          parsed.error.issues.map((issue) => ({
+            field: issue.path.join('.') || 'input',
+            message: issue.message,
+          }))
+        );
+      }
+
+      const { userId, affectedMonths } = parsed.data;
+      const uniqueMonths = [...new Set(affectedMonths)];
       if (uniqueMonths.length === 0) {
         return { evaluatedMonths: [], createdCount: 0, removedCount: 0 };
       }
@@ -142,88 +183,96 @@ export function createNotificationsService({ notificationRepo, budgetSnapshotRea
       let removedCount = 0;
 
       for (const month of uniqueMonths) {
-        const snapshot = await budgetSnapshotReader.getBudgetSnapshotForMonth({
-          userId,
-          month,
-        });
+        const result = await withMonthLock(`${userId}:${month}`, async () => {
+          const snapshot = await budgetSnapshotReader.getBudgetSnapshotForMonth({
+            userId,
+            month,
+          });
 
-        const desiredAlerts = [];
+          const desiredAlerts = [];
 
-        if (snapshot.overallLimit !== null) {
-          const limitPaise = parseMoneyToPaise(snapshot.overallLimit);
-          const spentPaise = parseMoneyToPaise(snapshot.totalSpent);
-          const crossed = evaluateCrossedThresholds(spentPaise, limitPaise);
+          if (snapshot.overallLimit !== null) {
+            const limitPaise = parseMoneyToPaise(snapshot.overallLimit);
+            const spentPaise = parseMoneyToPaise(snapshot.totalSpent);
+            const crossed = evaluateCrossedThresholds(spentPaise, limitPaise);
 
-          for (const type of crossed) {
-            desiredAlerts.push({
-              userId,
-              type,
-              scope: NOTIFICATION_SCOPES.OVERALL,
-              budgetPeriod: month,
-              categoryId: null,
-              dedupeKey: buildNotificationDedupeKey({
+            for (const type of crossed) {
+              desiredAlerts.push({
                 userId,
-                budgetPeriod: month,
+                type,
                 scope: NOTIFICATION_SCOPES.OVERALL,
+                budgetPeriod: month,
                 categoryId: null,
-                type,
-              }),
-              message: buildNotificationMessage({
-                scope: NOTIFICATION_SCOPES.OVERALL,
-                categoryName: null,
-                budgetPeriod: month,
-                type,
-                spent: formatPaiseToMoney(spentPaise),
-                limit: formatPaiseToMoney(limitPaise),
-                currency: snapshot.currency,
-              }),
-            });
+                dedupeKey: buildNotificationDedupeKey({
+                  userId,
+                  budgetPeriod: month,
+                  scope: NOTIFICATION_SCOPES.OVERALL,
+                  categoryId: null,
+                  type,
+                }),
+                message: buildNotificationMessage({
+                  scope: NOTIFICATION_SCOPES.OVERALL,
+                  categoryName: null,
+                  budgetPeriod: month,
+                  type,
+                  spent: formatPaiseToMoney(spentPaise),
+                  limit: formatPaiseToMoney(limitPaise),
+                  currency: snapshot.currency,
+                }),
+              });
+            }
           }
-        }
 
-        for (const cat of snapshot.categories ?? []) {
-          const limitPaise = parseMoneyToPaise(cat.limit);
-          const spentPaise = parseMoneyToPaise(cat.spent);
-          const crossed = evaluateCrossedThresholds(spentPaise, limitPaise);
+          for (const cat of snapshot.categories ?? []) {
+            const limitPaise = parseMoneyToPaise(cat.limit);
+            const spentPaise = parseMoneyToPaise(cat.spent);
+            const crossed = evaluateCrossedThresholds(spentPaise, limitPaise);
 
-          for (const type of crossed) {
-            desiredAlerts.push({
-              userId,
-              type,
-              scope: NOTIFICATION_SCOPES.CATEGORY,
-              budgetPeriod: month,
-              categoryId: cat.categoryId,
-              dedupeKey: buildNotificationDedupeKey({
+            for (const type of crossed) {
+              desiredAlerts.push({
                 userId,
-                budgetPeriod: month,
+                type,
                 scope: NOTIFICATION_SCOPES.CATEGORY,
+                budgetPeriod: month,
                 categoryId: cat.categoryId,
-                type,
-              }),
-              message: buildNotificationMessage({
-                scope: NOTIFICATION_SCOPES.CATEGORY,
-                categoryName: cat.categoryName,
-                budgetPeriod: month,
-                type,
-                spent: formatPaiseToMoney(spentPaise),
-                limit: formatPaiseToMoney(limitPaise),
-                currency: snapshot.currency,
-              }),
-            });
+                dedupeKey: buildNotificationDedupeKey({
+                  userId,
+                  budgetPeriod: month,
+                  scope: NOTIFICATION_SCOPES.CATEGORY,
+                  categoryId: cat.categoryId,
+                  type,
+                }),
+                message: buildNotificationMessage({
+                  scope: NOTIFICATION_SCOPES.CATEGORY,
+                  categoryName: cat.categoryName,
+                  budgetPeriod: month,
+                  type,
+                  spent: formatPaiseToMoney(spentPaise),
+                  limit: formatPaiseToMoney(limitPaise),
+                  currency: snapshot.currency,
+                }),
+              });
+            }
           }
-        }
 
-        const desiredKeys = desiredAlerts.map((item) => item.dedupeKey);
+          const desiredKeys = desiredAlerts.map((item) => item.dedupeKey);
 
-        removedCount += await notificationRepo.deleteStaleForMonth({
-          userId,
-          budgetPeriod: month,
-          keepDedupeKeys: desiredKeys,
+          const removed = await notificationRepo.deleteStaleForMonth({
+            userId,
+            budgetPeriod: month,
+            keepDedupeKeys: desiredKeys,
+          });
+
+          const created =
+            desiredAlerts.length > 0
+              ? await notificationRepo.createManyIgnoreDuplicates(desiredAlerts)
+              : 0;
+
+          return { created, removed };
         });
 
-        if (desiredAlerts.length > 0) {
-          createdCount += await notificationRepo.createManyIgnoreDuplicates(desiredAlerts);
-        }
+        createdCount += result.created;
+        removedCount += result.removed;
       }
 
       return {

@@ -35,8 +35,11 @@ Evaluated using exact integer paise (`BigInt`) arithmetic against authoritative 
 
 - **Multiple thresholds**: A single transaction jumping utilization from `0%` to `>100%` creates all crossed threshold alerts (`BUDGET_80`, `BUDGET_90`, `BUDGET_EXCEEDED`).
 - **Scopes**: Evaluated independently for `OVERALL` monthly budget and each `CATEGORY` budget in the month.
-- **Deduplication**: Deterministic `dedupeKey` = `${userId}:${budgetPeriod}:${scope}:${categoryId ?? 'OVERALL'}:${type}`. Repeated recalculations ignore duplicates (`skipDuplicates: true`) and preserve `isRead` on existing alerts.
-- **Edits & deletions**: When utilization drops below a threshold (e.g., expense edited, deleted, or moved to another month), stale alerts for that month whose thresholds are no longer crossed are removed so notification state remains consistent with budget status.
+- **Deduplication and Re-arm Lifecycle**:
+  - Deterministic `dedupeKey` = `${userId}:${budgetPeriod}:${scope}:${categoryId ?? 'OVERALL'}:${type}` enforced by a database `@unique` constraint.
+  - Repeated recalculations while a threshold remains crossed use `skipDuplicates: true`, preserving existing `isRead` state and preventing duplicate alerts.
+  - When utilization drops below a threshold (due to expense edit, deletion, month move, or budget limit increase), stale alerts for thresholds no longer crossed in that month are deleted. This keeps notification state consistent with current budget utilization and **re-arms** the threshold so a legitimate future crossing generates a new alert.
+  - Concurrent recalculation calls for the same `(userId, month)` are serialized via an in-process per-month mutex and backed by the database unique constraint.
 
 ---
 
@@ -53,7 +56,18 @@ recalculateForFinancialChange({
 })
 ```
 
-Dev-A's Transactions and Budgets modules must invoke this function **after** the source database write commits. On expense edits that change the date or category, pass both old and new months in `affectedMonths`.
+### Required Dev-A Integration Points
+
+Dev-A's Transactions and Budgets modules must invoke `recalculateForFinancialChange` **after** the source database write commits:
+- `POST /api/v1/expenses` -> `affectedMonths: [expenseMonth]`
+- `PATCH /api/v1/expenses/:id` -> `affectedMonths: [oldMonth, newMonth]` (deduplicated)
+- `DELETE /api/v1/expenses/:id` -> `affectedMonths: [deletedExpenseMonth]`
+- `PUT /api/v1/budgets/:month` & `PUT /api/v1/budgets/:month/categories/:categoryId` -> `affectedMonths: [month]`
+
+### Error and Retry Behaviour
+
+- Invalid input (`userId` missing, invalid `YYYY-MM` month format) rejects with `AppError(400, VALIDATION_ERROR)`.
+- Snapshot read or repository errors propagate to the caller without partial silent corruption; because recalculation is idempotent, retrying the same `recalculateForFinancialChange` call after a transient failure safely converges to the exact desired alert state.
 
 ---
 
