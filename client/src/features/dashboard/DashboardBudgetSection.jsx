@@ -1,22 +1,22 @@
 import { Link } from 'react-router-dom';
 import { PiggyBank } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/common/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { formatCurrency, parseMoneyToPaise } from '@/features/analytics/analytics.formatters';
 
-function getStatusBadge(status) {
+function renderStatusBadge(status) {
   if (status === 'danger') {
-    return <Badge variant="danger">Exceeded</Badge>;
+    return <StatusBadge variant="danger" label="Exceeded" />;
   }
   if (status === 'warning') {
-    return <Badge variant="warning">Approaching limit</Badge>;
+    return <StatusBadge variant="warning" label="Approaching limit" />;
   }
   if (status === 'normal') {
-    return <Badge variant="success">On track</Badge>;
+    return <StatusBadge variant="success" label="On track" />;
   }
-  return <Badge variant="default">Not set</Badge>;
+  return <StatusBadge variant="info" label="Not set" />;
 }
 
 function getProgressStatus(status) {
@@ -33,55 +33,53 @@ export function DashboardBudgetSection({ budget, currency }) {
       : 0n;
 
   return (
-    <Card className="border-border-subtle bg-surface lg:col-span-6">
+    <Card className="lg:col-span-6">
       <CardHeader className="flex flex-row items-start justify-between gap-4">
-        <div>
-          <CardTitle className="text-base font-semibold text-on-surface">
-            Monthly Budget Progress
-          </CardTitle>
-          <CardDescription className="text-xs text-on-surface-secondary">
+        <div className="flex flex-col gap-1">
+          <CardTitle>Monthly Budget Progress</CardTitle>
+          <CardDescription>
             Overall spending against your monthly limit and category caps.
           </CardDescription>
         </div>
-        {getStatusBadge(budget?.status ?? 'unset')}
+        {renderStatusBadge(budget?.status ?? 'unset')}
       </CardHeader>
 
-      <CardContent className="space-y-5">
+      <CardContent className="flex flex-col gap-5">
         {isUnset ? (
-          <div className="flex flex-col items-start justify-between gap-4 rounded-md border border-border-subtle bg-surface-sunken p-4 sm:flex-row sm:items-center">
+          <div className="flex flex-col items-start justify-between gap-4 rounded-sm border border-border-subtle bg-surface-sunken p-4 sm:flex-row sm:items-center">
             <div className="flex items-start gap-3">
               <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-sm bg-surface-raised text-on-surface-muted">
                 <PiggyBank className="size-4" aria-hidden="true" />
               </span>
-              <div>
-                <p className="text-sm font-medium text-on-surface">
+              <div className="flex flex-col gap-0.5">
+                <p className="type-body-md font-medium text-on-surface">
                   No monthly budget set for this period
                 </p>
-                <p className="mt-0.5 text-xs text-on-surface-secondary">
+                <p className="type-body-sm text-on-surface-secondary">
                   Set an overall limit to track utilization and receive threshold alerts.
                 </p>
               </div>
             </div>
-            <Button asChild size="sm" variant="outline" className="min-h-10 shrink-0">
+            <Button asChild size="sm" variant="outline" className="shrink-0">
               <Link to="/budgets">Set budget</Link>
             </Button>
           </div>
         ) : (
-          <div className="space-y-3 rounded-md border border-border-subtle bg-surface-sunken p-4">
+          <div className="flex flex-col gap-3 rounded-sm border border-border-subtle bg-surface-sunken p-4">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <div>
-                <p className="text-xs font-medium text-on-surface-muted">Spent vs Limit</p>
-                <p className="tabular-nums mt-1 text-lg font-semibold text-on-surface">
+              <div className="flex flex-col gap-1">
+                <p className="type-label-sm text-on-surface-muted">Spent vs limit</p>
+                <p className="type-metric-sm font-semibold text-on-surface tabular-nums">
                   {formatCurrency(budget.totalSpent, currency)}{' '}
-                  <span className="text-sm font-normal text-on-surface-secondary">
+                  <span className="type-body-md font-normal text-on-surface-secondary">
                     / {formatCurrency(budget.overallLimit, currency)}
                   </span>
                 </p>
               </div>
-              <div className="text-right">
-                <p className="text-xs font-medium text-on-surface-muted">Remaining</p>
+              <div className="flex flex-col gap-1 text-right">
+                <p className="type-label-sm text-on-surface-muted">Remaining</p>
                 <p
-                  className={`tabular-nums mt-1 text-sm font-semibold ${
+                  className={`type-data-md font-semibold tabular-nums ${
                     remainingPaise < 0n ? 'text-danger' : 'text-success'
                   }`}
                 >
@@ -96,11 +94,11 @@ export function DashboardBudgetSection({ budget, currency }) {
               aria-label={`Overall budget utilization ${budget.utilizationPercent ?? 0}%`}
             />
 
-            <div className="flex items-center justify-between text-xs text-on-surface-secondary">
+            <div className="flex items-center justify-between type-body-sm text-on-surface-secondary">
               <span className="tabular-nums">{budget.utilizationPercent ?? '0.00'}% utilized</span>
               <Link
                 to="/budgets"
-                className="font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                className="font-medium text-primary underline-offset-4 hover:underline"
               >
                 Manage budgets
               </Link>
@@ -109,27 +107,25 @@ export function DashboardBudgetSection({ budget, currency }) {
         )}
 
         {budget?.categories && budget.categories.length > 0 ? (
-          <div className="space-y-3">
-            <h3 className="text-xs font-medium uppercase tracking-wider text-on-surface-muted">
-              Category Budgets
-            </h3>
-            <ul className="space-y-3">
+          <div className="flex flex-col gap-3">
+            <h3 className="type-label-md text-on-surface-secondary">Category budgets</h3>
+            <ul className="flex flex-col gap-3">
               {budget.categories.map((cat) => {
                 const catRemainingPaise = parseMoneyToPaise(cat.remaining);
                 return (
                   <li
                     key={cat.categoryId}
-                    className="space-y-2 rounded-md border border-border-subtle bg-surface-sunken px-3.5 py-3"
+                    className="flex flex-col gap-2 rounded-sm border border-border-subtle bg-surface-sunken px-3.5 py-3"
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-medium text-on-surface">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="type-body-md font-medium text-on-surface">
                           {cat.categoryName}
                         </span>
-                        {getStatusBadge(cat.status)}
+                        {renderStatusBadge(cat.status)}
                       </div>
                       <span
-                        className={`tabular-nums text-xs font-medium ${
+                        className={`type-data-md tabular-nums ${
                           catRemainingPaise < 0n ? 'text-danger' : 'text-on-surface-secondary'
                         }`}
                       >
@@ -141,7 +137,7 @@ export function DashboardBudgetSection({ budget, currency }) {
                       status={getProgressStatus(cat.status)}
                       aria-label={`${cat.categoryName} budget utilization ${cat.utilizationPercent}%`}
                     />
-                    <div className="flex items-center justify-between text-xs text-on-surface-muted tabular-nums">
+                    <div className="flex items-center justify-between type-body-sm text-on-surface-muted tabular-nums">
                       <span>
                         {formatCurrency(cat.spent, currency)} /{' '}
                         {formatCurrency(cat.limit, currency)}

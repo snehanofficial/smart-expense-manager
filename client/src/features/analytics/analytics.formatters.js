@@ -5,6 +5,9 @@ import {
   DEFAULT_TIMEZONE,
   WEEK_STARTS_ON,
 } from '@smart-expense-manager/contracts';
+import { formatMoneyString, shiftMonthKey } from '@/lib/format';
+
+export { shiftMonthKey };
 
 export function parseMoneyToPaise(value) {
   if (value === null || value === undefined || value === '') return 0n;
@@ -23,16 +26,7 @@ export function formatPaiseToMoney(paise) {
 }
 
 export function formatCurrency(amountString, currency = DEFAULT_CURRENCY) {
-  const numeric = Number(amountString ?? '0');
-  if (Number.isNaN(numeric)) {
-    return `${currency} 0.00`;
-  }
-  return new Intl.NumberFormat('en-IN', {
-    style: 'currency',
-    currency,
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(numeric);
+  return formatMoneyString(amountString, currency);
 }
 
 export function computePeriodDelta(currentStr, previousStr) {
@@ -76,12 +70,6 @@ export function getDefaultWeekStart(timezone = DEFAULT_TIMEZONE, now = new Date(
   const [y, m, d] = todayStr.split('-').map(Number);
   const monday = startOfWeek(new Date(y, m - 1, d), { weekStartsOn: WEEK_STARTS_ON });
   return format(monday, 'yyyy-MM-dd');
-}
-
-export function shiftMonthKey(monthKey, delta) {
-  const [year, month] = monthKey.split('-').map(Number);
-  const shifted = new Date(year, month - 1 + delta, 1);
-  return format(shifted, 'yyyy-MM');
 }
 
 export function shiftWeekStart(weekStart, deltaWeeks) {

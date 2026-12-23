@@ -1,11 +1,22 @@
 import * as React from 'react';
 import { cn } from '@/lib/utils';
 
-const Table = React.forwardRef(({ className, ...props }, ref) => (
-  <div className="relative w-full overflow-x-auto">
-    <table ref={ref} className={cn('w-full caption-bottom text-sm', className)} {...props} />
-  </div>
-));
+const Table = React.forwardRef(
+  ({ className, containerLabel, containerLabelledBy, ...props }, ref) => {
+    const hasRegionLabel = Boolean(containerLabel || containerLabelledBy);
+    return (
+      <div
+        role={hasRegionLabel ? 'region' : undefined}
+        aria-label={containerLabel}
+        aria-labelledby={containerLabelledBy}
+        tabIndex={hasRegionLabel ? 0 : undefined}
+        className="relative w-full overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus"
+      >
+        <table ref={ref} className={cn('w-full caption-bottom text-sm', className)} {...props} />
+      </div>
+    );
+  }
+);
 Table.displayName = 'Table';
 
 const TableHeader = React.forwardRef(({ className, ...props }, ref) => (

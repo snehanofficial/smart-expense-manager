@@ -27,7 +27,7 @@ function useFormField() {
     throw new Error('useFormField must be used within <FormField>.');
   }
 
-  const { id } = itemContext;
+  const { id, hasDescription, setHasDescription } = itemContext;
 
   return {
     id,
@@ -35,14 +35,21 @@ function useFormField() {
     formItemId: `${id}-form-item`,
     formDescriptionId: `${id}-form-item-description`,
     formMessageId: `${id}-form-item-message`,
+    hasDescription,
+    setHasDescription,
     ...fieldState,
   };
 }
 
 const FormItem = React.forwardRef(({ className, ...props }, ref) => {
   const id = React.useId();
+  const [hasDescription, setHasDescription] = React.useState(false);
+  const contextValue = React.useMemo(
+    () => ({ id, hasDescription, setHasDescription }),
+    [id, hasDescription]
+  );
   return (
-    <FormItemContext.Provider value={{ id }}>
+    <FormItemContext.Provider value={contextValue}>
       <div ref={ref} className={cn('grid gap-2', className)} {...props} />
     </FormItemContext.Provider>
   );
@@ -63,12 +70,16 @@ const FormLabel = React.forwardRef(({ className, ...props }, ref) => {
 FormLabel.displayName = 'FormLabel';
 
 const FormControl = React.forwardRef(({ ...props }, ref) => {
-  const { error, formItemId, formDescriptionId, formMessageId } = useFormField();
+  const { error, formItemId, formDescriptionId, formMessageId, hasDescription } = useFormField();
+  const describedByIds = [];
+  if (hasDescription) describedByIds.push(formDescriptionId);
+  if (error) describedByIds.push(formMessageId);
+
   return (
     <Slot
       ref={ref}
       id={formItemId}
-      aria-describedby={!error ? `${formDescriptionId}` : `${formDescriptionId} ${formMessageId}`}
+      aria-describedby={describedByIds.length > 0 ? describedByIds.join(' ') : undefined}
       aria-invalid={Boolean(error)}
       {...props}
     />
@@ -77,7 +88,11 @@ const FormControl = React.forwardRef(({ ...props }, ref) => {
 FormControl.displayName = 'FormControl';
 
 const FormDescription = React.forwardRef(({ className, ...props }, ref) => {
-  const { formDescriptionId } = useFormField();
+  const { formDescriptionId, setHasDescription } = useFormField();
+  React.useEffect(() => {
+    setHasDescription?.(true);
+    return () => setHasDescription?.(false);
+  }, [setHasDescription]);
   return (
     <p
       ref={ref}

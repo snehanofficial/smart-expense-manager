@@ -33,7 +33,7 @@ export function FilterChip({
           onClick={onRemove}
           disabled={disabled}
           aria-label={`Remove ${typeof text === 'string' ? text : 'filter'}`}
-          className="inline-flex size-5 items-center justify-center rounded-full text-current hover:bg-surface-hover hover:text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus disabled:pointer-events-none"
+          className="relative inline-flex size-5 items-center justify-center rounded-full text-current hover:bg-surface-hover hover:text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus disabled:pointer-events-none pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5 pointer-coarse:after:content-['']"
         >
           <X className="size-3" aria-hidden="true" />
         </button>

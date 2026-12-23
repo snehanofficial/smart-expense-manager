@@ -25,6 +25,7 @@ import {
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -110,22 +111,26 @@ export function CategoryBudgetDialog({
 
         {categoriesError ? (
           <InlineAlert
-            variant="danger"
+            variant="error"
             title="Unable to load categories"
-            description={categoriesError.message || 'Close this dialog and try again.'}
+            message={categoriesError.message || 'Close this dialog and try again.'}
           />
         ) : null}
 
         {submitError ? (
           <InlineAlert
-            variant="danger"
+            variant="error"
             title="Could not save category budget"
-            description={submitError}
+            message={submitError}
           />
         ) : null}
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-4" noValidate>
+          <form
+            onSubmit={form.handleSubmit(handleFormSubmit)}
+            className="flex flex-col gap-4"
+            noValidate
+          >
             <FormField
               control={form.control}
               name="categoryId"
@@ -147,11 +152,13 @@ export function CategoryBudgetDialog({
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {categories.map((category) => (
-                        <SelectItem key={category.id} value={category.id}>
-                          {category.name}
-                        </SelectItem>
-                      ))}
+                      <SelectGroup>
+                        {categories.map((category) => (
+                          <SelectItem key={category.id} value={category.id}>
+                            {category.name}
+                          </SelectItem>
+                        ))}
+                      </SelectGroup>
                     </SelectContent>
                   </Select>
                   <FormMessage />
@@ -179,7 +186,7 @@ export function CategoryBudgetDialog({
               )}
             />
 
-            <DialogFooter className="gap-2 pt-2 sm:gap-0">
+            <DialogFooter className="pt-2">
               <Button
                 type="button"
                 variant="secondary"
@@ -190,10 +197,10 @@ export function CategoryBudgetDialog({
               </Button>
               <Button
                 type="submit"
-                disabled={isSubmitting || isCategoriesLoading || Boolean(categoriesError)}
-                aria-busy={isSubmitting || undefined}
+                loading={isSubmitting}
+                disabled={isCategoriesLoading || Boolean(categoriesError)}
               >
-                {isSubmitting ? 'Saving…' : isEdit ? 'Save allocation' : 'Add allocation'}
+                {isEdit ? 'Save allocation' : 'Add allocation'}
               </Button>
             </DialogFooter>
           </form>

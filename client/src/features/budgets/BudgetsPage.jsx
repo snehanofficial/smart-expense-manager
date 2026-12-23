@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronLeft, ChevronRight, Loader2, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Loader2, Pencil, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { BudgetCard, getBudgetStatus } from '@/components/common/BudgetCard';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
@@ -8,6 +8,7 @@ import { ErrorState } from '@/components/common/ErrorState';
 import { InlineAlert } from '@/components/common/InlineAlert';
 import { PageContainer } from '@/components/common/PageContainer';
 import { PageHeader } from '@/components/common/PageHeader';
+import { PeriodNavigator } from '@/components/common/PeriodNavigator';
 import { SectionHeading } from '@/components/common/SectionHeading';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { Button } from '@/components/ui/button';
@@ -34,8 +35,13 @@ import {
 
 function BudgetsLoadingSkeleton() {
   return (
-    <div aria-busy="true" aria-label="Loading budgets" className="space-y-6">
-      <Card className="space-y-4 p-6">
+    <div
+      role="status"
+      aria-busy="true"
+      aria-label="Loading budgets"
+      className="flex flex-col gap-6"
+    >
+      <Card className="flex flex-col gap-4 p-6">
         <Skeleton className="h-5 w-40" />
         <Skeleton className="h-9 w-52" />
         <Skeleton className="h-2.5 w-full rounded-full" />
@@ -118,45 +124,25 @@ export function BudgetsPage() {
   const isOverallOver = isNegativeMoneyString(summary?.remaining);
 
   return (
-    <PageContainer>
+    <PageContainer className="flex flex-col gap-6">
       <PageHeader
+        className="mb-0"
         title="Budgets"
         description="Set overall monthly spending limits and track category allocations."
         actions={
           <div className="flex flex-wrap items-center gap-2">
             {budgetQuery.isFetching && !budgetQuery.isPending ? (
-              <StatusBadge variant="info" label="Updating" icon={Loader2} />
+              <StatusBadge variant="info" label="Updating…" icon={Loader2} />
             ) : null}
 
-            <div
-              role="group"
-              aria-label="Select budget month"
-              className="flex items-center rounded-sm border border-border-default bg-surface-raised"
-            >
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="size-9"
-                aria-label="Previous month"
-                onClick={() => setSelectedMonth((prev) => shiftMonthKey(prev, -1))}
-              >
-                <ChevronLeft className="size-4" aria-hidden="true" />
-              </Button>
-              <span className="min-w-[132px] px-2 text-center type-label-lg text-on-surface tabular-nums">
-                {formatMonthLabel(selectedMonth)}
-              </span>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="size-9"
-                aria-label="Next month"
-                onClick={() => setSelectedMonth((prev) => shiftMonthKey(prev, 1))}
-              >
-                <ChevronRight className="size-4" aria-hidden="true" />
-              </Button>
-            </div>
+            <PeriodNavigator
+              ariaLabel="Select budget month"
+              previousLabel="Previous month"
+              nextLabel="Next month"
+              label={formatMonthLabel(selectedMonth)}
+              onPrevious={() => setSelectedMonth((prev) => shiftMonthKey(prev, -1))}
+              onNext={() => setSelectedMonth((prev) => shiftMonthKey(prev, 1))}
+            />
           </div>
         }
       />
@@ -171,14 +157,14 @@ export function BudgetsPage() {
               ? 'Please sign in again to manage your budgets.'
               : budgetQuery.error?.message || 'Something went wrong while fetching your budget.'
           }
-          actionLabel={isUnauthorized ? undefined : 'Try again'}
-          onAction={isUnauthorized ? undefined : () => budgetQuery.refetch()}
+          retryLabel={isUnauthorized ? undefined : 'Try again'}
+          onRetry={isUnauthorized ? undefined : () => budgetQuery.refetch()}
         />
       ) : !hasOverallBudget ? (
-        <div className="space-y-6">
+        <div className="flex flex-col gap-6">
           <Card className="p-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="space-y-1">
+              <div className="flex flex-col gap-1">
                 <h2 className="type-headline-md text-on-surface">
                   No budget set for {formatMonthLabel(selectedMonth)}
                 </h2>
@@ -200,26 +186,30 @@ export function BudgetsPage() {
           <EmptyState
             title="Category allocations appear after setting a monthly limit"
             description="Once you choose a monthly spending limit, you can divide it across expense categories."
-            actionLabel="Set monthly budget"
-            onAction={() => setMonthlyDialogOpen(true)}
+            action={
+              <Button type="button" onClick={() => setMonthlyDialogOpen(true)}>
+                <Plus className="size-4" aria-hidden="true" />
+                Set monthly budget
+              </Button>
+            }
           />
         </div>
       ) : (
-        <div className="space-y-6">
+        <div className="flex flex-col gap-6">
           {summary.allocationExceedsOverall ? (
             <InlineAlert
               variant="warning"
               title="Category allocations exceed overall limit"
-              description={`Allocated category budgets total ${formatMoneyString(summary.allocatedTotal, currency)}, which is above your ${formatMoneyString(summary.overallLimit, currency)} overall limit.`}
+              message={`Allocated category budgets total ${formatMoneyString(summary.allocatedTotal, currency)}, which is above your ${formatMoneyString(summary.overallLimit, currency)} overall limit.`}
             />
           ) : null}
 
-          <Card className="space-y-4 p-6">
+          <Card className="flex flex-col gap-4 p-6">
             <div className="flex flex-wrap items-start justify-between gap-4">
-              <div className="space-y-1">
+              <div className="flex flex-col gap-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <h2 className="type-headline-md text-on-surface">
-                    Overall budget · {formatMonthLabel(selectedMonth)}
+                    Overall budget ({formatMonthLabel(selectedMonth)})
                   </h2>
                   <StatusBadge
                     variant={overallStatus.badgeVariant}
@@ -264,10 +254,10 @@ export function BudgetsPage() {
             </div>
           </Card>
 
-          <section className="space-y-4">
+          <section className="flex flex-col gap-4">
             <SectionHeading
               title="Category allocations"
-              action={
+              actions={
                 <Button
                   type="button"
                   size="sm"
@@ -287,48 +277,40 @@ export function BudgetsPage() {
               <EmptyState
                 title="No category budgets yet"
                 description="Break down your monthly limit by category to spot overspending earlier."
-                actionLabel="Add category budget"
-                onAction={() => {
-                  setEditingAllocation(null);
-                  setCategoryDialogOpen(true);
-                }}
+                action={
+                  <Button
+                    type="button"
+                    onClick={() => {
+                      setEditingAllocation(null);
+                      setCategoryDialogOpen(true);
+                    }}
+                  >
+                    <Plus className="size-4" aria-hidden="true" />
+                    Add category budget
+                  </Button>
+                }
               />
             ) : (
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                 {summary.categories.map((category) => {
                   const isOver = isNegativeMoneyString(category.remaining);
                   return (
-                    <div key={category.categoryId} className="relative flex flex-col gap-2">
-                      <BudgetCard
-                        category={category.categoryName}
-                        spentFormatted={formatMoneyString(category.spent, currency)}
-                        limitFormatted={formatMoneyString(category.limit, currency)}
-                        remainingFormatted={formatAbsoluteMoneyString(category.remaining, currency)}
-                        overspentFormatted={
-                          isOver
-                            ? formatAbsoluteMoneyString(category.remaining, currency)
-                            : undefined
-                        }
-                        percent={Number(category.utilizationPercent)}
-                        onEdit={() => {
-                          setEditingAllocation(category);
-                          setCategoryDialogOpen(true);
-                        }}
-                      />
-                      <div className="flex justify-end px-1">
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          className="text-on-surface-muted hover:text-danger"
-                          aria-label={`Remove ${category.categoryName} budget`}
-                          onClick={() => setDeletingAllocation(category)}
-                        >
-                          <Trash2 className="size-3.5" aria-hidden="true" />
-                          Remove
-                        </Button>
-                      </div>
-                    </div>
+                    <BudgetCard
+                      key={category.categoryId}
+                      category={category.categoryName}
+                      spentFormatted={formatMoneyString(category.spent, currency)}
+                      limitFormatted={formatMoneyString(category.limit, currency)}
+                      remainingFormatted={formatAbsoluteMoneyString(category.remaining, currency)}
+                      overspentFormatted={
+                        isOver ? formatAbsoluteMoneyString(category.remaining, currency) : undefined
+                      }
+                      percent={Number(category.utilizationPercent)}
+                      onEdit={() => {
+                        setEditingAllocation(category);
+                        setCategoryDialogOpen(true);
+                      }}
+                      onDelete={() => setDeletingAllocation(category)}
+                    />
                   );
                 })}
               </div>

@@ -80,7 +80,7 @@ export function SignInPage() {
         ) : null}
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" noValidate>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
             {form.formState.errors.root ? (
               <InlineAlert variant="error">{form.formState.errors.root.message}</InlineAlert>
             ) : null}
@@ -94,8 +94,12 @@ export function SignInPage() {
                   <FormControl>
                     <Input
                       type="email"
-                      autoComplete="email"
+                      autoComplete="username"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      enterKeyHint="next"
                       placeholder="you@example.com"
+                      required
                       {...field}
                     />
                   </FormControl>
@@ -115,7 +119,9 @@ export function SignInPage() {
                       <Input
                         type={showPassword ? 'text' : 'password'}
                         autoComplete="current-password"
+                        enterKeyHint="done"
                         className="pr-11"
+                        required
                         {...field}
                       />
                     </FormControl>

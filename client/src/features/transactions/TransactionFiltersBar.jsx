@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -42,7 +43,7 @@ export function TransactionFiltersBar({
   const currentSort = `${sortBy}:${sortOrder}`;
 
   return (
-    <section
+    <search
       aria-label={`Filter ${kind} transactions`}
       className="rounded-lg border border-border-subtle bg-surface-raised p-4"
     >
@@ -51,8 +52,9 @@ export function TransactionFiltersBar({
           value={search}
           onChange={(event) => onSearchChange(event.target.value)}
           onClear={() => onSearchChange('')}
-          placeholder={`Search ${kind} description`}
+          placeholder={`Search ${kind} description…`}
           aria-label={`Search ${kind} description`}
+          enterKeyHint="search"
         />
 
         <Select
@@ -64,14 +66,16 @@ export function TransactionFiltersBar({
             <SelectValue placeholder={`All ${categoryLabel}s`} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL_CATEGORIES}>
-              {kind === 'income' ? 'All sources' : 'All categories'}
-            </SelectItem>
-            {categories.map((category) => (
-              <SelectItem key={category.id} value={category.id}>
-                {category.name}
+            <SelectGroup>
+              <SelectItem value={ALL_CATEGORIES}>
+                {kind === 'income' ? 'All sources' : 'All categories'}
               </SelectItem>
-            ))}
+              {categories.map((category) => (
+                <SelectItem key={category.id} value={category.id}>
+                  {category.name}
+                </SelectItem>
+              ))}
+            </SelectGroup>
           </SelectContent>
         </Select>
 
@@ -100,11 +104,13 @@ export function TransactionFiltersBar({
             <SelectValue placeholder="Sort by" />
           </SelectTrigger>
           <SelectContent>
-            {SORT_OPTIONS.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {option.label}
-              </SelectItem>
-            ))}
+            <SelectGroup>
+              {SORT_OPTIONS.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectGroup>
           </SelectContent>
         </Select>
       </div>
@@ -117,6 +123,6 @@ export function TransactionFiltersBar({
           </Button>
         </div>
       ) : null}
-    </section>
+    </search>
   );
 }

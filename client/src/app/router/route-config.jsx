@@ -1,11 +1,12 @@
+import { lazy, Suspense } from 'react';
 import { Navigate } from 'react-router-dom';
 import { AppShell } from '@/app/layouts/AppShell';
 import { AuthLayout } from '@/app/layouts/AuthLayout';
-import { AnalyticsPage } from '@/features/analytics/AnalyticsPage';
+import { LoadingState } from '@/components/common/LoadingState';
+import { PageContainer } from '@/components/common/PageContainer';
 import { SignInPage } from '@/features/auth/SignInPage';
 import { SignUpPage } from '@/features/auth/SignUpPage';
 import { BudgetsPage } from '@/features/budgets/BudgetsPage';
-import { DashboardPage } from '@/features/dashboard/DashboardPage';
 import { ExpensesPage } from '@/features/expenses/ExpensesPage';
 import { IncomePage } from '@/features/income/IncomePage';
 import { NotificationsPage } from '@/features/notifications/NotificationsPage';
@@ -14,6 +15,22 @@ import { NotFoundPage } from './NotFoundPage';
 import { RequireAuth } from './RequireAuth';
 import { RequireGuest } from './RequireGuest';
 import { RouteErrorBoundary } from './RouteErrorBoundary';
+
+// Lazy-load charting-heavy routes so initial auth/list views avoid shipping Recharts.
+const DashboardPage = lazy(() =>
+  import('@/features/dashboard/DashboardPage').then((mod) => ({ default: mod.DashboardPage }))
+);
+const AnalyticsPage = lazy(() =>
+  import('@/features/analytics/AnalyticsPage').then((mod) => ({ default: mod.AnalyticsPage }))
+);
+
+function RouteFallback({ label }) {
+  return (
+    <PageContainer>
+      <LoadingState label={label} />
+    </PageContainer>
+  );
+}
 
 export const routeConfig = [
   {
@@ -39,11 +56,25 @@ export const routeConfig = [
         element: <AppShell />,
         children: [
           { index: true, element: <Navigate to="/dashboard" replace /> },
-          { path: 'dashboard', element: <DashboardPage /> },
+          {
+            path: 'dashboard',
+            element: (
+              <Suspense fallback={<RouteFallback label="Loading dashboard…" />}>
+                <DashboardPage />
+              </Suspense>
+            ),
+          },
           { path: 'expenses', element: <ExpensesPage /> },
           { path: 'income', element: <IncomePage /> },
           { path: 'budgets', element: <BudgetsPage /> },
-          { path: 'analytics', element: <AnalyticsPage /> },
+          {
+            path: 'analytics',
+            element: (
+              <Suspense fallback={<RouteFallback label="Loading analytics…" />}>
+                <AnalyticsPage />
+              </Suspense>
+            ),
+          },
           { path: 'notifications', element: <NotificationsPage /> },
           { path: 'settings', element: <SettingsPage /> },
         ],

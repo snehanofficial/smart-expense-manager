@@ -49,7 +49,10 @@ const Button = React.forwardRef(
     if (asChild) {
       return (
         <Comp
-          className={cn(buttonVariants({ variant, size, className }))}
+          className={cn(
+            buttonVariants({ variant, size, className }),
+            isDisabled && 'pointer-events-none opacity-60'
+          )}
           ref={ref}
           aria-disabled={isDisabled || undefined}
           {...props}

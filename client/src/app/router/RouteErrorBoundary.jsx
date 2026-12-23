@@ -11,16 +11,18 @@ export function RouteErrorBoundary() {
     : 'An unexpected error occurred while rendering this page.';
 
   return (
-    <PageContainer className="max-w-xl py-16">
-      <div className="space-y-4">
-        <ErrorState
-          title={status === 404 ? 'Page not found' : 'Something went wrong'}
-          description={message}
-        />
-        <Button asChild variant="secondary">
-          <Link to="/dashboard">Return to dashboard</Link>
-        </Button>
-      </div>
-    </PageContainer>
+    <main>
+      <PageContainer className="max-w-xl py-16">
+        <div className="flex flex-col items-start gap-4">
+          <ErrorState
+            title={status === 404 ? 'Page not found' : 'Something went wrong'}
+            description={message}
+          />
+          <Button asChild variant="secondary">
+            <Link to="/dashboard">Return to dashboard</Link>
+          </Button>
+        </div>
+      </PageContainer>
+    </main>
   );
 }

@@ -69,7 +69,7 @@ export function SignUpPage() {
       </CardHeader>
       <CardContent className="p-6 pt-4">
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" noValidate>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
             {form.formState.errors.root ? (
               <InlineAlert variant="error">{form.formState.errors.root.message}</InlineAlert>
             ) : null}
@@ -81,7 +81,13 @@ export function SignUpPage() {
                 <FormItem>
                   <FormLabel>Name</FormLabel>
                   <FormControl>
-                    <Input autoComplete="name" placeholder="Your full name" {...field} />
+                    <Input
+                      autoComplete="name"
+                      enterKeyHint="next"
+                      placeholder="Your full name"
+                      required
+                      {...field}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -97,8 +103,12 @@ export function SignUpPage() {
                   <FormControl>
                     <Input
                       type="email"
-                      autoComplete="email"
+                      autoComplete="username"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      enterKeyHint="next"
                       placeholder="you@example.com"
+                      required
                       {...field}
                     />
                   </FormControl>
@@ -118,7 +128,9 @@ export function SignUpPage() {
                       <Input
                         type={showPassword ? 'text' : 'password'}
                         autoComplete="new-password"
+                        enterKeyHint="next"
                         className="pr-11"
+                        required
                         {...field}
                       />
                     </FormControl>

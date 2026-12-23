@@ -10,7 +10,7 @@ export function RequireGuest() {
   if (isPending) {
     return (
       <PageContainer className="max-w-md py-16">
-        <LoadingState label="Loading account state…" rows={2} />
+        <LoadingState label="Loading account state…" rows={2} showMetrics={false} />
       </PageContainer>
     );
   }

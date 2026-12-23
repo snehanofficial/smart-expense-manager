@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Calendar } from 'lucide-react';
 import { EmptyState } from '@/components/common/EmptyState';
 import { ErrorState } from '@/components/common/ErrorState';
 import { LoadingState } from '@/components/common/LoadingState';
 import { PageContainer } from '@/components/common/PageContainer';
 import { PageHeader } from '@/components/common/PageHeader';
+import { PeriodNavigator } from '@/components/common/PeriodNavigator';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -41,37 +42,29 @@ export function AnalyticsPage() {
   }
 
   return (
-    <PageContainer className="space-y-6">
+    <PageContainer className="flex flex-col gap-6">
       <PageHeader
+        className="mb-0"
         title="Analytics"
         description="Weekly and monthly spending trends with category breakdowns."
         actions={
           <div className="flex flex-wrap items-center gap-3">
             <Tabs value={period} onValueChange={setPeriod}>
-              <TabsList className="h-11 bg-surface-raised">
-                <TabsTrigger value="weekly" className="min-h-9 px-4">
-                  Weekly
-                </TabsTrigger>
-                <TabsTrigger value="monthly" className="min-h-9 px-4">
-                  Monthly
-                </TabsTrigger>
+              <TabsList>
+                <TabsTrigger value="weekly">Weekly</TabsTrigger>
+                <TabsTrigger value="monthly">Monthly</TabsTrigger>
               </TabsList>
             </Tabs>
 
-            <div className="flex items-center gap-1.5">
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                className="size-11"
-                aria-label={period === 'weekly' ? 'Previous week' : 'Previous month'}
-                onClick={() => handleStepPeriod(-1)}
-              >
-                <ChevronLeft className="size-4" aria-hidden="true" />
-              </Button>
-
+            <PeriodNavigator
+              ariaLabel={period === 'weekly' ? 'Select week' : 'Select month'}
+              previousLabel={period === 'weekly' ? 'Previous week' : 'Previous month'}
+              nextLabel={period === 'weekly' ? 'Next week' : 'Next month'}
+              onPrevious={() => handleStepPeriod(-1)}
+              onNext={() => handleStepPeriod(1)}
+            >
               {period === 'monthly' ? (
-                <div className="flex items-center gap-2">
+                <>
                   <Label htmlFor="analytics-month-picker" className="sr-only">
                     Select month
                   </Label>
@@ -82,11 +75,11 @@ export function AnalyticsPage() {
                     onChange={(event) => {
                       if (event.target.value) setMonth(event.target.value);
                     }}
-                    className="h-11 w-[165px] bg-surface text-on-surface"
+                    className="h-9 w-[156px] border-0 bg-transparent px-2 text-center tabular-nums focus-visible:outline-offset-[-2px]"
                   />
-                </div>
+                </>
               ) : (
-                <div className="flex items-center gap-2">
+                <>
                   <Label htmlFor="analytics-week-picker" className="sr-only">
                     Select week date
                   </Label>
@@ -97,22 +90,11 @@ export function AnalyticsPage() {
                     onChange={(event) => {
                       if (event.target.value) setWeekStart(event.target.value);
                     }}
-                    className="h-11 w-[165px] bg-surface text-on-surface"
+                    className="h-9 w-[156px] border-0 bg-transparent px-2 text-center tabular-nums focus-visible:outline-offset-[-2px]"
                   />
-                </div>
+                </>
               )}
-
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                className="size-11"
-                aria-label={period === 'weekly' ? 'Next week' : 'Next month'}
-                onClick={() => handleStepPeriod(1)}
-              >
-                <ChevronRight className="size-4" aria-hidden="true" />
-              </Button>
-            </div>
+            </PeriodNavigator>
           </div>
         }
       />
@@ -173,7 +155,7 @@ export function AnalyticsPage() {
             />
           </>
         ) : (
-          <div className="space-y-6">
+          <div className="flex flex-col gap-6">
             <AnalyticsSummaryCards analytics={data} />
             <AnalyticsCharts analytics={data} />
             <CategoryBreakdownTable

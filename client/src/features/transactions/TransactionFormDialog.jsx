@@ -24,6 +24,7 @@ import {
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -128,22 +129,26 @@ export function TransactionFormDialog({
 
         {categoriesError ? (
           <InlineAlert
-            variant="danger"
+            variant="error"
             title={`Unable to load ${categoryLabel.toLowerCase()} options`}
-            description={categoriesError.message || 'Please close and try again.'}
+            message={categoriesError.message || 'Please close and try again.'}
           />
         ) : null}
 
         {submitError ? (
           <InlineAlert
-            variant="danger"
+            variant="error"
             title={`Could not save ${entityLabel}`}
-            description={submitError}
+            message={submitError}
           />
         ) : null}
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-4" noValidate>
+          <form
+            onSubmit={form.handleSubmit(handleFormSubmit)}
+            className="flex flex-col gap-4"
+            noValidate
+          >
             <FormField
               control={form.control}
               name="amount"
@@ -188,11 +193,13 @@ export function TransactionFormDialog({
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {categories.map((category) => (
-                          <SelectItem key={category.id} value={category.id}>
-                            {category.name}
-                          </SelectItem>
-                        ))}
+                        <SelectGroup>
+                          {categories.map((category) => (
+                            <SelectItem key={category.id} value={category.id}>
+                              {category.name}
+                            </SelectItem>
+                          ))}
+                        </SelectGroup>
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -244,7 +251,7 @@ export function TransactionFormDialog({
               )}
             />
 
-            <DialogFooter className="gap-2 pt-2 sm:gap-0">
+            <DialogFooter className="pt-2">
               <Button
                 type="button"
                 variant="secondary"
@@ -255,10 +262,10 @@ export function TransactionFormDialog({
               </Button>
               <Button
                 type="submit"
-                disabled={isSubmitting || isCategoriesLoading || Boolean(categoriesError)}
-                aria-busy={isSubmitting || undefined}
+                loading={isSubmitting}
+                disabled={isCategoriesLoading || Boolean(categoriesError)}
               >
-                {isSubmitting ? 'Saving…' : isEdit ? `Save ${entityLabel}` : `Add ${entityLabel}`}
+                {isEdit ? `Save ${entityLabel}` : `Add ${entityLabel}`}
               </Button>
             </DialogFooter>
           </form>

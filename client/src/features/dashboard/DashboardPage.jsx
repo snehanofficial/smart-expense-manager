@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertTriangle, Calendar, ChevronLeft, ChevronRight, Plus } from 'lucide-react';
+import { Calendar, Plus } from 'lucide-react';
 import { EmptyState } from '@/components/common/EmptyState';
 import { ErrorState } from '@/components/common/ErrorState';
+import { InlineAlert } from '@/components/common/InlineAlert';
 import { LoadingState } from '@/components/common/LoadingState';
 import { PageContainer } from '@/components/common/PageContainer';
 import { PageHeader } from '@/components/common/PageHeader';
+import { PeriodNavigator } from '@/components/common/PeriodNavigator';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -29,59 +31,42 @@ export function DashboardPage() {
     data.recentTransactions.length === 0;
 
   return (
-    <PageContainer className="space-y-6">
+    <PageContainer className="flex flex-col gap-6">
       <PageHeader
+        className="mb-0"
         title="Dashboard"
         description="Monthly overview of your income, expenses, balance, savings, and budget health."
         actions={
           <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-1.5">
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                className="size-11"
-                aria-label="Previous month"
-                onClick={() => setMonth((current) => shiftMonthKey(current, -1))}
-              >
-                <ChevronLeft className="size-4" aria-hidden="true" />
-              </Button>
-
-              <div className="flex items-center gap-2">
-                <Label htmlFor="dashboard-month-picker" className="sr-only">
-                  Select month
-                </Label>
-                <Input
-                  id="dashboard-month-picker"
-                  type="month"
-                  value={month}
-                  onChange={(event) => {
-                    if (event.target.value) setMonth(event.target.value);
-                  }}
-                  className="h-11 w-[165px] bg-surface text-on-surface"
-                />
-              </div>
-
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                className="size-11"
-                aria-label="Next month"
-                onClick={() => setMonth((current) => shiftMonthKey(current, 1))}
-              >
-                <ChevronRight className="size-4" aria-hidden="true" />
-              </Button>
-            </div>
+            <PeriodNavigator
+              ariaLabel="Select dashboard month"
+              previousLabel="Previous month"
+              nextLabel="Next month"
+              onPrevious={() => setMonth((current) => shiftMonthKey(current, -1))}
+              onNext={() => setMonth((current) => shiftMonthKey(current, 1))}
+            >
+              <Label htmlFor="dashboard-month-picker" className="sr-only">
+                Select month
+              </Label>
+              <Input
+                id="dashboard-month-picker"
+                type="month"
+                value={month}
+                onChange={(event) => {
+                  if (event.target.value) setMonth(event.target.value);
+                }}
+                className="h-9 w-[156px] border-0 bg-transparent px-2 text-center tabular-nums focus-visible:outline-offset-[-2px]"
+              />
+            </PeriodNavigator>
 
             <div className="flex items-center gap-2">
-              <Button asChild className="min-h-11 gap-1.5">
+              <Button asChild>
                 <Link to="/expenses">
                   <Plus className="size-4" aria-hidden="true" />
                   Add expense
                 </Link>
               </Button>
-              <Button asChild variant="outline" className="min-h-11 gap-1.5">
+              <Button asChild variant="outline">
                 <Link to="/income">
                   <Plus className="size-4" aria-hidden="true" />
                   Add income
@@ -93,7 +78,7 @@ export function DashboardPage() {
       />
 
       {data ? (
-        <div className="flex flex-wrap items-center gap-2 text-xs text-on-surface-secondary">
+        <div className="flex flex-wrap items-center gap-2 type-body-sm text-on-surface-secondary">
           <Badge
             variant="default"
             className="gap-1.5 border-border-default bg-surface text-on-surface"
@@ -103,32 +88,20 @@ export function DashboardPage() {
               {data.range.from} to {data.range.to}
             </span>
           </Badge>
-          <Badge
-            variant="default"
-            className="border-border-subtle bg-surface-sunken text-on-surface-muted"
-          >
+          <Badge variant="default" className="bg-surface-sunken text-on-surface-muted">
             Currency: {data.currency}
           </Badge>
-          <Badge
-            variant="default"
-            className="border-border-subtle bg-surface-sunken text-on-surface-muted"
-          >
+          <Badge variant="default" className="bg-surface-sunken text-on-surface-muted">
             Timezone: {data.timezone}
           </Badge>
         </div>
       ) : null}
 
       {data?.degradedModules && data.degradedModules.length > 0 ? (
-        <div
-          role="status"
-          className="flex items-center gap-3 rounded-md border border-warning/40 bg-warning-container px-4 py-3 text-xs text-warning"
-        >
-          <AlertTriangle className="size-4 shrink-0" aria-hidden="true" />
-          <span>
-            Some secondary sections ({data.degradedModules.join(', ')}) are temporarily unavailable.
-            Core income, expense, balance, and savings figures remain accurate.
-          </span>
-        </div>
+        <InlineAlert
+          variant="warning"
+          message={`Some secondary sections (${data.degradedModules.join(', ')}) are temporarily unavailable. Core income, expense, balance, and savings figures remain accurate.`}
+        />
       ) : null}
 
       {isLoading ? <LoadingState label="Loading dashboard summary…" /> : null}
@@ -150,14 +123,14 @@ export function DashboardPage() {
               title="No transactions recorded for this month"
               description="Record your first expense or income, or configure a monthly budget to track your spending health."
               action={
-                <div className="flex flex-wrap items-center justify-center gap-2">
-                  <Button asChild size="sm" className="min-h-10">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button asChild size="sm">
                     <Link to="/expenses">Add expense</Link>
                   </Button>
-                  <Button asChild size="sm" variant="outline" className="min-h-10">
+                  <Button asChild size="sm" variant="outline">
                     <Link to="/income">Add income</Link>
                   </Button>
-                  <Button asChild size="sm" variant="outline" className="min-h-10">
+                  <Button asChild size="sm" variant="outline">
                     <Link to="/budgets">Set budget</Link>
                   </Button>
                 </div>

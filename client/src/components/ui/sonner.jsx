@@ -6,6 +6,8 @@ function Toaster(props) {
       theme="dark"
       position="bottom-right"
       duration={4000}
+      offset={{ bottom: 24, right: 24 }}
+      mobileOffset={{ bottom: 72, left: 16, right: 16 }}
       toastOptions={{
         classNames: {
           toast:

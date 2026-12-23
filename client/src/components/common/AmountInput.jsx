@@ -1,13 +1,7 @@
 import * as React from 'react';
 import { Input } from '@/components/ui/input';
+import { CURRENCY_SYMBOLS } from '@/lib/format';
 import { cn } from '@/lib/utils';
-
-const CURRENCY_SYMBOLS = {
-  INR: '₹',
-  USD: '$',
-  EUR: '€',
-  GBP: '£',
-};
 
 const AmountInput = React.forwardRef(
   (

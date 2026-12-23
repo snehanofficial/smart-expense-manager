@@ -11,6 +11,8 @@ import { ErrorState } from '@/components/common/ErrorState';
 import { LoadingState } from '@/components/common/LoadingState';
 import { PageContainer } from '@/components/common/PageContainer';
 import { PageHeader } from '@/components/common/PageHeader';
+import { Pagination } from '@/components/common/Pagination';
+import { StatusBadge } from '@/components/common/StatusBadge';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -27,7 +29,6 @@ function getThresholdMeta(type) {
       label: 'Exceeded (>100%)',
       variant: 'danger',
       Icon: AlertOctagon,
-      accentClass: 'border-l-4 border-l-danger',
     };
   }
   if (type === NOTIFICATION_TYPES.BUDGET_90) {
@@ -35,20 +36,18 @@ function getThresholdMeta(type) {
       label: 'Near limit (90%)',
       variant: 'warning',
       Icon: AlertTriangle,
-      accentClass: 'border-l-4 border-l-warning',
     };
   }
   return {
     label: 'Approaching (80%)',
     variant: 'info',
     Icon: Info,
-    accentClass: 'border-l-4 border-l-info',
   };
 }
 
-function formatTimestamp(isoString) {
+function formatTimestamp(isoString, timezone = DEFAULT_TIMEZONE) {
   try {
-    return formatInTimeZone(new Date(isoString), DEFAULT_TIMEZONE, 'dd MMM yyyy, hh:mm a');
+    return formatInTimeZone(new Date(isoString), timezone, 'dd MMM yyyy, hh:mm a');
   } catch {
     return isoString;
   }
@@ -59,7 +58,7 @@ export function NotificationsPage() {
   const [page, setPage] = useState(1);
   const unreadOnly = filter === 'unread';
 
-  const { data, isLoading, isError, error, refetch } = useNotifications({
+  const { data, isLoading, isError, error, refetch, isFetching } = useNotifications({
     page,
     limit: 20,
     unreadOnly,
@@ -77,15 +76,16 @@ export function NotificationsPage() {
   }
 
   return (
-    <PageContainer className="space-y-6">
+    <PageContainer className="flex flex-col gap-6">
       <PageHeader
+        className="mb-0"
         title="Notifications"
         description="Persistent budget threshold alerts for approaching and exceeded limits."
         actions={
           <div className="flex flex-wrap items-center gap-3">
             <Badge
               variant={meta.unreadCount > 0 ? 'warning' : 'default'}
-              className="h-9 gap-1.5 px-3 text-xs"
+              className="h-9 gap-1.5 px-3 type-body-sm"
             >
               <Bell className="size-3.5" aria-hidden="true" />
               <span className="tabular-nums">{meta.unreadCount} unread</span>
@@ -94,8 +94,8 @@ export function NotificationsPage() {
             <Button
               type="button"
               variant="secondary"
-              className="min-h-11 gap-2"
-              disabled={meta.unreadCount === 0 || markAllMutation.isPending}
+              disabled={meta.unreadCount === 0}
+              loading={markAllMutation.isPending}
               onClick={() => markAllMutation.mutate()}
             >
               <CheckCheck className="size-4" aria-hidden="true" />
@@ -107,24 +107,22 @@ export function NotificationsPage() {
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Tabs value={filter} onValueChange={handleFilterChange}>
-          <TabsList className="h-11 bg-surface-raised">
-            <TabsTrigger value="all" className="min-h-9 px-4">
-              All
-            </TabsTrigger>
-            <TabsTrigger value="unread" className="min-h-9 px-4">
-              Unread only
-            </TabsTrigger>
+          <TabsList>
+            <TabsTrigger value="all">All</TabsTrigger>
+            <TabsTrigger value="unread">Unread only</TabsTrigger>
           </TabsList>
         </Tabs>
 
         {!isLoading && !isError ? (
-          <p className="tabular-nums text-xs text-on-surface-secondary">
+          <p className="type-body-sm text-on-surface-secondary tabular-nums">
             Showing {items.length} of {meta.total} {meta.total === 1 ? 'alert' : 'alerts'}
           </p>
         ) : null}
       </div>
 
-      {isLoading ? <LoadingState label="Loading notifications…" rows={4} /> : null}
+      {isLoading ? (
+        <LoadingState label="Loading notifications…" rows={4} showMetrics={false} />
+      ) : null}
 
       {isError ? (
         <ErrorState
@@ -144,12 +142,7 @@ export function NotificationsPage() {
           }
           action={
             unreadOnly ? (
-              <Button
-                type="button"
-                variant="secondary"
-                className="min-h-11"
-                onClick={() => handleFilterChange('all')}
-              >
+              <Button type="button" variant="secondary" onClick={() => handleFilterChange('all')}>
                 View all notifications
               </Button>
             ) : null
@@ -158,58 +151,53 @@ export function NotificationsPage() {
       ) : null}
 
       {!isLoading && !isError && items.length > 0 ? (
-        <div className="space-y-4">
-          <ul className="space-y-3" aria-label="Budget threshold notifications">
+        <div className="flex flex-col gap-4">
+          <ul className="flex flex-col gap-3" aria-label="Budget threshold notifications">
             {items.map((item) => {
               const threshold = getThresholdMeta(item.type);
-              const ThresholdIcon = threshold.Icon;
               const scopeLabel =
                 item.scope === NOTIFICATION_SCOPES.CATEGORY
                   ? `Category: ${item.categoryName || 'Budgeted Category'}`
                   : 'Overall Budget';
+              const isItemPending =
+                markReadMutation.isPending && markReadMutation.variables === item.id;
 
               return (
                 <li key={item.id}>
                   <Card
-                    className={`border-border-subtle bg-surface ${
-                      item.isRead ? 'opacity-85' : threshold.accentClass
-                    }`}
+                    className={
+                      item.isRead
+                        ? 'bg-surface opacity-85'
+                        : 'border-border-default bg-surface-raised'
+                    }
                   >
                     <CardContent className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
-                      <div className="min-w-0 space-y-2">
+                      <div className="flex min-w-0 flex-col gap-2">
                         <div className="flex flex-wrap items-center gap-2">
-                          <Badge variant={threshold.variant} className="gap-1.5">
-                            <ThresholdIcon className="size-3.5" aria-hidden="true" />
-                            <span>{threshold.label}</span>
-                          </Badge>
+                          <StatusBadge
+                            variant={threshold.variant}
+                            icon={threshold.Icon}
+                            label={threshold.label}
+                          />
 
-                          <Badge
-                            variant="default"
-                            className="border-border-default bg-surface-sunken text-on-surface-secondary"
-                          >
-                            {scopeLabel}
-                          </Badge>
+                          <Badge variant="default">{scopeLabel}</Badge>
 
-                          <Badge
-                            variant="default"
-                            className="tabular-nums border-border-subtle bg-surface-sunken text-on-surface-muted"
-                          >
+                          <Badge variant="default" className="tabular-nums">
                             {item.budgetPeriod}
                           </Badge>
 
                           {!item.isRead ? (
-                            <Badge variant="default" className="text-xs">
-                              Unread
-                            </Badge>
+                            <Badge variant="primary">Unread</Badge>
                           ) : (
-                            <span className="text-xs text-on-surface-muted">Read</span>
+                            <span className="type-body-sm text-on-surface-muted">Read</span>
                           )}
                         </div>
 
-                        <p className="text-sm font-medium text-on-surface">{item.message}</p>
+                        <p className="type-body-md font-medium text-on-surface">{item.message}</p>
 
-                        <p className="text-xs text-on-surface-muted">
-                          {formatTimestamp(item.createdAt)} ({DEFAULT_TIMEZONE})
+                        <p className="type-body-sm text-on-surface-muted">
+                          {formatTimestamp(item.createdAt, item.timezone ?? DEFAULT_TIMEZONE)} (
+                          {item.timezone ?? DEFAULT_TIMEZONE})
                         </p>
                       </div>
 
@@ -218,8 +206,7 @@ export function NotificationsPage() {
                           <Button
                             type="button"
                             variant="outline"
-                            className="min-h-11 gap-2"
-                            disabled={markReadMutation.isPending}
+                            loading={isItemPending}
                             onClick={() => markReadMutation.mutate(item.id)}
                           >
                             <Check className="size-4" aria-hidden="true" />
@@ -235,29 +222,12 @@ export function NotificationsPage() {
           </ul>
 
           {meta.totalPages > 1 ? (
-            <div className="flex items-center justify-between pt-2">
-              <Button
-                type="button"
-                variant="outline"
-                className="min-h-11"
-                disabled={page <= 1}
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-              >
-                Previous
-              </Button>
-              <span className="tabular-nums text-xs text-on-surface-secondary">
-                Page {meta.page} of {meta.totalPages}
-              </span>
-              <Button
-                type="button"
-                variant="outline"
-                className="min-h-11"
-                disabled={page >= meta.totalPages}
-                onClick={() => setPage((p) => p + 1)}
-              >
-                Next
-              </Button>
-            </div>
+            <Pagination
+              page={meta.page}
+              totalPages={meta.totalPages}
+              loading={isFetching}
+              onPageChange={setPage}
+            />
           ) : null}
         </div>
       ) : null}

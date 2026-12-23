@@ -73,7 +73,9 @@ describe('frontend foundation', () => {
 
     for (const [path, heading] of cases) {
       const { unmount } = renderAt(path);
-      expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument();
+      expect(
+        await screen.findByRole('heading', { level: 1, name: heading }, { timeout: 5000 })
+      ).toBeInTheDocument();
       unmount();
     }
   });

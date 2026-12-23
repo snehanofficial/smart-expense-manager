@@ -35,20 +35,26 @@ const sheetVariants = cva(
   }
 );
 
-const SheetContent = React.forwardRef(({ side = 'left', className, children, ...props }, ref) => (
-  <SheetPortal>
-    <SheetOverlay />
-    <SheetPrimitive.Content ref={ref} className={cn(sheetVariants({ side }), className)} {...props}>
-      {children}
-      <SheetPrimitive.Close
-        aria-label="Close navigation"
-        className="absolute right-3 top-3 flex size-10 items-center justify-center rounded-sm text-on-surface-muted transition-colors duration-[var(--motion-state-change-duration)] hover:bg-surface-hover hover:text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus pointer-coarse:size-11"
+const SheetContent = React.forwardRef(
+  ({ side = 'left', closeLabel = 'Close panel', className, children, ...props }, ref) => (
+    <SheetPortal>
+      <SheetOverlay />
+      <SheetPrimitive.Content
+        ref={ref}
+        className={cn(sheetVariants({ side }), 'overflow-y-auto overscroll-contain', className)}
+        {...props}
       >
-        <X className="size-4" aria-hidden="true" />
-      </SheetPrimitive.Close>
-    </SheetPrimitive.Content>
-  </SheetPortal>
-));
+        {children}
+        <SheetPrimitive.Close
+          aria-label={closeLabel}
+          className="absolute right-3 top-3 flex size-10 items-center justify-center rounded-sm text-on-surface-muted transition-colors duration-[var(--motion-state-change-duration)] hover:bg-surface-hover hover:text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus pointer-coarse:size-11"
+        >
+          <X className="size-4" aria-hidden="true" />
+        </SheetPrimitive.Close>
+      </SheetPrimitive.Content>
+    </SheetPortal>
+  )
+);
 SheetContent.displayName = SheetPrimitive.Content.displayName;
 
 const SheetHeader = ({ className, ...props }) => (

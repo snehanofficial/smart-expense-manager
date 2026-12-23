@@ -38,7 +38,11 @@ export function AppHeader() {
                   : 'border border-border-subtle bg-surface text-on-surface-secondary hover:border-border-default hover:text-on-surface'
               }
             >
-              <Link to="/notifications" aria-label="Notifications">
+              <Link
+                to="/notifications"
+                aria-label="Notifications"
+                aria-current={isNotificationsActive ? 'page' : undefined}
+              >
                 <Bell aria-hidden="true" />
               </Link>
             </Button>

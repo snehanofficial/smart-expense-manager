@@ -1,4 +1,5 @@
 import { Pencil, Trash2 } from 'lucide-react';
+import { TransactionRow } from '@/components/common/TransactionRow';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
@@ -7,9 +8,10 @@ import { formatDateOnly, formatMoneyString, getCategoryIcon } from './transactio
 export function TransactionListSkeleton({ rows = 5 }) {
   return (
     <div
+      role="status"
       aria-busy="true"
       aria-label="Loading transactions"
-      className="overflow-hidden rounded-lg border border-border-subtle bg-surface-raised"
+      className="overflow-hidden rounded-lg border border-border-subtle bg-surface"
     >
       {Array.from({ length: rows }).map((_, index) => (
         <div
@@ -17,7 +19,7 @@ export function TransactionListSkeleton({ rows = 5 }) {
           className="flex min-h-16 items-center gap-3 border-b border-border-subtle px-4 py-3 last:border-b-0"
         >
           <Skeleton className="size-10 shrink-0 rounded-sm" />
-          <div className="min-w-0 flex-1 space-y-2">
+          <div className="flex min-w-0 flex-1 flex-col gap-2">
             <Skeleton className="h-4 w-44 max-w-[60%]" />
             <Skeleton className="h-3 w-28" />
           </div>
@@ -39,12 +41,11 @@ export function TransactionList({
   onDelete,
 }) {
   const isIncome = kind === 'income';
-  const signedPrefix = isIncome ? '+' : '−';
 
   return (
     <div
       className={cn(
-        'overflow-hidden rounded-lg border border-border-subtle bg-surface-raised transition-opacity duration-[var(--motion-state-change-duration)]',
+        'overflow-hidden rounded-lg border border-border-subtle bg-surface transition-opacity duration-[var(--motion-state-change-duration)]',
         isFetching && 'opacity-80'
       )}
     >
@@ -52,77 +53,47 @@ export function TransactionList({
         {items.map((item) => {
           const Icon = getCategoryIcon(item.categoryName);
           const title = item.description?.trim() || item.categoryName || 'Uncategorized';
-          const amountFormatted = formatMoneyString(item.amount, currency);
 
           return (
-            <li
-              key={item.id}
-              className="flex min-h-16 flex-wrap items-center gap-3 border-b border-border-subtle px-4 py-3 transition-colors duration-[var(--motion-state-change-duration)] last:border-b-0 hover:bg-surface-hover sm:flex-nowrap"
-            >
-              <div className="flex min-w-0 flex-1 items-center gap-3">
-                <div
-                  className={cn(
-                    'flex size-10 shrink-0 items-center justify-center rounded-sm border border-border-subtle',
-                    isIncome
-                      ? 'bg-success-subtle text-success'
-                      : 'bg-surface-sunken text-on-surface-secondary'
-                  )}
-                  aria-hidden="true"
-                >
-                  <Icon className="size-[18px]" />
-                </div>
-
-                <div className="min-w-0 flex-1">
-                  <p className="truncate type-body-md font-medium text-on-surface">{title}</p>
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 type-body-sm text-on-surface-muted">
-                    <span className="truncate">{item.categoryName || 'Uncategorized'}</span>
-                    <span aria-hidden="true" className="md:hidden">
-                      ·
-                    </span>
-                    <span className="tabular-nums md:hidden">{formatDateOnly(item.date)}</span>
-                  </div>
-                </div>
-              </div>
-
-              <span className="hidden shrink-0 type-data-md text-on-surface-muted tabular-nums md:inline">
-                {formatDateOnly(item.date)}
-              </span>
-
-              <div className="shrink-0 text-right sm:min-w-[110px]">
-                <span
-                  className={cn(
-                    'type-data-md font-medium whitespace-nowrap tabular-nums',
-                    isIncome ? 'text-success' : 'text-on-surface'
-                  )}
-                >
-                  {signedPrefix}
-                  {amountFormatted}
-                </span>
-                <span className="sr-only">{isIncome ? ' income' : ' expense'}</span>
-              </div>
-
-              <div className="flex shrink-0 items-center gap-1">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="size-9 text-on-surface-secondary hover:text-on-surface"
-                  onClick={() => onEdit?.(item)}
-                  aria-label={`Edit ${title}`}
-                >
-                  <Pencil className="size-4" aria-hidden="true" />
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="size-9 text-on-surface-secondary hover:text-danger"
-                  onClick={() => onDelete?.(item)}
-                  aria-label={`Delete ${title}`}
-                >
-                  <Trash2 className="size-4" aria-hidden="true" />
-                </Button>
-              </div>
+            <li key={item.id} className="border-b border-border-subtle last:border-b-0">
+              <TransactionRow
+                icon={Icon}
+                iconContainerClassName={
+                  isIncome
+                    ? 'bg-success-container text-success'
+                    : 'bg-surface-sunken text-on-surface-secondary'
+                }
+                title={title}
+                metadata={item.categoryName || 'Uncategorized'}
+                date={formatDateOnly(item.date)}
+                amountFormatted={formatMoneyString(item.amount, currency)}
+                type={kind}
+                className="min-h-16 border-b-0 px-4 py-3"
+                actions={
+                  <>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="size-9 text-on-surface-secondary hover:text-on-surface pointer-coarse:size-11"
+                      onClick={() => onEdit?.(item)}
+                      aria-label={`Edit ${title}`}
+                    >
+                      <Pencil className="size-4" aria-hidden="true" />
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="size-9 text-on-surface-secondary hover:text-danger pointer-coarse:size-11"
+                      onClick={() => onDelete?.(item)}
+                      aria-label={`Delete ${title}`}
+                    >
+                      <Trash2 className="size-4" aria-hidden="true" />
+                    </Button>
+                  </>
+                }
+              />
             </li>
           );
         })}

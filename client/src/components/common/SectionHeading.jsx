@@ -8,8 +8,8 @@ export function SectionHeading({ title, description, actions, className }) {
         className
       )}
     >
-      <div className="space-y-0.5">
-        <h2 className="type-headline-md text-on-surface">{title}</h2>
+      <div className="flex flex-col gap-0.5">
+        <h2 className="text-balance type-headline-md text-on-surface">{title}</h2>
         {description ? (
           <p className="type-body-md text-on-surface-secondary">{description}</p>
         ) : null}

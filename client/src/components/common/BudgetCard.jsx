@@ -1,4 +1,4 @@
-import { AlertTriangle, CheckCircle2, Pencil, XCircle } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Pencil, Trash2, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -58,13 +58,14 @@ export function BudgetCard({
   error,
   onRetry,
   onEdit,
+  onDelete,
   className,
 }) {
   if (loading) {
     return (
-      <Card className={cn('space-y-4 p-4', className)} aria-busy="true">
+      <Card className={cn('flex flex-col gap-4 p-4', className)} aria-busy="true">
         <div className="flex items-start justify-between gap-2">
-          <div className="space-y-1.5">
+          <div className="flex flex-col gap-1.5">
             <Skeleton className="h-4 w-28" />
             <Skeleton className="h-3 w-14" />
           </div>
@@ -82,7 +83,7 @@ export function BudgetCard({
 
   if (error) {
     return (
-      <Card className={cn('space-y-3 border-danger bg-danger-container p-4', className)}>
+      <Card className={cn('flex flex-col gap-3 border-danger bg-danger-container p-4', className)}>
         <p className="type-headline-sm text-on-surface">{category || 'Budget'}</p>
         <p className="type-body-md text-danger">{error}</p>
         {onRetry ? (
@@ -111,17 +112,33 @@ export function BudgetCard({
             {status.key === 'over' ? 'Over limit' : 'Left'}
           </p>
         </div>
-        {onEdit ? (
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            onClick={onEdit}
-            aria-label={`Edit ${category} budget`}
-            className="size-9 border border-border-subtle bg-surface-raised text-on-surface-secondary hover:border-border-default hover:text-on-surface pointer-coarse:size-11"
-          >
-            <Pencil className="size-4" aria-hidden="true" />
-          </Button>
+        {onEdit || onDelete ? (
+          <div className="flex shrink-0 items-center gap-1">
+            {onEdit ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                onClick={onEdit}
+                aria-label={`Edit ${category} budget`}
+                className="size-9 border border-border-subtle bg-surface-raised text-on-surface-secondary hover:border-border-default hover:text-on-surface pointer-coarse:size-11"
+              >
+                <Pencil className="size-4" aria-hidden="true" />
+              </Button>
+            ) : null}
+            {onDelete ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                onClick={onDelete}
+                aria-label={`Remove ${category} budget`}
+                className="size-9 border border-border-subtle bg-surface-raised text-on-surface-muted hover:border-border-default hover:text-danger pointer-coarse:size-11"
+              >
+                <Trash2 className="size-4" aria-hidden="true" />
+              </Button>
+            ) : null}
+          </div>
         ) : null}
       </div>
 
@@ -137,7 +154,7 @@ export function BudgetCard({
         <StatusBadge variant={status.badgeVariant} icon={status.icon} label={status.label} />
       </div>
 
-      <div className="space-y-2 pt-1">
+      <div className="flex flex-col gap-2 pt-1">
         <Progress
           value={clampedPercent}
           status={status.key}

@@ -7,21 +7,14 @@ import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { signOut, useSession } from '@/lib/auth-client';
-
-function getInitials(name = '', email = '') {
-  const source = name.trim() || email.trim() || 'User';
-  const parts = source.split(/\s+/).filter(Boolean);
-  if (parts.length >= 2) {
-    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-  }
-  return source.slice(0, 2).toUpperCase();
-}
+import { getInitials } from '@/lib/format';
 
 export function UserMenu() {
   const navigate = useNavigate();
@@ -62,7 +55,7 @@ export function UserMenu() {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
-        <DropdownMenuLabel className="space-y-0.5">
+        <DropdownMenuLabel className="flex flex-col gap-0.5">
           <div className="truncate type-label-lg text-on-surface">{user?.name || 'Signed in'}</div>
           {user?.email ? (
             <div className="truncate type-body-sm font-normal text-on-surface-muted">
@@ -71,15 +64,19 @@ export function UserMenu() {
           ) : null}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={() => navigate('/settings')}>
-          <Settings aria-hidden="true" />
-          <span>Settings</span>
-        </DropdownMenuItem>
+        <DropdownMenuGroup>
+          <DropdownMenuItem onSelect={() => navigate('/settings')}>
+            <Settings aria-hidden="true" />
+            <span>Settings</span>
+          </DropdownMenuItem>
+        </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={handleSignOut}>
-          <LogOut aria-hidden="true" />
-          <span>Sign out</span>
-        </DropdownMenuItem>
+        <DropdownMenuGroup>
+          <DropdownMenuItem onSelect={handleSignOut}>
+            <LogOut aria-hidden="true" />
+            <span>Sign out</span>
+          </DropdownMenuItem>
+        </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>
   );

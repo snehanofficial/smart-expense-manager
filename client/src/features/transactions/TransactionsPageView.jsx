@@ -56,12 +56,14 @@ export function TransactionsPageView({ kind = 'expense' }) {
   const [deletingTransaction, setDeletingTransaction] = useState(null);
 
   useEffect(() => {
+    const trimmed = searchInput.trim();
+    if (trimmed === debouncedSearch) return undefined;
     const timer = setTimeout(() => {
-      setDebouncedSearch(searchInput.trim());
+      setDebouncedSearch(trimmed);
       setPage(1);
     }, 250);
     return () => clearTimeout(timer);
-  }, [searchInput]);
+  }, [searchInput, debouncedSearch]);
 
   const filters = {
     page,
@@ -144,14 +146,15 @@ export function TransactionsPageView({ kind = 'expense' }) {
   const isUnauthorized = listQuery.error?.status === 401;
 
   return (
-    <PageContainer>
+    <PageContainer className="flex flex-col gap-6">
       <PageHeader
+        className="mb-0"
         title={pageTitle}
         description={pageDescription}
         actions={
           <div className="flex items-center gap-3">
             {listQuery.isFetching && !listQuery.isPending ? (
-              <StatusBadge variant="info" label="Updating" icon={Loader2} />
+              <StatusBadge variant="info" label="Updating…" icon={Loader2} />
             ) : null}
             <Button type="button" onClick={openCreateDialog}>
               <Plus className="size-4" aria-hidden="true" />
@@ -197,15 +200,15 @@ export function TransactionsPageView({ kind = 'expense' }) {
         <InlineAlert
           variant="warning"
           title="Invalid date range"
-          description="The start date cannot be after the end date. Adjust the dates to see matching transactions."
+          message="The start date cannot be after the end date. Adjust the dates to see matching transactions."
         />
       ) : null}
 
       {categoriesQuery.isError ? (
         <InlineAlert
-          variant="danger"
+          variant="error"
           title={`Unable to load ${isIncome ? 'income sources' : 'categories'}`}
-          description={categoriesQuery.error?.message || 'Retry loading category options.'}
+          message={categoriesQuery.error?.message || 'Retry loading category options.'}
         />
       ) : null}
 
@@ -223,16 +226,19 @@ export function TransactionsPageView({ kind = 'expense' }) {
               ? 'Please sign in again to access your transactions.'
               : listQuery.error?.message || 'Something went wrong while fetching your data.'
           }
-          actionLabel={isUnauthorized ? undefined : 'Try again'}
-          onAction={isUnauthorized ? undefined : () => listQuery.refetch()}
+          retryLabel={isUnauthorized ? undefined : 'Try again'}
+          onRetry={isUnauthorized ? undefined : () => listQuery.refetch()}
         />
       ) : items.length === 0 ? (
         hasActiveFilters ? (
           <EmptyState
             title={`No matching ${isIncome ? 'income records' : 'expenses'}`}
             description="No transactions matched your current search or filters. Try adjusting or clearing them."
-            actionLabel="Clear filters"
-            onAction={handleResetFilters}
+            action={
+              <Button type="button" variant="secondary" onClick={handleResetFilters}>
+                Clear filters
+              </Button>
+            }
           />
         ) : (
           <EmptyState
@@ -242,12 +248,16 @@ export function TransactionsPageView({ kind = 'expense' }) {
                 ? 'Add your first income record to track allowances, stipends, or earnings.'
                 : 'Add your first expense to start tracking your spending history.'
             }
-            actionLabel={addLabel}
-            onAction={openCreateDialog}
+            action={
+              <Button type="button" onClick={openCreateDialog}>
+                <Plus className="size-4" aria-hidden="true" />
+                {addLabel}
+              </Button>
+            }
           />
         )
       ) : (
-        <div className="space-y-4">
+        <div className="flex flex-col gap-4">
           <div className="flex items-center justify-between px-1 type-body-sm text-on-surface-muted">
             <span className="tabular-nums">
               {meta.total} {meta.total === 1 ? 'record' : 'records'}

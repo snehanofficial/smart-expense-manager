@@ -46,9 +46,9 @@ function SidebarNavItem({ item }) {
 
 function SidebarNavGroup({ group }) {
   return (
-    <div className="space-y-1">
+    <div className="flex flex-col gap-1">
       <p className="hidden px-3 pb-1 type-label-sm text-on-surface-muted lg:block">{group.label}</p>
-      <ul className="space-y-1">
+      <ul className="flex flex-col gap-1">
         {group.items.map((item) => (
           <SidebarNavItem key={item.to} item={item} />
         ))}
@@ -63,9 +63,8 @@ export function AppSidebar({ className }) {
 
   return (
     <aside
-      aria-label="Primary navigation"
       className={cn(
-        'sticky top-0 hidden h-screen shrink-0 flex-col border-r border-border-subtle bg-surface md:flex md:w-[72px] lg:w-[232px]',
+        'sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-border-subtle bg-surface md:flex md:w-[72px] lg:w-[232px]',
         className
       )}
     >
@@ -79,7 +78,7 @@ export function AppSidebar({ className }) {
         <span className="hidden type-headline-sm text-on-surface lg:inline">Ledgerline</span>
       </div>
 
-      <nav className="flex flex-1 flex-col gap-6 overflow-y-auto px-3 py-5">
+      <nav aria-label="Primary" className="flex flex-1 flex-col gap-6 overflow-y-auto px-3 py-5">
         {mainGroups.map((group) => (
           <SidebarNavGroup key={group.id} group={group} />
         ))}

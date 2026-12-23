@@ -198,12 +198,15 @@
     color: var(--on-surface);
     font-family: var(--font-sans);
     color-scheme: dark;
+    scrollbar-gutter: stable;
+    scroll-padding-top: calc(var(--header-height) + 16px);
   }
 
   body {
     background-color: var(--background);
     color: var(--on-surface);
     min-height: 100vh;
+    min-height: 100dvh;
     margin: 0;
   }
 
@@ -222,6 +225,7 @@
   [role='tab']:not([aria-disabled='true']),
   [role='switch']:not([aria-disabled='true']) {
     cursor: pointer;
+    touch-action: manipulation;
   }
 
   button:disabled,
@@ -235,6 +239,11 @@
   :focus-visible {
     outline: 2px solid var(--border-focus);
     outline-offset: 2px;
+  }
+
+  [role='dialog'],
+  [role='alertdialog'] {
+    overscroll-behavior: contain;
   }
 }
 

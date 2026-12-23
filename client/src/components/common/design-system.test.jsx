@@ -3,13 +3,16 @@ import userEvent from '@testing-library/user-event';
 import { ReceiptText } from 'lucide-react';
 import { describe, expect, it, vi } from 'vitest';
 import { BudgetCard, getBudgetStatus } from '@/components/common/BudgetCard';
+import { DatePicker } from '@/components/common/DatePicker';
 import { FilterChip } from '@/components/common/FilterChip';
 import { InlineAlert } from '@/components/common/InlineAlert';
 import { Pagination } from '@/components/common/Pagination';
+import { PeriodNavigator } from '@/components/common/PeriodNavigator';
 import { SearchInput } from '@/components/common/SearchInput';
 import { TransactionRow } from '@/components/common/TransactionRow';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
+import { formatMoneyString, shiftMonthKey } from '@/lib/format';
 
 describe('Ledgerline design system components', () => {
   it('enforces exact budget threshold rules', () => {
@@ -109,5 +112,37 @@ describe('Ledgerline design system components', () => {
 
     rerender(<Pagination page={3} totalPages={3} onPageChange={onPageChange} />);
     expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
+  });
+
+  it('forwards DOM/ARIA props on DatePicker, renders PeriodNavigator, and formats money safely', async () => {
+    const user = userEvent.setup();
+    const onPrevious = vi.fn();
+    const onNext = vi.fn();
+
+    render(
+      <div>
+        <DatePicker
+          id="tx-date"
+          aria-describedby="tx-date-err"
+          aria-invalid={true}
+          ariaLabel="Transaction date"
+        />
+        <PeriodNavigator label="December 2026" onPrevious={onPrevious} onNext={onNext} />
+      </div>
+    );
+
+    const trigger = screen.getByRole('button', { name: 'Transaction date' });
+    expect(trigger).toHaveAttribute('id', 'tx-date');
+    expect(trigger).toHaveAttribute('aria-describedby', 'tx-date-err');
+    expect(trigger).toHaveAttribute('aria-invalid', 'true');
+
+    await user.click(screen.getByRole('button', { name: 'Previous month' }));
+    await user.click(screen.getByRole('button', { name: 'Next month' }));
+    expect(onPrevious).toHaveBeenCalledTimes(1);
+    expect(onNext).toHaveBeenCalledTimes(1);
+
+    expect(formatMoneyString('999999999999.99', 'INR')).toBe('₹9,99,99,99,99,999.99');
+    expect(shiftMonthKey('2026-01', -1)).toBe('2025-12');
+    expect(shiftMonthKey('2026-12', 1)).toBe('2027-01');
   });
 });

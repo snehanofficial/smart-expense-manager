@@ -2,6 +2,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import {
   Table,
   TableBody,
+  TableCaption,
   TableCell,
   TableFooter,
   TableHead,
@@ -14,23 +15,30 @@ export function CategoryBreakdownTable({ categories, totalExpense, currency }) {
   const totalTransactions = categories.reduce((sum, item) => sum + item.transactionCount, 0);
 
   return (
-    <Card className="border-border-subtle bg-surface">
+    <Card>
       <CardHeader>
-        <CardTitle className="text-base font-semibold text-on-surface">
-          Category Breakdown
-        </CardTitle>
-        <CardDescription className="text-xs text-on-surface-secondary">
+        <CardTitle>Category Breakdown</CardTitle>
+        <CardDescription>
           Accessible tabular summary reconciling all category totals with period expenses.
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <Table>
+        <Table containerLabel="Category breakdown table">
+          <TableCaption className="sr-only">
+            Category breakdown reconciling transactions, share percentages, and totals
+          </TableCaption>
           <TableHeader>
-            <TableRow className="border-border-subtle hover:bg-transparent">
-              <TableHead className="text-on-surface-muted">Category</TableHead>
-              <TableHead className="text-right text-on-surface-muted">Transactions</TableHead>
-              <TableHead className="text-right text-on-surface-muted">Share</TableHead>
-              <TableHead className="text-right text-on-surface-muted">Total</TableHead>
+            <TableRow className="hover:bg-transparent">
+              <TableHead scope="col">Category</TableHead>
+              <TableHead scope="col" className="text-right">
+                Transactions
+              </TableHead>
+              <TableHead scope="col" className="text-right">
+                Share
+              </TableHead>
+              <TableHead scope="col" className="text-right">
+                Total
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

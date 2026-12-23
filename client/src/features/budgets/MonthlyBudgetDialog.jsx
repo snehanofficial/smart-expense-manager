@@ -86,11 +86,15 @@ export function MonthlyBudgetDialog({
         </DialogHeader>
 
         {submitError ? (
-          <InlineAlert variant="danger" title="Could not save budget" description={submitError} />
+          <InlineAlert variant="error" title="Could not save budget" message={submitError} />
         ) : null}
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-4" noValidate>
+          <form
+            onSubmit={form.handleSubmit(handleFormSubmit)}
+            className="flex flex-col gap-4"
+            noValidate
+          >
             <FormField
               control={form.control}
               name="amount"
@@ -111,7 +115,7 @@ export function MonthlyBudgetDialog({
               )}
             />
 
-            <DialogFooter className="gap-2 pt-2 sm:gap-0">
+            <DialogFooter className="pt-2">
               <Button
                 type="button"
                 variant="secondary"
@@ -120,8 +124,8 @@ export function MonthlyBudgetDialog({
               >
                 Cancel
               </Button>
-              <Button type="submit" disabled={isSubmitting} aria-busy={isSubmitting || undefined}>
-                {isSubmitting ? 'Saving…' : isEdit ? 'Save limit' : 'Set limit'}
+              <Button type="submit" loading={isSubmitting}>
+                {isEdit ? 'Save limit' : 'Set limit'}
               </Button>
             </DialogFooter>
           </form>

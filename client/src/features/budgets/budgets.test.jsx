@@ -125,7 +125,7 @@ describe('BudgetsPage', () => {
     expect(screen.getByText('₹1,200.00')).toBeInTheDocument();
   });
 
-  it('renders overall budget, overallocation warning, and overspent category card', async () => {
+  it('renders overall budget, overallocation warning, add button, and overspent category card', async () => {
     budgetsApi.fetchBudgetSummary.mockResolvedValue(ACTIVE_SNAPSHOT);
 
     renderBudgetsPage();
@@ -133,6 +133,8 @@ describe('BudgetsPage', () => {
     expect(
       await screen.findByText('Category allocations exceed overall limit')
     ).toBeInTheDocument();
+    expect(screen.getByText(/Allocated category budgets total ₹6,500\.00/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /add category budget/i })).toBeInTheDocument();
     expect(screen.getByText('Approaching limit')).toBeInTheDocument();
     expect(screen.getByText('₹299.50')).toBeInTheDocument();
     expect(screen.getByText('Over budget')).toBeInTheDocument();

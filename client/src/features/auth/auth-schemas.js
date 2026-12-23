@@ -1,10 +1,10 @@
 import { z } from 'zod';
 
 export const SUPPORTED_CURRENCIES = [
-  { code: 'INR', label: 'INR — Indian Rupee (₹)' },
-  { code: 'USD', label: 'USD — US Dollar ($)' },
-  { code: 'EUR', label: 'EUR — Euro (€)' },
-  { code: 'GBP', label: 'GBP — British Pound (£)' },
+  { code: 'INR', label: 'INR: Indian Rupee (₹)' },
+  { code: 'USD', label: 'USD: US Dollar ($)' },
+  { code: 'EUR', label: 'EUR: Euro (€)' },
+  { code: 'GBP', label: 'GBP: British Pound (£)' },
 ];
 
 export const SUPPORTED_TIMEZONES = [

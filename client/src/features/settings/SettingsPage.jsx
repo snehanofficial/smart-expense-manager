@@ -25,12 +25,14 @@ import { Input } from '@/components/ui/input';
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { signOut, useSession } from '@/lib/auth-client';
+import { getInitials } from '@/lib/format';
 import {
   SUPPORTED_CURRENCIES,
   SUPPORTED_TIMEZONES,
@@ -38,22 +40,13 @@ import {
 } from '@/features/auth/auth-schemas';
 import { useAccountProfile, useUpdateAccountPreferences } from '@/features/auth/use-account';
 
-function getInitials(name = '', email = '') {
-  const source = name.trim() || email.trim() || 'User';
-  const parts = source.split(/\s+/).filter(Boolean);
-  if (parts.length >= 2) {
-    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-  }
-  return source.slice(0, 2).toUpperCase();
-}
-
 function formatDate(value) {
   if (!value) {
-    return '—';
+    return 'Not available';
   }
   const parsed = new Date(value);
   if (Number.isNaN(parsed.getTime())) {
-    return '—';
+    return 'Not available';
   }
   return parsed.toLocaleDateString('en-IN', {
     day: '2-digit',
@@ -119,8 +112,9 @@ export function SettingsPage() {
   }
 
   return (
-    <PageContainer className="space-y-6">
+    <PageContainer className="flex flex-col gap-6">
       <PageHeader
+        className="mb-0"
         title="Settings"
         description="Manage your account details, currency preference, and timezone."
       />
@@ -131,7 +125,7 @@ export function SettingsPage() {
             <CardTitle>Profile</CardTitle>
             <CardDescription>Identity managed by Better Auth.</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-5">
+          <CardContent className="flex flex-col gap-5">
             <div className="flex items-center gap-4">
               <Avatar className="size-12">
                 <AvatarFallback className="text-sm font-semibold">
@@ -150,7 +144,7 @@ export function SettingsPage() {
 
             <Separator />
 
-            <dl className="space-y-3 text-sm">
+            <dl className="flex flex-col gap-3 text-sm">
               <div className="flex items-center justify-between gap-4">
                 <dt className="text-on-surface-muted">Email status</dt>
                 <dd>
@@ -196,16 +190,20 @@ export function SettingsPage() {
               Used for formatting amounts and defining calendar month boundaries.
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="flex flex-col gap-4">
             {apiUnavailable ? (
               <InlineAlert variant="info">
-                Preferences editing will become available once the account route is mounted on the
-                server. Showing current session details.
+                Preferences editing is temporarily unavailable. Showing your current session
+                details.
               </InlineAlert>
             ) : null}
 
             <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" noValidate>
+              <form
+                onSubmit={form.handleSubmit(onSubmit)}
+                className="flex flex-col gap-4"
+                noValidate
+              >
                 {form.formState.errors.root ? (
                   <InlineAlert variant="error">{form.formState.errors.root.message}</InlineAlert>
                 ) : null}
@@ -246,11 +244,13 @@ export function SettingsPage() {
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            {SUPPORTED_CURRENCIES.map((item) => (
-                              <SelectItem key={item.code} value={item.code}>
-                                {item.label}
-                              </SelectItem>
-                            ))}
+                            <SelectGroup>
+                              {SUPPORTED_CURRENCIES.map((item) => (
+                                <SelectItem key={item.code} value={item.code}>
+                                  {item.label}
+                                </SelectItem>
+                              ))}
+                            </SelectGroup>
                           </SelectContent>
                         </Select>
                         <FormDescription>Default is INR for Indian Rupee.</FormDescription>
@@ -276,11 +276,13 @@ export function SettingsPage() {
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            {SUPPORTED_TIMEZONES.map((item) => (
-                              <SelectItem key={item.value} value={item.value}>
-                                {item.label}
-                              </SelectItem>
-                            ))}
+                            <SelectGroup>
+                              {SUPPORTED_TIMEZONES.map((item) => (
+                                <SelectItem key={item.value} value={item.value}>
+                                  {item.label}
+                                </SelectItem>
+                              ))}
+                            </SelectGroup>
                           </SelectContent>
                         </Select>
                         <FormDescription>Controls month and week cutoffs.</FormDescription>

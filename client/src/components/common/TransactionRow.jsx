@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils';
 
 export function TransactionRow({
   icon: Icon,
+  iconContainerClassName,
   title,
   metadata,
   date,
@@ -14,6 +15,7 @@ export function TransactionRow({
   recurring = false,
   selected = false,
   disabled = false,
+  actions,
   onClick,
   className,
 }) {
@@ -38,7 +40,8 @@ export function TransactionRow({
         <div
           className={cn(
             'flex size-10 shrink-0 items-center justify-center rounded-sm border border-border-subtle bg-surface-raised',
-            disabled ? 'text-on-surface-disabled' : 'text-on-surface-secondary'
+            disabled ? 'text-on-surface-disabled' : 'text-on-surface-secondary',
+            !disabled && iconContainerClassName
           )}
           aria-hidden="true"
         >
@@ -87,18 +90,20 @@ export function TransactionRow({
         </span>
       ) : null}
 
-      <div className="shrink-0 text-right">
+      <div className="shrink-0 text-right sm:min-w-[104px]">
         <span className={cn('type-data-md whitespace-nowrap tabular-nums', amountColor)}>
           {signedPrefix}
           {amountFormatted}
         </span>
         <span className="sr-only">{isIncome ? ' income' : ' expense'}</span>
       </div>
+
+      {actions ? <div className="flex shrink-0 items-center gap-1">{actions}</div> : null}
     </>
   );
 
   const rowClasses = cn(
-    'flex min-h-14 w-full items-center gap-3 border-b border-border-subtle px-3 py-2.5 text-left transition-colors duration-[var(--motion-state-change-duration)] ease-out last:border-b-0',
+    'flex min-h-14 w-full flex-wrap items-center gap-3 border-b border-border-subtle px-3 py-2.5 text-left transition-colors duration-[var(--motion-state-change-duration)] ease-out last:border-b-0 sm:flex-nowrap',
     disabled
       ? 'pointer-events-none text-on-surface-disabled'
       : selected
@@ -109,7 +114,7 @@ export function TransactionRow({
     className
   );
 
-  if (onClick && !disabled) {
+  if (onClick && !disabled && !actions) {
     return (
       <button type="button" onClick={onClick} aria-pressed={selected} className={rowClasses}>
         {content}

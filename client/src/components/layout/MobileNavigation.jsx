@@ -21,7 +21,7 @@ export function MobileNavigationDrawer() {
           <Menu className="size-5" aria-hidden="true" />
         </Button>
       </SheetTrigger>
-      <SheetContent side="left" className="p-0">
+      <SheetContent side="left" closeLabel="Close navigation" className="p-0">
         <SheetHeader className="border-b border-border-subtle px-5 py-4">
           <SheetTitle className="flex items-center gap-2.5 type-headline-sm">
             <span
@@ -34,13 +34,13 @@ export function MobileNavigationDrawer() {
           </SheetTitle>
         </SheetHeader>
         <nav
-          aria-label="Mobile navigation"
+          aria-label="Mobile menu"
           className="flex flex-1 flex-col gap-6 overflow-y-auto px-3 py-5"
         >
           {NAVIGATION_GROUPS.map((group) => (
-            <div key={group.id} className="space-y-1">
+            <div key={group.id} className="flex flex-col gap-1">
               <p className="px-3 pb-1 type-label-sm text-on-surface-muted">{group.label}</p>
-              <ul className="space-y-1">
+              <ul className="flex flex-col gap-1">
                 {group.items.map((item) => {
                   const Icon = item.icon;
                   return (
@@ -91,8 +91,8 @@ export function MobileNavigationDrawer() {
 export function MobileBottomNavigation() {
   return (
     <nav
-      aria-label="Quick navigation"
-      className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-border-subtle bg-surface md:hidden"
+      aria-label="Quick links"
+      className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-border-subtle bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       {MOBILE_BOTTOM_ITEMS.map((item) => {
         const Icon = item.icon;

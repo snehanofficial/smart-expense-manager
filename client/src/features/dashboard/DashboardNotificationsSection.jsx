@@ -1,16 +1,17 @@
 import { Link } from 'react-router-dom';
 import { Bell } from 'lucide-react';
+import { StatusBadge } from '@/components/common/StatusBadge';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
-function getNotificationBadge(type) {
+function renderNotificationBadge(type) {
   if (type === 'BUDGET_EXCEEDED') {
-    return <Badge variant="danger">Exceeded</Badge>;
+    return <StatusBadge variant="danger" label="Exceeded" />;
   }
   if (type === 'BUDGET_90') {
-    return <Badge variant="warning">90%</Badge>;
+    return <StatusBadge variant="warning" label="90%" />;
   }
-  return <Badge variant="info">80%</Badge>;
+  return <StatusBadge variant="info" label="80%" />;
 }
 
 export function DashboardNotificationsSection({ notifications }) {
@@ -18,22 +19,20 @@ export function DashboardNotificationsSection({ notifications }) {
   const latest = notifications?.latest ?? [];
 
   return (
-    <Card className="border-border-subtle bg-surface lg:col-span-5">
+    <Card className="lg:col-span-5">
       <CardHeader className="flex flex-row items-start justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <CardTitle className="text-base font-semibold text-on-surface">Budget Alerts</CardTitle>
+        <div className="flex flex-col gap-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <CardTitle>Budget Alerts</CardTitle>
             <Badge variant={unreadCount > 0 ? 'warning' : 'default'} className="tabular-nums">
               {unreadCount} unread
             </Badge>
           </div>
-          <CardDescription className="mt-1 text-xs text-on-surface-secondary">
-            Latest threshold notifications for your account.
-          </CardDescription>
+          <CardDescription>Latest threshold notifications for your account.</CardDescription>
         </div>
         <Link
           to="/notifications"
-          className="text-xs font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+          className="shrink-0 type-label-md text-primary underline-offset-4 hover:underline"
         >
           View all
         </Link>
@@ -41,30 +40,30 @@ export function DashboardNotificationsSection({ notifications }) {
 
       <CardContent>
         {latest.length === 0 ? (
-          <div className="flex items-center gap-3 rounded-md border border-border-subtle bg-surface-sunken p-4 text-xs text-on-surface-secondary">
+          <div className="flex items-center gap-3 rounded-sm border border-border-subtle bg-surface-sunken p-4 type-body-sm text-on-surface-secondary">
             <Bell className="size-4 shrink-0 text-on-surface-muted" aria-hidden="true" />
             <span>No budget alerts triggered yet.</span>
           </div>
         ) : (
-          <ul className="space-y-2.5">
+          <ul className="flex flex-col gap-2.5">
             {latest.map((item) => (
               <li
                 key={item.id}
-                className={`rounded-md border px-3.5 py-3 text-xs ${
+                className={`rounded-sm border px-3.5 py-3 type-body-sm ${
                   item.isRead
                     ? 'border-border-subtle bg-surface-sunken text-on-surface-secondary'
                     : 'border-border-default bg-surface-raised text-on-surface'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5">
-                    {getNotificationBadge(item.type)}
-                    <Badge variant="default" className="text-[11px]">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {renderNotificationBadge(item.type)}
+                    <Badge variant="default">
                       {item.scope === 'CATEGORY' ? item.categoryName || 'Category' : 'Overall'}
                     </Badge>
                   </div>
                   {!item.isRead ? (
-                    <span className="text-[11px] font-medium text-primary">Unread</span>
+                    <span className="type-label-sm font-medium text-primary">Unread</span>
                   ) : null}
                 </div>
                 <p className="mt-2 leading-relaxed">{item.message}</p>

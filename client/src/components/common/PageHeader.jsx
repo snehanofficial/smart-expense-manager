@@ -8,8 +8,8 @@ export function PageHeader({ title, description, actions, className }) {
         className
       )}
     >
-      <div className="min-w-0 space-y-1">
-        <h1 className="type-headline-xl text-on-surface">{title}</h1>
+      <div className="flex min-w-0 flex-col gap-1">
+        <h1 className="text-balance type-headline-xl text-on-surface">{title}</h1>
         {description ? (
           <p className="type-body-md text-on-surface-secondary">{description}</p>
         ) : null}

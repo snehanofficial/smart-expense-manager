@@ -150,7 +150,7 @@ describe('TransactionsPageView', () => {
     expect(transactionsApi.fetchIncome).not.toHaveBeenCalled();
   });
 
-  it('renders empty state when no expenses exist', async () => {
+  it('renders empty state with add button when no expenses exist', async () => {
     transactionsApi.fetchCategories.mockResolvedValue(EXPENSE_CATEGORIES);
     transactionsApi.fetchExpenses.mockResolvedValue({
       items: [],
@@ -160,6 +160,9 @@ describe('TransactionsPageView', () => {
     renderTransactionsPage('expense');
 
     expect(await screen.findByText('No expenses recorded yet')).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /add expense/i }).length).toBeGreaterThanOrEqual(
+      2
+    );
   });
 
   it('renders income history with positive styling and distinct labels', async () => {

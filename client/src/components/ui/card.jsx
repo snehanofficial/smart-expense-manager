@@ -15,25 +15,16 @@ const cardVariants = cva(
         true: 'hover:border-border-default hover:bg-surface-hover active:bg-surface-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus',
         false: '',
       },
-      density: {
-        default: '',
-        large: '',
-      },
     },
     defaultVariants: {
       state: 'default',
       interactive: false,
-      density: 'default',
     },
   }
 );
 
-const Card = React.forwardRef(({ className, state, interactive, density, ...props }, ref) => (
-  <div
-    ref={ref}
-    className={cn(cardVariants({ state, interactive, density }), className)}
-    {...props}
-  />
+const Card = React.forwardRef(({ className, state, interactive, ...props }, ref) => (
+  <div ref={ref} className={cn(cardVariants({ state, interactive }), className)} {...props} />
 ));
 Card.displayName = 'Card';
 
