@@ -1,7 +1,7 @@
 import { openDB } from 'idb';
 
 export const OFFLINE_DB_NAME = 'ledgerline-offline-db';
-export const OFFLINE_DB_VERSION = 2;
+export const OFFLINE_DB_VERSION = 3;
 
 export const STORES = {
   ACCOUNTS: 'accounts',
@@ -13,6 +13,9 @@ export const STORES = {
   NOTIFICATIONS: 'notifications',
   SAVINGS_GOALS: 'savingsGoals',
   SAVINGS_CONTRIBUTIONS: 'savingsContributions',
+  OBLIGATIONS: 'obligations',
+  FORESIGHT_SETTINGS: 'foresightSettings',
+  MERCHANT_PREFERENCES: 'merchantPreferences',
   SYNC_META: 'syncMeta',
   OUTBOX: 'outbox',
   CONFLICTS: 'conflicts',
@@ -82,6 +85,23 @@ function createSchema(db) {
     });
     store.createIndex('byUser', 'userId');
     store.createIndex('byUserGoal', ['userId', 'savingsGoalId']);
+  }
+
+  if (!db.objectStoreNames.contains(STORES.OBLIGATIONS)) {
+    const store = db.createObjectStore(STORES.OBLIGATIONS, { keyPath: ['userId', 'id'] });
+    store.createIndex('byUser', 'userId');
+    store.createIndex('byUserStatus', ['userId', 'status']);
+  }
+
+  if (!db.objectStoreNames.contains(STORES.FORESIGHT_SETTINGS)) {
+    db.createObjectStore(STORES.FORESIGHT_SETTINGS, { keyPath: 'userId' });
+  }
+
+  if (!db.objectStoreNames.contains(STORES.MERCHANT_PREFERENCES)) {
+    const store = db.createObjectStore(STORES.MERCHANT_PREFERENCES, {
+      keyPath: ['userId', 'normalizedMerchant'],
+    });
+    store.createIndex('byUser', 'userId');
   }
 
   if (!db.objectStoreNames.contains(STORES.SYNC_META)) {

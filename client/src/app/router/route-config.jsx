@@ -26,6 +26,9 @@ const DashboardPage = lazy(() =>
 const AnalyticsPage = lazy(() =>
   import('@/features/analytics/AnalyticsPage').then((mod) => ({ default: mod.AnalyticsPage }))
 );
+const OutlookPage = lazy(() =>
+  import('@/features/foresight/OutlookPage').then((mod) => ({ default: mod.OutlookPage }))
+);
 
 function RouteFallback({ label }) {
   return (
@@ -70,6 +73,14 @@ export const routeConfig = [
           { path: 'expenses', element: <ExpensesPage /> },
           { path: 'income', element: <IncomePage /> },
           { path: 'budgets', element: <BudgetsPage /> },
+          {
+            path: 'outlook',
+            element: (
+              <Suspense fallback={<RouteFallback label="Loading financial outlook…" />}>
+                <OutlookPage />
+              </Suspense>
+            ),
+          },
           { path: 'savings-goals', element: <SavingsGoalsPage /> },
           { path: 'savings-goals/:id', element: <SavingsGoalDetailPage /> },
           { path: 'opportunities', element: <OpportunitiesPage /> },

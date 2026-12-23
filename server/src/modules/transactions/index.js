@@ -10,6 +10,9 @@ export {
   createTransactionsRouters,
 } from './transactions.routes.js';
 
+export { createCaptureRouter } from './capture.routes.js';
+export { createCaptureService } from './capture.service.js';
+
 export { createTransactionsService, transactionsService } from './transactions.service.js';
 
 export {
@@ -20,6 +23,7 @@ export {
   getExpenseTotalsByPeriod,
   getIncomeTotals,
   getRecentTransactions,
+  getTransactionsForAnalytics,
   transactionsReadService,
 } from './transactions.read-service.js';
 

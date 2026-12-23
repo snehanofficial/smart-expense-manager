@@ -18,20 +18,27 @@ model User {
   currency                  String    @default("INR")
   timezone                  String    @default("Asia/Kolkata")
   emailNotificationsEnabled Boolean   @default(true)
+  openingBalance            Decimal?  @db.Decimal(14, 2)
+  openingBalanceDate        DateTime? @db.Date
+  minimumReserve            Decimal?  @db.Decimal(14, 2)
   createdAt                 DateTime  @default(now())
   updatedAt                 DateTime  @updatedAt
 
-  sessions        Session[]
-  accounts        Account[]
-  categories      Category[]
-  expenses        Expense[]
-  incomeRecords   Income[]
-  monthlyBudgets  MonthlyBudget[]
-  categoryBudgets CategoryBudget[]
-  notifications   Notification[]
-  emailDeliveries EmailDelivery[]
-  savingsGoals        SavingsGoal[]
-  savingOpportunities SavingOpportunity[]
+  sessions             Session[]
+  accounts             Account[]
+  categories           Category[]
+  expenses             Expense[]
+  incomeRecords        Income[]
+  monthlyBudgets       MonthlyBudget[]
+  categoryBudgets      CategoryBudget[]
+  notifications        Notification[]
+  emailDeliveries      EmailDelivery[]
+  savingsGoals         SavingsGoal[]
+  savingOpportunities  SavingOpportunity[]
+  recurringObligations RecurringObligation[]
+  merchantPreferences  MerchantPreference[]
+  importBatches        ImportBatch[]
+  riskInsightStates    RiskInsightState[]
 
   @@map("user")
 }
@@ -357,4 +364,106 @@ model SavingOpportunity {
   @@index([userId, periodMonth])
   @@index([userId, status])
   @@map("saving_opportunity")
+}
+
+// --- Intelligent Financial Platform (additive models) ---
+
+enum ObligationFrequency {
+  ONCE
+  WEEKLY
+  FORTNIGHTLY
+  MONTHLY
+  QUARTERLY
+  ANNUALLY
+}
+
+enum ObligationStatus {
+  CONFIRMED
+  SUGGESTED
+  PAUSED
+  CANCELLED
+}
+
+enum ObligationSource {
+  USER_CONFIRMED
+  IMPORTED_CONFIRMED
+  DETECTED_SUGGESTION
+}
+
+enum CaptureSource {
+  CSV
+  OCR
+  NLP
+}
+
+model RecurringObligation {
+  id          String              @id @default(uuid()) @db.Uuid
+  userId      String
+  user        User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categoryId  String?             @db.Uuid
+  merchant    String              @db.VarChar(120)
+  type        CategoryType        @default(EXPENSE)
+  amount      Decimal             @db.Decimal(14, 2)
+  currency    String              @default("INR") @db.VarChar(10)
+  frequency   ObligationFrequency @default(MONTHLY)
+  nextDueDate DateTime            @db.Date
+  status      ObligationStatus    @default(CONFIRMED)
+  source      ObligationSource    @default(USER_CONFIRMED)
+  notes       String              @default("") @db.VarChar(280)
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+
+  @@index([userId, status, nextDueDate])
+  @@index([userId, type])
+  @@map("recurring_obligation")
+}
+
+model MerchantPreference {
+  id                 String       @id @default(uuid()) @db.Uuid
+  userId             String
+  user               User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  normalizedMerchant String       @db.VarChar(120)
+  displayName        String       @db.VarChar(120)
+  categoryId         String       @db.Uuid
+  categoryType       CategoryType @default(EXPENSE)
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+
+  @@unique([userId, normalizedMerchant])
+  @@index([userId])
+  @@map("merchant_preference")
+}
+
+model ImportBatch {
+  id                 String        @id @default(uuid()) @db.Uuid
+  userId             String
+  user               User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  source             CaptureSource
+  filename           String?       @db.VarChar(200)
+  fingerprint        String        @db.VarChar(128)
+  rowCount           Int
+  importedExpenseIds Json
+  importedIncomeIds  Json
+  reversedAt         DateTime?
+  createdAt          DateTime      @default(now())
+
+  @@unique([userId, fingerprint])
+  @@index([userId, createdAt])
+  @@map("import_batch")
+}
+
+model RiskInsightState {
+  id          String    @id @default(uuid()) @db.Uuid
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  insightKey  String    @db.VarChar(180)
+  status      String    @default("dismissed") @db.VarChar(32)
+  dismissedAt DateTime?
+  expiresAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([userId, insightKey])
+  @@index([userId, status])
+  @@map("risk_insight_state")
 }

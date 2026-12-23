@@ -7,3 +7,5 @@ export * from './analytics.js';
 export * from './notifications.js';
 export * from './savings-goals.js';
 export * from './financial-insights.js';
+export * from './foresight.js';
+export * from './capture.js';

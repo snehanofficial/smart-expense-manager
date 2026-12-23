@@ -19,6 +19,7 @@ import { DashboardBudgetSection } from './DashboardBudgetSection';
 import { DashboardCategoryChart } from './DashboardCategoryChart';
 import { DashboardNotificationsSection } from './DashboardNotificationsSection';
 import { DashboardOpportunitiesSection } from './DashboardOpportunitiesSection';
+import { DashboardOutlookSection } from '@/features/foresight/DashboardOutlookSection';
 import { DashboardRecentTransactions } from './DashboardRecentTransactions';
 import { DashboardSavingsGoalsSection } from './DashboardSavingsGoalsSection';
 import { DashboardSummaryCards } from './DashboardSummaryCards';
@@ -166,6 +167,8 @@ export function DashboardPage() {
           </div>
 
           <DashboardSavingsGoalsSection savingsGoals={data.savingsGoals} currency={data.currency} />
+
+          <DashboardOutlookSection currency={data.currency} />
 
           <DashboardOpportunitiesSection month={month} currency={data.currency} />
         </div>

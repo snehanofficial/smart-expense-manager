@@ -1,6 +1,7 @@
 import {
   BarChart3,
   Bell,
+  Compass,
   LayoutDashboard,
   Lightbulb,
   PiggyBank,
@@ -25,6 +26,7 @@ export const NAVIGATION_GROUPS = [
     label: 'Planning',
     items: [
       { to: '/budgets', label: 'Budgets', icon: PiggyBank, mobilePrimary: true },
+      { to: '/outlook', label: 'Outlook', icon: Compass, mobilePrimary: false },
       { to: '/savings-goals', label: 'Savings Goals', icon: Target, mobilePrimary: false },
       { to: '/opportunities', label: 'Opportunities', icon: Lightbulb, mobilePrimary: false },
       { to: '/analytics', label: 'Analytics', icon: BarChart3, mobilePrimary: true },

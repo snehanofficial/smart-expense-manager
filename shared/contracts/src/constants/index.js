@@ -214,6 +214,97 @@ export const SAVING_OPPORTUNITY_FEEDBACK = {
 
 export const SAVING_OPPORTUNITY_FEEDBACK_VALUES = Object.values(SAVING_OPPORTUNITY_FEEDBACK);
 
+export const OBLIGATION_FREQUENCIES = {
+  ONCE: 'ONCE',
+  WEEKLY: 'WEEKLY',
+  FORTNIGHTLY: 'FORTNIGHTLY',
+  MONTHLY: 'MONTHLY',
+  QUARTERLY: 'QUARTERLY',
+  ANNUALLY: 'ANNUALLY',
+};
+
+export const OBLIGATION_FREQUENCY_VALUES = Object.values(OBLIGATION_FREQUENCIES);
+
+export const OBLIGATION_STATUSES = {
+  CONFIRMED: 'CONFIRMED',
+  SUGGESTED: 'SUGGESTED',
+  PAUSED: 'PAUSED',
+  CANCELLED: 'CANCELLED',
+};
+
+export const OBLIGATION_STATUS_VALUES = Object.values(OBLIGATION_STATUSES);
+
+export const OBLIGATION_SOURCES = {
+  USER_CONFIRMED: 'USER_CONFIRMED',
+  IMPORTED_CONFIRMED: 'IMPORTED_CONFIRMED',
+  DETECTED_SUGGESTION: 'DETECTED_SUGGESTION',
+};
+
+export const OBLIGATION_SOURCE_VALUES = Object.values(OBLIGATION_SOURCES);
+
+export const FORECAST_CONFIDENCE_LEVELS = {
+  INSUFFICIENT: 'insufficient',
+  PRELIMINARY: 'preliminary',
+  REASONABLE: 'reasonable',
+  STRONG: 'strong',
+};
+
+export const FORECAST_CONFIDENCE_LEVEL_VALUES = Object.values(FORECAST_CONFIDENCE_LEVELS);
+
+export const SCENARIO_TYPES = {
+  PURCHASE: 'purchase',
+  SAVINGS_ADJUSTMENT: 'savings_adjustment',
+  BUDGET_ADJUSTMENT: 'budget_adjustment',
+};
+
+export const SCENARIO_TYPE_VALUES = Object.values(SCENARIO_TYPES);
+
+export const SCENARIO_RECURRENCE_TYPES = {
+  NONE: 'none',
+  WEEKLY: 'weekly',
+  FORTNIGHTLY: 'fortnightly',
+  MONTHLY: 'monthly',
+  QUARTERLY: 'quarterly',
+  ANNUALLY: 'annually',
+};
+
+export const SCENARIO_RECURRENCE_TYPE_VALUES = Object.values(SCENARIO_RECURRENCE_TYPES);
+
+export const RISK_INSIGHT_TYPES = {
+  SPENDING_DRIFT: 'spending_drift',
+  UNUSUAL_TRANSACTION: 'unusual_transaction',
+  RECURRING_PAYMENT: 'recurring_payment',
+  OBLIGATION_CLUSTERING: 'obligation_clustering',
+  BUDGET_RISK: 'budget_risk',
+  RESERVE_RISK: 'reserve_risk',
+};
+
+export const RISK_INSIGHT_TYPE_VALUES = Object.values(RISK_INSIGHT_TYPES);
+
+export const RISK_INSIGHT_SEVERITIES = {
+  INFO: 'info',
+  WARNING: 'warning',
+  CRITICAL: 'critical',
+};
+
+export const RISK_INSIGHT_SEVERITY_VALUES = Object.values(RISK_INSIGHT_SEVERITIES);
+
+export const RISK_INSIGHT_STATUSES = {
+  ACTIVE: 'active',
+  DISMISSED: 'dismissed',
+  ACKNOWLEDGED: 'acknowledged',
+};
+
+export const RISK_INSIGHT_STATUS_VALUES = Object.values(RISK_INSIGHT_STATUSES);
+
+export const CAPTURE_SOURCES = {
+  CSV: 'CSV',
+  OCR: 'OCR',
+  NLP: 'NLP',
+};
+
+export const CAPTURE_SOURCE_VALUES = Object.values(CAPTURE_SOURCES);
+
 export const ERROR_CODES = {
   VALIDATION_ERROR: 'VALIDATION_ERROR',
   UNAUTHORIZED: 'UNAUTHORIZED',

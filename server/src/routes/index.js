@@ -11,9 +11,13 @@ import {
 } from '../modules/notifications/notifications.router.js';
 import { savingsGoalsRouter } from '../modules/savings-goals/index.js';
 import { financialInsightsRouter } from '../modules/financial-insights/index.js';
+import { createForesightRouter, createForesightService } from '../modules/foresight/index.js';
 import {
+  createCaptureRouter,
+  createCaptureService,
   createTransactionsRouters,
   createTransactionsService,
+  transactionsReadService,
 } from '../modules/transactions/index.js';
 
 export const apiV1Router = Router();
@@ -45,6 +49,22 @@ const budgetsRouter = createBudgetsRouter({
   requireSessionMiddleware: requireSession,
   service: budgetsService,
 });
+const foresightService = createForesightService({
+  transactionsReadService,
+  budgetsService,
+});
+const foresightRouter = createForesightRouter({
+  requireSessionMiddleware: requireSession,
+  foresightService,
+});
+const captureService = createCaptureService({
+  transactionsReadService,
+  onExpenseChange: recalculateForFinancialChange,
+});
+const captureRouter = createCaptureRouter({
+  requireSessionMiddleware: requireSession,
+  captureService,
+});
 
 const idempotency = createIdempotencyMiddleware();
 
@@ -58,3 +78,5 @@ apiV1Router.use('/dashboard', dashboardRouter);
 apiV1Router.use('/notifications', requireSession, idempotency, notificationsRouter);
 apiV1Router.use('/savings-goals', requireSession, idempotency, savingsGoalsRouter);
 apiV1Router.use('/financial-insights', requireSession, idempotency, financialInsightsRouter);
+apiV1Router.use('/foresight', requireSession, idempotency, foresightRouter);
+apiV1Router.use('/capture', requireSession, idempotency, captureRouter);

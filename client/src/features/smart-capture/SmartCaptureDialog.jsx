@@ -1,0 +1,848 @@
+import { useRef, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { FileSpreadsheet, FileText, Sparkles, Upload } from 'lucide-react';
+import { toast } from 'sonner';
+import {
+  parseNaturalLanguageTransaction,
+  parseReceiptOcrText,
+  suggestMerchantAndCategory,
+} from '@smart-expense-manager/contracts';
+import { InlineAlert } from '@/components/common/InlineAlert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Textarea } from '@/components/ui/textarea';
+import { formatMoneyString, getTodayDateOnly } from '@/lib/format';
+import { checkDuplicates, commitImportBatch } from './capture.api';
+import { startLocalReceiptOcr } from './receipt-ocr';
+import {
+  autoDetectColumns,
+  computeBatchFingerprint,
+  parseCsvAmountString,
+  parseCsvDateToDateOnly,
+  parseCsvInWorker,
+} from './csv-utils';
+
+const ALLOWED_IMAGE_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
+const MAX_FILE_BYTES = 10 * 1024 * 1024;
+
+export function SmartCaptureDialog({
+  open,
+  onOpenChange,
+  kind = 'expense',
+  currency = 'INR',
+  categories = [],
+  onConfirmSingle,
+}) {
+  const queryClient = useQueryClient();
+  const [activeTab, setActiveTab] = useState('nlp');
+
+  // --- NLP State ---
+  const [nlpInput, setNlpInput] = useState('');
+  const [nlpPreview, setNlpPreview] = useState(null);
+  const [nlpError, setNlpError] = useState(null);
+  const [isSavingNlp, setIsSavingNlp] = useState(false);
+
+  // --- CSV State ---
+  const [csvFileName, setCsvFileName] = useState('');
+  const [csvHeaders, setCsvHeaders] = useState([]);
+  const [csvRawRows, setCsvRawRows] = useState([]);
+  const [csvMapping, setCsvMapping] = useState({ date: '', description: '', amount: '', debit: '', credit: '' });
+  const [csvPreviewRows, setCsvPreviewRows] = useState([]);
+  const [csvError, setCsvError] = useState(null);
+  const [isParsingCsv, setIsParsingCsv] = useState(false);
+  const [isCommittingCsv, setIsCommittingCsv] = useState(false);
+
+  // --- Receipt OCR State ---
+  const [receiptFile, setReceiptFile] = useState(null);
+  const [receiptFileName, setReceiptFileName] = useState('');
+  const [receiptPreviewUrl, setReceiptPreviewUrl] = useState(null);
+  const [receiptRawText, setReceiptRawText] = useState('');
+  const [receiptParsed, setReceiptParsed] = useState(null);
+  const [receiptError, setReceiptError] = useState(null);
+  const [receiptNotice, setReceiptNotice] = useState(null);
+  const [ocrProgress, setOcrProgress] = useState(null);
+  const [isRunningOcr, setIsRunningOcr] = useState(false);
+  const ocrCancelRef = useRef(null);
+
+  const defaultCategory = categories[0]?.id ?? '';
+  const allCategories = categories;
+
+  function invalidateFinancialQueries() {
+    queryClient.invalidateQueries({ queryKey: ['expenses'] });
+    queryClient.invalidateQueries({ queryKey: ['income'] });
+    queryClient.invalidateQueries({ queryKey: ['budgets'] });
+    queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+    queryClient.invalidateQueries({ queryKey: ['analytics'] });
+    queryClient.invalidateQueries({ queryKey: ['foresight'] });
+  }
+
+  function handleParseNlp() {
+    setNlpError(null);
+    if (!nlpInput.trim()) {
+      setNlpError('Enter a sentence such as "Spent 250 on lunch yesterday using UPI".');
+      return;
+    }
+    const parsed = parseNaturalLanguageTransaction({
+      input: nlpInput,
+      todayDateOnly: getTodayDateOnly(),
+      defaultCurrency: currency,
+      categories: allCategories,
+    });
+    setNlpPreview({
+      ...parsed,
+      categoryId: parsed.categoryId || defaultCategory,
+    });
+  }
+
+  async function handleConfirmNlp() {
+    if (!nlpPreview?.amount) {
+      setNlpError('Enter a valid positive amount before saving.');
+      return;
+    }
+    if (!nlpPreview.categoryId) {
+      setNlpError('Select a category before saving.');
+      return;
+    }
+    setIsSavingNlp(true);
+    setNlpError(null);
+    try {
+      await onConfirmSingle({
+        categoryId: nlpPreview.categoryId,
+        amount: nlpPreview.amount,
+        date: nlpPreview.transactionDate,
+        description: nlpPreview.description,
+      });
+      setNlpInput('');
+      setNlpPreview(null);
+      onOpenChange(false);
+    } catch (err) {
+      setNlpError(err?.message || 'Could not save transaction.');
+    } finally {
+      setIsSavingNlp(false);
+    }
+  }
+
+  async function handleCsvFileChange(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    setCsvError(null);
+    setCsvPreviewRows([]);
+
+    if (file.size > MAX_FILE_BYTES) {
+      setCsvError('CSV file exceeds the 10 MB limit.');
+      return;
+    }
+
+    setIsParsingCsv(true);
+    try {
+      const text = await file.text();
+      const parsed = await parseCsvInWorker(text);
+      setCsvFileName(file.name);
+      setCsvHeaders(parsed.headers);
+      setCsvRawRows(parsed.rows);
+      setCsvMapping(autoDetectColumns(parsed.headers));
+    } catch (err) {
+      setCsvError(err?.message || 'Unable to parse CSV file.');
+    } finally {
+      setIsParsingCsv(false);
+    }
+  }
+
+  async function handleBuildCsvPreview() {
+    setCsvError(null);
+    if (!csvMapping.date || (!csvMapping.amount && !csvMapping.debit && !csvMapping.credit)) {
+      setCsvError('Map at least the Date column and either Amount or Debit/Credit columns.');
+      return;
+    }
+
+    const mapped = csvRawRows.map((row) => {
+      const rawDate = row.record[csvMapping.date];
+      const date = parseCsvDateToDateOnly(rawDate);
+      const rawDesc = csvMapping.description ? row.record[csvMapping.description] : '';
+      const originalDescription = String(rawDesc || '').slice(0, 280);
+
+      let type = kind === 'income' ? 'INCOME' : 'EXPENSE';
+      let absAmount = null;
+
+      if (csvMapping.debit && row.record[csvMapping.debit]) {
+        const dr = parseCsvAmountString(row.record[csvMapping.debit]);
+        if (dr) {
+          type = 'EXPENSE';
+          absAmount = dr.absAmount;
+        }
+      }
+      if (!absAmount && csvMapping.credit && row.record[csvMapping.credit]) {
+        const cr = parseCsvAmountString(row.record[csvMapping.credit]);
+        if (cr) {
+          type = 'INCOME';
+          absAmount = cr.absAmount;
+        }
+      }
+      if (!absAmount && csvMapping.amount) {
+        const amt = parseCsvAmountString(row.record[csvMapping.amount]);
+        if (amt) {
+          type = amt.isNegative ? 'EXPENSE' : kind === 'income' ? 'INCOME' : 'EXPENSE';
+          absAmount = amt.absAmount;
+        }
+      }
+
+      const suggestion = suggestMerchantAndCategory({
+        text: originalDescription,
+        type,
+        categories: allCategories,
+      });
+
+      const isValid = Boolean(date && absAmount);
+      return {
+        clientRowId: `row-${row.rowIndex}`,
+        rowIndex: row.rowIndex,
+        type,
+        date,
+        amount: absAmount,
+        description: originalDescription,
+        originalDescription,
+        merchant: suggestion.merchant,
+        categoryId: suggestion.categoryId || defaultCategory,
+        isValid,
+        isPossibleDuplicate: false,
+        include: isValid,
+      };
+    });
+
+    const validCandidates = mapped
+      .filter((r) => r.isValid)
+      .map((r) => ({
+        clientRowId: r.clientRowId,
+        type: r.type,
+        amount: r.amount,
+        date: r.date,
+        description: r.description,
+      }));
+
+    if (validCandidates.length > 0) {
+      try {
+        const dupRes = await checkDuplicates(validCandidates);
+        const dupMap = new Map(dupRes.results.map((r) => [r.clientRowId, r]));
+        for (const row of mapped) {
+          const hit = dupMap.get(row.clientRowId);
+          if (hit?.isPossibleDuplicate) {
+            row.isPossibleDuplicate = true;
+            row.include = false;
+          }
+        }
+      } catch {
+        // Offline or unreachable duplicate check; rows stay marked for review.
+      }
+    }
+
+    setCsvPreviewRows(mapped);
+  }
+
+  async function handleCommitCsv() {
+    const selectedRows = csvPreviewRows.filter((r) => r.include && r.isValid && r.categoryId);
+    if (selectedRows.length === 0) {
+      setCsvError('Select at least one valid row with a category to import.');
+      return;
+    }
+
+    setIsCommittingCsv(true);
+    setCsvError(null);
+    try {
+      const fingerprint = computeBatchFingerprint({
+        filename: csvFileName,
+        rowCount: selectedRows.length,
+        sampleKey: `${selectedRows[0].date}|${selectedRows[0].amount}`,
+      });
+      await commitImportBatch({
+        source: 'CSV',
+        filename: csvFileName || 'statement.csv',
+        fingerprint,
+        rows: selectedRows.map((r) => ({
+          type: r.type,
+          categoryId: r.categoryId,
+          amount: r.amount,
+          date: r.date,
+          description: r.description,
+          originalDescription: r.originalDescription,
+          merchant: r.merchant,
+        })),
+      });
+      toast.success(`Imported ${selectedRows.length} transaction${selectedRows.length === 1 ? '' : 's'}.`);
+      invalidateFinancialQueries();
+      setCsvPreviewRows([]);
+      setCsvRawRows([]);
+      setCsvHeaders([]);
+      setCsvFileName('');
+      onOpenChange(false);
+    } catch (err) {
+      setCsvError(err?.message || 'Unable to commit CSV import batch.');
+    } finally {
+      setIsCommittingCsv(false);
+    }
+  }
+
+  function handleReceiptFileChange(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    setReceiptError(null);
+    setReceiptNotice(null);
+    if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
+      setReceiptError('Only PNG, JPEG, or WebP receipt images are supported.');
+      return;
+    }
+    if (file.size > MAX_FILE_BYTES) {
+      setReceiptError('Receipt image exceeds the 10 MB limit.');
+      return;
+    }
+    setReceiptFile(file);
+    setReceiptFileName(file.name);
+    const url = URL.createObjectURL(file);
+    setReceiptPreviewUrl(url);
+    setReceiptNotice(
+      'Local image preview loaded. Click "Run local OCR" to extract text in your browser without uploading the image, or paste text manually below.'
+    );
+  }
+
+  async function handleRunLocalOcr() {
+    if (!receiptFile) {
+      setReceiptError('Select a receipt image first.');
+      return;
+    }
+    setReceiptError(null);
+    setIsRunningOcr(true);
+    setOcrProgress({ status: 'Starting local OCR engine…', progress: 0 });
+
+    const { promise, cancel } = startLocalReceiptOcr(receiptFile, {
+      onProgress: (info) => setOcrProgress(info),
+    });
+    ocrCancelRef.current = cancel;
+
+    try {
+      const outcome = await promise;
+      if (outcome.cancelled) {
+        return;
+      }
+      if (!outcome.text.trim()) {
+        setReceiptError('No readable text detected in the image. Try a clearer photo or enter details manually.');
+        return;
+      }
+      setReceiptRawText(outcome.text);
+      const parsed = parseReceiptOcrText({
+        rawText: outcome.text,
+        categories: allCategories,
+      });
+      setReceiptParsed({
+        merchant: parsed.merchant.value || '',
+        amount: parsed.totalAmount.value || '',
+        date: parsed.date.value || getTodayDateOnly(),
+        subtotal: parsed.subtotal,
+        tax: parsed.tax,
+        discount: parsed.discount,
+        amountPaid: parsed.amountPaid,
+        changeReturned: parsed.changeReturned,
+        categoryId: parsed.categorySuggestion?.categoryId || defaultCategory,
+        requiresReview: parsed.requiresReview,
+      });
+      setReceiptNotice('Local OCR completed. Review and correct the extracted fields before saving.');
+    } catch (err) {
+      setReceiptError(err?.message || 'Local OCR failed. Enter receipt text manually below.');
+    } finally {
+      ocrCancelRef.current = null;
+      setIsRunningOcr(false);
+      setOcrProgress(null);
+    }
+  }
+
+  async function handleCancelOcr() {
+    if (ocrCancelRef.current) {
+      await ocrCancelRef.current();
+      ocrCancelRef.current = null;
+    }
+    setIsRunningOcr(false);
+    setOcrProgress(null);
+    setReceiptNotice('Local OCR cancelled. Your image preview is still available.');
+  }
+
+  function handleParseReceiptText() {
+    setReceiptError(null);
+    if (!receiptRawText.trim()) {
+      setReceiptError('Paste or enter receipt text to extract total, tax, merchant, and date.');
+      return;
+    }
+    const parsed = parseReceiptOcrText({
+      rawText: receiptRawText,
+      categories: allCategories,
+    });
+    setReceiptParsed({
+      merchant: parsed.merchant.value || '',
+      amount: parsed.totalAmount.value || '',
+      date: parsed.date.value || getTodayDateOnly(),
+      subtotal: parsed.subtotal,
+      tax: parsed.tax,
+      discount: parsed.discount,
+      amountPaid: parsed.amountPaid,
+      changeReturned: parsed.changeReturned,
+      categoryId: parsed.categorySuggestion?.categoryId || defaultCategory,
+      requiresReview: parsed.requiresReview,
+    });
+  }
+
+  async function handleConfirmReceipt() {
+    if (!receiptParsed?.amount) {
+      setReceiptError('Enter the confirmed total amount before saving.');
+      return;
+    }
+    if (!receiptParsed.categoryId) {
+      setReceiptError('Select a category before saving.');
+      return;
+    }
+    try {
+      await onConfirmSingle({
+        categoryId: receiptParsed.categoryId,
+        amount: receiptParsed.amount,
+        date: receiptParsed.date || getTodayDateOnly(),
+        description: receiptParsed.merchant || receiptFileName || 'Receipt purchase',
+      });
+      if (receiptPreviewUrl) URL.revokeObjectURL(receiptPreviewUrl);
+      setReceiptPreviewUrl(null);
+      setReceiptFileName('');
+      setReceiptRawText('');
+      setReceiptParsed(null);
+      onOpenChange(false);
+    } catch (err) {
+      setReceiptError(err?.message || 'Unable to save receipt transaction.');
+    }
+  }
+
+  const csvSummary = {
+    total: csvPreviewRows.length,
+    valid: csvPreviewRows.filter((r) => r.isValid).length,
+    duplicates: csvPreviewRows.filter((r) => r.isPossibleDuplicate).length,
+    invalid: csvPreviewRows.filter((r) => !r.isValid).length,
+    ready: csvPreviewRows.filter((r) => r.include && r.isValid).length,
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-[680px]">
+        <DialogHeader>
+          <DialogTitle>Smart transaction capture</DialogTitle>
+          <DialogDescription>
+            Parse natural language, bank statement CSVs, or receipts locally. Nothing is saved until you review and confirm.
+          </DialogDescription>
+        </DialogHeader>
+
+        <Tabs value={activeTab} onValueChange={setActiveTab}>
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="nlp" className="gap-1.5">
+              <Sparkles className="size-3.5" aria-hidden="true" />
+              Quick entry
+            </TabsTrigger>
+            <TabsTrigger value="csv" className="gap-1.5">
+              <FileSpreadsheet className="size-3.5" aria-hidden="true" />
+              CSV import
+            </TabsTrigger>
+            <TabsTrigger value="receipt" className="gap-1.5">
+              <FileText className="size-3.5" aria-hidden="true" />
+              Receipt
+            </TabsTrigger>
+          </TabsList>
+
+          {/* --- NLP Tab --- */}
+          <TabsContent value="nlp" className="flex flex-col gap-4 pt-3">
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="nlp-sentence">Describe your transaction</Label>
+              <Textarea
+                id="nlp-sentence"
+                placeholder='e.g. "Spent 250 on lunch yesterday using UPI"'
+                value={nlpInput}
+                onChange={(e) => setNlpInput(e.target.value)}
+                rows={2}
+              />
+              <Button type="button" variant="secondary" className="self-start" onClick={handleParseNlp}>
+                Parse sentence
+              </Button>
+            </div>
+
+            {nlpError ? <InlineAlert variant="error" message={nlpError} /> : null}
+
+            {nlpPreview ? (
+              <div className="flex flex-col gap-3 rounded-lg border border-border-default bg-surface-sunken p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="type-label-md text-on-surface">Review parsed preview</span>
+                  <Badge variant="default">Confidence: {nlpPreview.confidence}</Badge>
+                </div>
+
+                {nlpPreview.currencyWarning ? (
+                  <InlineAlert variant="warning" message={nlpPreview.currencyWarning} />
+                ) : null}
+                {nlpPreview.ambiguousAmount ? (
+                  <InlineAlert
+                    variant="warning"
+                    message={`Multiple amounts detected (${nlpPreview.candidateAmounts.join(', ')}). Verify the amount below.`}
+                  />
+                ) : null}
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="flex flex-col gap-1">
+                    <Label htmlFor="nlp-amount">Amount ({currency})</Label>
+                    <Input
+                      id="nlp-amount"
+                      value={nlpPreview.amount ?? ''}
+                      onChange={(e) => setNlpPreview((p) => ({ ...p, amount: e.target.value }))}
+                      placeholder="0.00"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <Label htmlFor="nlp-date">Date</Label>
+                    <Input
+                      id="nlp-date"
+                      type="date"
+                      value={nlpPreview.transactionDate}
+                      onChange={(e) =>
+                        setNlpPreview((p) => ({ ...p, transactionDate: e.target.value }))
+                      }
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <Label htmlFor="nlp-cat">Category</Label>
+                    <Select
+                      value={nlpPreview.categoryId || ''}
+                      onValueChange={(val) => setNlpPreview((p) => ({ ...p, categoryId: val }))}
+                    >
+                      <SelectTrigger id="nlp-cat">
+                        <SelectValue placeholder="Select category" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {allCategories.map((cat) => (
+                          <SelectItem key={cat.id} value={cat.id}>
+                            {cat.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <Label htmlFor="nlp-desc">Description</Label>
+                    <Input
+                      id="nlp-desc"
+                      value={nlpPreview.description}
+                      onChange={(e) =>
+                        setNlpPreview((p) => ({ ...p, description: e.target.value }))
+                      }
+                    />
+                  </div>
+                </div>
+
+                <div className="flex justify-end gap-2 pt-2">
+                  <Button type="button" variant="outline" onClick={() => setNlpPreview(null)}>
+                    Clear
+                  </Button>
+                  <Button type="button" disabled={isSavingNlp} onClick={handleConfirmNlp}>
+                    {isSavingNlp ? 'Saving…' : 'Confirm & save'}
+                  </Button>
+                </div>
+              </div>
+            ) : null}
+          </TabsContent>
+
+          {/* --- CSV Tab --- */}
+          <TabsContent value="csv" className="flex flex-col gap-4 pt-3">
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="csv-file">Upload bank statement CSV</Label>
+              <Input
+                id="csv-file"
+                type="file"
+                accept=".csv,text/csv"
+                onChange={handleCsvFileChange}
+              />
+              {isParsingCsv ? (
+                <span className="type-body-sm text-on-surface-muted">Parsing CSV in background worker…</span>
+              ) : null}
+            </div>
+
+            {csvError ? <InlineAlert variant="error" message={csvError} /> : null}
+
+            {csvHeaders.length > 0 ? (
+              <div className="flex flex-col gap-3 rounded-lg border border-border-default bg-surface-sunken p-4">
+                <span className="type-label-md text-on-surface">
+                  Map columns ({csvRawRows.length} rows detected in {csvFileName})
+                </span>
+                <div className="grid gap-3 sm:grid-cols-3">
+                  {['date', 'description', 'amount', 'debit', 'credit'].map((field) => (
+                    <div key={field} className="flex flex-col gap-1">
+                      <Label className="capitalize">{field}</Label>
+                      <Select
+                        value={csvMapping[field] || '__none__'}
+                        onValueChange={(val) =>
+                          setCsvMapping((m) => ({
+                            ...m,
+                            [field]: val === '__none__' ? '' : val,
+                          }))
+                        }
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Unmapped" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="__none__">Unmapped</SelectItem>
+                          {csvHeaders.map((h) => (
+                            <SelectItem key={h} value={h}>
+                              {h}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  ))}
+                </div>
+                <Button type="button" variant="secondary" className="self-start" onClick={handleBuildCsvPreview}>
+                  Preview & check duplicates
+                </Button>
+              </div>
+            ) : null}
+
+            {csvPreviewRows.length > 0 ? (
+              <div className="flex flex-col gap-3">
+                <div className="flex flex-wrap gap-2 type-body-sm">
+                  <Badge variant="default">Total: {csvSummary.total}</Badge>
+                  <Badge variant="default">Valid: {csvSummary.valid}</Badge>
+                  <Badge variant="default">Duplicates: {csvSummary.duplicates}</Badge>
+                  <Badge variant="default">Invalid: {csvSummary.invalid}</Badge>
+                  <Badge variant="default">Ready: {csvSummary.ready}</Badge>
+                </div>
+
+                <div className="max-h-60 overflow-y-auto rounded-lg border border-border-default">
+                  <table className="w-full text-left type-body-sm">
+                    <thead className="sticky top-0 bg-surface text-on-surface-secondary">
+                      <tr>
+                        <th className="p-2">Import</th>
+                        <th className="p-2">Date</th>
+                        <th className="p-2">Description</th>
+                        <th className="p-2 text-right">Amount</th>
+                        <th className="p-2">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {csvPreviewRows.map((row) => (
+                        <tr key={row.clientRowId} className="border-t border-border-subtle">
+                          <td className="p-2">
+                            <input
+                              type="checkbox"
+                              checked={row.include}
+                              disabled={!row.isValid}
+                              onChange={(e) =>
+                                setCsvPreviewRows((list) =>
+                                  list.map((item) =>
+                                    item.clientRowId === row.clientRowId
+                                      ? { ...item, include: e.target.checked }
+                                      : item
+                                  )
+                                )
+                              }
+                            />
+                          </td>
+                          <td className="p-2 tabular-nums">{row.date || '—'}</td>
+                          <td className="p-2 max-w-[180px] truncate">{row.description || '—'}</td>
+                          <td className="p-2 text-right tabular-nums">
+                            {row.amount ? formatMoneyString(row.amount, currency) : '—'}
+                          </td>
+                          <td className="p-2">
+                            {!row.isValid
+                              ? 'Invalid'
+                              : row.isPossibleDuplicate
+                                ? 'Possible duplicate'
+                                : 'Ready'}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="flex justify-end gap-2">
+                  <Button type="button" variant="outline" onClick={() => setCsvPreviewRows([])}>
+                    Cancel
+                  </Button>
+                  <Button
+                    type="button"
+                    disabled={isCommittingCsv || csvSummary.ready === 0}
+                    onClick={handleCommitCsv}
+                  >
+                    {isCommittingCsv ? 'Importing…' : `Confirm import (${csvSummary.ready})`}
+                  </Button>
+                </div>
+              </div>
+            ) : null}
+          </TabsContent>
+
+          {/* --- Receipt OCR Tab --- */}
+          <TabsContent value="receipt" className="flex flex-col gap-4 pt-3">
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="receipt-file">Select receipt image (local preview only)</Label>
+              <Input
+                id="receipt-file"
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                onChange={handleReceiptFileChange}
+              />
+            </div>
+
+            {receiptNotice ? <InlineAlert variant="info" message={receiptNotice} /> : null}
+            {receiptError ? <InlineAlert variant="error" message={receiptError} /> : null}
+
+            {receiptPreviewUrl ? (
+              <div className="flex items-center gap-3 rounded-lg border border-border-default bg-surface-sunken p-2">
+                <img
+                  src={receiptPreviewUrl}
+                  alt="Local receipt preview"
+                  className="h-24 w-24 rounded object-cover"
+                />
+                <div className="flex flex-col gap-2">
+                  <span className="type-label-md text-on-surface">{receiptFileName}</span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={isRunningOcr}
+                      onClick={handleRunLocalOcr}
+                    >
+                      {isRunningOcr ? 'Running local OCR…' : 'Run local OCR'}
+                    </Button>
+                    {isRunningOcr ? (
+                      <Button type="button" size="sm" variant="outline" onClick={handleCancelOcr}>
+                        Cancel
+                      </Button>
+                    ) : null}
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={isRunningOcr}
+                      onClick={() => {
+                        URL.revokeObjectURL(receiptPreviewUrl);
+                        setReceiptPreviewUrl(null);
+                        setReceiptFile(null);
+                        setReceiptFileName('');
+                      }}
+                    >
+                      Remove image
+                    </Button>
+                  </div>
+                  {isRunningOcr && ocrProgress ? (
+                    <span className="type-body-sm text-on-surface-muted tabular-nums">
+                      {ocrProgress.status} ({ocrProgress.progress}%)
+                    </span>
+                  ) : null}
+                </div>
+              </div>
+            ) : null}
+
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="receipt-text">Receipt text to parse</Label>
+              <Textarea
+                id="receipt-text"
+                rows={4}
+                placeholder={'Example Store\nDate: 20/12/2026\nSubtotal 400.00\nGST 50.00\nGrand Total 450.00'}
+                value={receiptRawText}
+                onChange={(e) => setReceiptRawText(e.target.value)}
+              />
+              <Button type="button" variant="secondary" className="self-start gap-1.5" onClick={handleParseReceiptText}>
+                <Upload className="size-3.5" aria-hidden="true" />
+                Extract fields
+              </Button>
+            </div>
+
+            {receiptParsed ? (
+              <div className="flex flex-col gap-3 rounded-lg border border-border-default bg-surface-sunken p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="type-label-md text-on-surface">Review extracted receipt</span>
+                  {receiptParsed.requiresReview ? (
+                    <Badge variant="default">Review required</Badge>
+                  ) : null}
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="flex flex-col gap-1">
+                    <Label htmlFor="rcpt-merchant">Merchant</Label>
+                    <Input
+                      id="rcpt-merchant"
+                      value={receiptParsed.merchant}
+                      onChange={(e) =>
+                        setReceiptParsed((p) => ({ ...p, merchant: e.target.value }))
+                      }
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <Label htmlFor="rcpt-total">Total amount ({currency})</Label>
+                    <Input
+                      id="rcpt-total"
+                      value={receiptParsed.amount}
+                      onChange={(e) => setReceiptParsed((p) => ({ ...p, amount: e.target.value }))}
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <Label htmlFor="rcpt-date">Date</Label>
+                    <Input
+                      id="rcpt-date"
+                      type="date"
+                      value={receiptParsed.date}
+                      onChange={(e) => setReceiptParsed((p) => ({ ...p, date: e.target.value }))}
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <Label htmlFor="rcpt-cat">Category</Label>
+                    <Select
+                      value={receiptParsed.categoryId || ''}
+                      onValueChange={(val) => setReceiptParsed((p) => ({ ...p, categoryId: val }))}
+                    >
+                      <SelectTrigger id="rcpt-cat">
+                        <SelectValue placeholder="Select category" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {allCategories.map((cat) => (
+                          <SelectItem key={cat.id} value={cat.id}>
+                            {cat.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                {(receiptParsed.subtotal || receiptParsed.tax || receiptParsed.discount) ? (
+                  <p className="type-body-sm text-on-surface-muted tabular-nums">
+                    Detected breakdown — Subtotal: {receiptParsed.subtotal ?? '—'} · Tax: {receiptParsed.tax ?? '—'} · Discount: {receiptParsed.discount ?? '—'}
+                  </p>
+                ) : null}
+                <div className="flex justify-end gap-2 pt-2">
+                  <Button type="button" variant="outline" onClick={() => setReceiptParsed(null)}>
+                    Clear
+                  </Button>
+                  <Button type="button" onClick={handleConfirmReceipt}>
+                    Confirm & save
+                  </Button>
+                </div>
+              </div>
+            ) : null}
+          </TabsContent>
+        </Tabs>
+      </DialogContent>
+    </Dialog>
+  );
+}

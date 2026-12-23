@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Download, Loader2, Plus } from 'lucide-react';
+import { Download, Loader2, Plus, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { EmptyState } from '@/components/common/EmptyState';
@@ -16,6 +16,7 @@ import {
   exportTransactionsToCsv,
   listTransactionsLocal,
 } from '@/offline/repositories/transactions-repository';
+import { SmartCaptureDialog } from '@/features/smart-capture/SmartCaptureDialog';
 import { TransactionFiltersBar } from './TransactionFiltersBar';
 import { TransactionFormDialog } from './TransactionFormDialog';
 import { TransactionList, TransactionListSkeleton } from './TransactionList';
@@ -58,6 +59,7 @@ export function TransactionsPageView({ kind = 'expense' }) {
   const [page, setPage] = useState(1);
 
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [captureOpen, setCaptureOpen] = useState(false);
   const [editingTransaction, setEditingTransaction] = useState(null);
   const [deletingTransaction, setDeletingTransaction] = useState(null);
 
@@ -204,6 +206,10 @@ export function TransactionsPageView({ kind = 'expense' }) {
             {listQuery.isFetching && !listQuery.isPending ? (
               <StatusBadge variant="info" label="Updating…" icon={Loader2} />
             ) : null}
+            <Button type="button" variant="outline" onClick={() => setCaptureOpen(true)}>
+              <Sparkles className="size-4" aria-hidden="true" />
+              Smart capture
+            </Button>
             <Button type="button" variant="outline" onClick={handleExportCsv}>
               <Download className="size-4" aria-hidden="true" />
               Export CSV
@@ -351,6 +357,15 @@ export function TransactionsPageView({ kind = 'expense' }) {
         initialTransaction={editingTransaction}
         isSubmitting={createMutation.isPending || updateMutation.isPending}
         onSubmit={handleSubmitTransaction}
+      />
+
+      <SmartCaptureDialog
+        open={captureOpen}
+        onOpenChange={setCaptureOpen}
+        kind={kind}
+        currency={currency}
+        categories={categoriesQuery.data ?? []}
+        onConfirmSingle={handleSubmitTransaction}
       />
 
       <ConfirmDialog

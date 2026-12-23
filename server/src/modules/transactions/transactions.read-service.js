@@ -222,6 +222,40 @@ export function createTransactionsReadService(options = {}) {
         isDefault: Boolean(record.isDefault),
       }));
     },
+
+    async getTransactionsForAnalytics(input) {
+      const { userId, from, to } = parseOrThrow(totalsRangeQuerySchema, input);
+
+      const [expenses, incomeRecords] = await Promise.all([
+        repository.findExpensesInRange({ userId, from, to }),
+        repository.findIncomeInRange({ userId, from, to }),
+      ]);
+
+      const mapRecord = (record, type) => ({
+        id: record.id,
+        type,
+        categoryId: record.categoryId,
+        categoryName: record.category?.name ?? 'Unknown',
+        amount: formatMinorToMoney(recordAmountMinor(record)),
+        date: toDateOnlyString(record.date),
+        description: record.description ?? '',
+        createdAt: toIsoTimestamp(record.createdAt),
+        updatedAt: toIsoTimestamp(record.updatedAt),
+      });
+
+      const items = [
+        ...expenses.map((record) => mapRecord(record, 'EXPENSE')),
+        ...incomeRecords.map((record) => mapRecord(record, 'INCOME')),
+      ].toSorted((a, b) => {
+        const dateCmp = a.date.localeCompare(b.date);
+        if (dateCmp !== 0) return dateCmp;
+        const createdCmp = a.createdAt.localeCompare(b.createdAt);
+        if (createdCmp !== 0) return createdCmp;
+        return a.id.localeCompare(b.id);
+      });
+
+      return { from, to, items };
+    },
   };
 }
 
@@ -236,3 +270,5 @@ export const getIncomeTotals = (input) => transactionsReadService.getIncomeTotal
 export const getRecentTransactions = (input) =>
   transactionsReadService.getRecentTransactions(input);
 export const getCategoryMetadata = (input) => transactionsReadService.getCategoryMetadata(input);
+export const getTransactionsForAnalytics = (input) =>
+  transactionsReadService.getTransactionsForAnalytics(input);
