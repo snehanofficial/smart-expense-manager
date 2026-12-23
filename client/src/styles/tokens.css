@@ -56,6 +56,12 @@
   --chart-grid: #343b35;
   --chart-neutral: #858d82;
 
+  /* Scrollbars (thumb >= 4.26:1 across all surfaces for WCAG 1.4.11) */
+  --scrollbar-track: var(--background);
+  --scrollbar-track-surface: var(--surface-sunken);
+  --scrollbar-thumb: var(--on-surface-disabled);
+  --scrollbar-thumb-hover: var(--on-surface-muted);
+
   /* shadcn semantic aliases mapped to Ledgerline tokens */
   --foreground: var(--on-surface);
   --card: var(--surface);
@@ -130,6 +136,15 @@
   --motion-progress-update: var(--motion-progress-update-duration) ease-in-out;
   --motion-toast-enter-duration: 180ms;
   --motion-toast-enter: var(--motion-toast-enter-duration) ease-out;
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --scrollbar-track: var(--background);
+    --scrollbar-track-surface: var(--background);
+    --scrollbar-thumb: var(--on-surface);
+    --scrollbar-thumb-hover: var(--on-surface);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
