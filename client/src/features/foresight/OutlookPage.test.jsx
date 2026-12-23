@@ -25,7 +25,19 @@ const mockProjection = {
     reserveBreachDate: null,
     negativeBalanceDate: null,
   },
-  runway: { days: null, basis: 'missing_opening_balance' },
+  runway: {
+    days: null,
+    basis: 'missing_opening_balance',
+    nextExpectedIncomeDate: null,
+    reserveBreachDate: null,
+  },
+  savingsProjection: {
+    currentWindowNetSavings: '4000.00',
+    savingsRatePercent: '20.00',
+    estimatedMonthlySavings: '3500.00',
+    monthlyTarget: null,
+    targetDifference: null,
+  },
   budgetForecasts: [
     {
       categoryId: 'cat-food',
@@ -125,14 +137,19 @@ vi.mock('@/lib/auth-client', () => ({
 vi.mock('@/offline/OfflineProvider', () => ({
   useOffline: () => ({ activeUser: { id: 'u1', currency: 'INR' }, activeUserId: 'u1' }),
 }));
+vi.mock('@/features/transactions/use-transactions', () => ({
+  useCategories: () => ({
+    data: [{ id: 'cat-food', name: 'Food', type: 'EXPENSE' }],
+  }),
+}));
 
-function renderOutlook() {
+function renderOutlook(initialEntries = ['/outlook']) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
   return render(
     <QueryClientProvider client={client}>
-      <MemoryRouter>
+      <MemoryRouter initialEntries={initialEntries}>
         <OutlookPage />
       </MemoryRouter>
     </QueryClientProvider>
@@ -152,9 +169,21 @@ describe('OutlookPage', () => {
   it('discloses missing opening balance and renders budget forecast & assumptions', async () => {
     renderOutlook();
     expect(await screen.findByText('Opening balance not set')).toBeInTheDocument();
+    expect(screen.getByText('Savings projection')).toBeInTheDocument();
+    expect(screen.getByText('20.00%')).toBeInTheDocument();
     expect(screen.getByText('Budget exhaustion forecasts')).toBeInTheDocument();
     expect(screen.getByText('Food')).toBeInTheDocument();
+    expect(screen.getByText('Projected on track.')).toBeInTheDocument();
     expect(screen.getByText(/Based on 12 active days/i)).toBeInTheDocument();
+  });
+
+  it('opens the simulator tab when navigated via ?tab=simulator', async () => {
+    renderOutlook(['/outlook?tab=simulator']);
+    expect(await screen.findByRole('button', { name: 'Simulate scenario' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Can I afford this?' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
   });
 
   it('runs a hypothetical purchase simulation and resets cleanly', async () => {

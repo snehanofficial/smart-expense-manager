@@ -4,6 +4,24 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { SmartCaptureDialog } from './SmartCaptureDialog';
 
+const mockCaptureApi = vi.hoisted(() => ({
+  checkDuplicates: vi.fn().mockResolvedValue({ results: [] }),
+  commitImportBatch: vi.fn(),
+  listImportBatches: vi.fn().mockResolvedValue([]),
+  listMerchantPreferences: vi.fn().mockResolvedValue([]),
+  reverseImportBatch: vi.fn().mockResolvedValue({ deletedExpenses: 2, deletedIncome: 0 }),
+  upsertMerchantPreference: vi.fn().mockResolvedValue({}),
+}));
+
+vi.mock('./capture.api', () => mockCaptureApi);
+vi.mock('@/offline/OfflineProvider', () => ({
+  useOffline: () => ({ activeUserId: 'u1', isOnline: true }),
+}));
+vi.mock('@/offline/repositories/foresight-repository', () => ({
+  listMerchantPreferencesLocal: vi.fn().mockResolvedValue([]),
+  saveMerchantPreferencesLocal: vi.fn().mockResolvedValue(undefined),
+}));
+
 const categories = [
   { id: '11111111-1111-4111-8111-111111111111', name: 'Food', type: 'EXPENSE' },
   { id: '22222222-2222-4222-8222-222222222222', name: 'Transportation', type: 'EXPENSE' },
@@ -78,5 +96,29 @@ describe('SmartCaptureDialog', () => {
     expect(await screen.findByText('Review extracted receipt')).toBeInTheDocument();
     expect(screen.getByLabelText(/Total amount \(INR\)/i)).toHaveValue('450.00');
     expect(screen.getByText(/Detected breakdown: Subtotal 400.00/i)).toBeInTheDocument();
+  });
+
+  it('lists recent import batches and reverses a batch after confirmation', async () => {
+    mockCaptureApi.listImportBatches.mockResolvedValueOnce([
+      {
+        id: 'batch-1',
+        source: 'CSV',
+        filename: 'december.csv',
+        rowCount: 2,
+        reversedAt: null,
+        createdAt: '2026-12-23T10:00:00.000Z',
+      },
+    ]);
+    const user = userEvent.setup();
+    renderDialog();
+
+    await user.click(screen.getByRole('tab', { name: 'Imports' }));
+    expect(await screen.findByText('december.csv')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Reverse' }));
+    expect(await screen.findByText('Reverse import batch?')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Reverse batch' }));
+
+    expect(mockCaptureApi.reverseImportBatch).toHaveBeenCalledWith('batch-1');
   });
 });

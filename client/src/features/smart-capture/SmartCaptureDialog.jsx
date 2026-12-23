@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
-import { FileSpreadsheet, FileText, Mic, MicOff, ScanText, Upload } from 'lucide-react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { FileSpreadsheet, FileText, History, Mic, MicOff, RotateCcw, ScanText, Upload } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   parseNaturalLanguageTransaction,
@@ -8,6 +8,7 @@ import {
   suggestMerchantAndCategory,
 } from '@smart-expense-manager/contracts';
 import { AmountInput } from '@/components/common/AmountInput';
+import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { DatePicker } from '@/components/common/DatePicker';
 import { FileDropzone } from '@/components/common/FileDropzone';
 import { InlineAlert } from '@/components/common/InlineAlert';
@@ -48,7 +49,19 @@ import {
   formatMoneyString,
   getTodayDateOnly,
 } from '@/lib/format';
-import { checkDuplicates, commitImportBatch } from './capture.api';
+import {
+  checkDuplicates,
+  commitImportBatch,
+  listImportBatches,
+  listMerchantPreferences,
+  reverseImportBatch,
+  upsertMerchantPreference,
+} from './capture.api';
+import { useOffline } from '@/offline/OfflineProvider';
+import {
+  listMerchantPreferencesLocal,
+  saveMerchantPreferencesLocal,
+} from '@/offline/repositories/foresight-repository';
 import {
   autoDetectColumns,
   computeBatchFingerprint,
@@ -77,7 +90,39 @@ export function SmartCaptureDialog({
   onConfirmSingle,
 }) {
   const queryClient = useQueryClient();
+  const { activeUserId, isOnline } = useOffline();
   const [activeTab, setActiveTab] = useState('nlp');
+  const [rememberNlpMerchant, setRememberNlpMerchant] = useState(true);
+  const [rememberReceiptMerchant, setRememberReceiptMerchant] = useState(true);
+  const [reversingBatch, setReversingBatch] = useState(null);
+  const [isReversingBatch, setIsReversingBatch] = useState(false);
+
+  const merchantPrefsQuery = useQuery({
+    queryKey: ['capture', 'merchant-preferences', activeUserId ?? 'anon'],
+    queryFn: async () => {
+      if (!activeUserId) return [];
+      const local = await listMerchantPreferencesLocal(activeUserId).catch(() => []);
+      if (!isOnline) return local;
+      try {
+        const remote = await listMerchantPreferences();
+        await saveMerchantPreferencesLocal(activeUserId, remote).catch(() => {});
+        return remote;
+      } catch {
+        return local;
+      }
+    },
+    enabled: open && Boolean(activeUserId),
+    staleTime: 60_000,
+  });
+
+  const userPreferences = merchantPrefsQuery.data ?? [];
+
+  const importBatchesQuery = useQuery({
+    queryKey: ['capture', 'batches', activeUserId ?? 'anon'],
+    queryFn: () => listImportBatches(),
+    enabled: open && activeTab === 'imports' && isOnline && Boolean(activeUserId),
+    staleTime: 30_000,
+  });
 
   // --- NLP State ---
   const [nlpInput, setNlpInput] = useState('');
@@ -134,6 +179,7 @@ export function SmartCaptureDialog({
       todayDateOnly: getTodayDateOnly(),
       defaultCurrency: currency,
       categories: allCategories,
+      userPreferences,
     });
     setNlpPreview({
       ...parsed,
@@ -181,6 +227,14 @@ export function SmartCaptureDialog({
         date: nlpPreview.transactionDate,
         description: nlpPreview.description,
       });
+      if (rememberNlpMerchant && nlpPreview.merchant && isOnline && activeUserId) {
+        await upsertMerchantPreference({
+          merchant: nlpPreview.merchant,
+          categoryId: nlpPreview.categoryId,
+          categoryType: nlpPreview.type,
+        }).catch(() => {});
+        queryClient.invalidateQueries({ queryKey: ['capture', 'merchant-preferences'] });
+      }
       setNlpInput('');
       setNlpPreview(null);
       onOpenChange(false);
@@ -276,6 +330,7 @@ export function SmartCaptureDialog({
         text: originalDescription,
         type,
         categories: allCategories,
+        userPreferences,
       });
 
       const isValid = Boolean(date && absAmount);
@@ -428,6 +483,7 @@ export function SmartCaptureDialog({
       const parsed = parseReceiptOcrText({
         rawText: outcome.text,
         categories: allCategories,
+        userPreferences,
       });
       setReceiptParsed({
         merchant: parsed.merchant.value || '',
@@ -470,6 +526,7 @@ export function SmartCaptureDialog({
     const parsed = parseReceiptOcrText({
       rawText: receiptRawText,
       categories: allCategories,
+      userPreferences,
     });
     setReceiptParsed({
       merchant: parsed.merchant.value || '',
@@ -501,6 +558,14 @@ export function SmartCaptureDialog({
         date: receiptParsed.date || getTodayDateOnly(),
         description: receiptParsed.merchant || receiptFileName || 'Receipt purchase',
       });
+      if (rememberReceiptMerchant && receiptParsed.merchant && isOnline && activeUserId) {
+        await upsertMerchantPreference({
+          merchant: receiptParsed.merchant,
+          categoryId: receiptParsed.categoryId,
+          categoryType: kind === 'income' ? 'INCOME' : 'EXPENSE',
+        }).catch(() => {});
+        queryClient.invalidateQueries({ queryKey: ['capture', 'merchant-preferences'] });
+      }
       if (receiptPreviewUrl) URL.revokeObjectURL(receiptPreviewUrl);
       setReceiptPreviewUrl(null);
       setReceiptFile(null);
@@ -510,6 +575,24 @@ export function SmartCaptureDialog({
       onOpenChange(false);
     } catch (err) {
       setReceiptError(err?.message || 'Unable to save receipt transaction.');
+    }
+  }
+
+  async function handleConfirmReverseBatch() {
+    if (!reversingBatch) return;
+    setIsReversingBatch(true);
+    try {
+      const result = await reverseImportBatch(reversingBatch.id);
+      toast.success(
+        `Import reversed (${result.deletedExpenses + result.deletedIncome} transactions removed).`
+      );
+      queryClient.invalidateQueries({ queryKey: ['capture', 'batches'] });
+      invalidateFinancialQueries();
+      setReversingBatch(null);
+    } catch (err) {
+      toast.error(err?.message || 'Unable to reverse import batch.');
+    } finally {
+      setIsReversingBatch(false);
     }
   }
 
@@ -571,6 +654,10 @@ export function SmartCaptureDialog({
             <TabsTrigger value="receipt" className="gap-1.5">
               <FileText className="size-4" aria-hidden="true" />
               <span>Receipt</span>
+            </TabsTrigger>
+            <TabsTrigger value="imports" className="gap-1.5">
+              <History className="size-4" aria-hidden="true" />
+              <span>Imports</span>
             </TabsTrigger>
           </TabsList>
 
@@ -744,6 +831,16 @@ export function SmartCaptureDialog({
                     />
                   </div>
                 </div>
+
+                {nlpPreview.merchant ? (
+                  <label className="flex items-center gap-2 type-body-sm text-on-surface-secondary">
+                    <Checkbox
+                      checked={rememberNlpMerchant}
+                      onCheckedChange={(checked) => setRememberNlpMerchant(Boolean(checked))}
+                    />
+                    <span>Remember this category for {nlpPreview.merchant}</span>
+                  </label>
+                ) : null}
 
                 <div className="flex justify-end gap-2 pt-2">
                   <Button type="button" variant="outline" onClick={() => setNlpPreview(null)}>
@@ -1027,6 +1124,16 @@ export function SmartCaptureDialog({
                     {receiptParsed.tax ?? '—'} · Discount {receiptParsed.discount ?? '—'}
                   </p>
                 ) : null}
+                {receiptParsed.merchant ? (
+                  <label className="flex items-center gap-2 type-body-sm text-on-surface-secondary">
+                    <Checkbox
+                      checked={rememberReceiptMerchant}
+                      onCheckedChange={(checked) => setRememberReceiptMerchant(Boolean(checked))}
+                    />
+                    <span>Remember this category for {receiptParsed.merchant}</span>
+                  </label>
+                ) : null}
+
                 <div className="flex justify-end gap-2 pt-2">
                   <Button type="button" variant="outline" onClick={() => setReceiptParsed(null)}>
                     Clear
@@ -1038,7 +1145,91 @@ export function SmartCaptureDialog({
               </div>
             ) : null}
           </TabsContent>
+
+          <TabsContent value="imports" className="flex flex-col gap-4">
+            {!isOnline ? (
+              <InlineAlert
+                variant="info"
+                message="Import batch history is available when online so you can safely reverse committed statements."
+              />
+            ) : importBatchesQuery.isPending ? (
+              <p className="type-body-sm text-on-surface-secondary">Loading import history...</p>
+            ) : importBatchesQuery.isError ? (
+              <InlineAlert
+                variant="error"
+                message={importBatchesQuery.error?.message || 'Could not load import batches.'}
+              />
+            ) : (importBatchesQuery.data ?? []).length === 0 ? (
+              <p className="type-body-sm text-on-surface-secondary">
+                No CSV import batches recorded yet.
+              </p>
+            ) : (
+              <div className="max-h-72 overflow-y-auto rounded-sm border border-border-subtle">
+                <Table containerLabel="Recent import batches">
+                  <TableHeader>
+                    <TableRow className="hover:bg-transparent">
+                      <TableHead scope="col">File</TableHead>
+                      <TableHead scope="col" className="text-right">
+                        Rows
+                      </TableHead>
+                      <TableHead scope="col">Status</TableHead>
+                      <TableHead scope="col" className="text-right">
+                        Action
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {(importBatchesQuery.data ?? []).map((batch) => (
+                      <TableRow key={batch.id}>
+                        <TableCell className="max-w-[200px] truncate">
+                          {batch.filename || batch.source}
+                        </TableCell>
+                        <TableCell className="text-right tabular-nums">{batch.rowCount}</TableCell>
+                        <TableCell>
+                          <StatusBadge
+                            variant={batch.reversedAt ? 'info' : 'success'}
+                            label={batch.reversedAt ? 'Reversed' : 'Imported'}
+                          />
+                        </TableCell>
+                        <TableCell className="text-right">
+                          {batch.reversedAt ? (
+                            <span className="type-body-sm text-on-surface-muted">Done</span>
+                          ) : (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              onClick={() => setReversingBatch(batch)}
+                            >
+                              <RotateCcw className="size-3.5" aria-hidden="true" />
+                              <span>Reverse</span>
+                            </Button>
+                          )}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            )}
+          </TabsContent>
         </Tabs>
+
+        <ConfirmDialog
+          open={Boolean(reversingBatch)}
+          onOpenChange={(nextOpen) => {
+            if (!nextOpen && !isReversingBatch) setReversingBatch(null);
+          }}
+          title="Reverse import batch?"
+          description={
+            reversingBatch
+              ? `This removes the ${reversingBatch.rowCount} transaction${reversingBatch.rowCount === 1 ? '' : 's'} imported from "${reversingBatch.filename || reversingBatch.source}" without affecting unrelated records.`
+              : undefined
+          }
+          confirmLabel="Reverse batch"
+          isPending={isReversingBatch}
+          onConfirm={handleConfirmReverseBatch}
+        />
       </DialogContent>
     </Dialog>
   );

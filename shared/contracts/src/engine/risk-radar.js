@@ -328,7 +328,7 @@ export function analyzeFinancialRisks({
         suggestedAction: {
           type: 'review_obligations',
           label: 'Review upcoming obligations',
-          href: '/outlook',
+          href: '/outlook?tab=obligations',
         },
         confidence: 'strong',
       });
@@ -392,7 +392,7 @@ export function analyzeFinancialRisks({
       suggestedAction: {
         type: 'open_simulator',
         label: 'Test spending scenarios',
-        href: '/outlook',
+        href: '/outlook?tab=simulator',
       },
       confidence: projection.confidence?.level || 'preliminary',
     });

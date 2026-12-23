@@ -49,9 +49,11 @@ const INITIAL_FORM = () => ({
   type: 'purchase',
   description: '',
   amount: '',
+  categoryId: '',
   effectiveDate: getTodayDateOnly(),
   recurrenceType: 'none',
   categoryReductionPercent: '15',
+  monthlySavingsIncrease: '0.00',
   budgetLimitAdjustment: '0.00',
   horizonDays: '30',
 });
@@ -63,7 +65,7 @@ function outcomeVariant(code) {
   return 'success';
 }
 
-export function ScenarioSimulatorPanel({ currency = 'INR' }) {
+export function ScenarioSimulatorPanel({ currency = 'INR', categories = [] }) {
   const [form, setForm] = useState(INITIAL_FORM);
   const [formError, setFormError] = useState(null);
   const simulateMutation = useSimulateScenario();
@@ -86,6 +88,7 @@ export function ScenarioSimulatorPanel({ currency = 'INR' }) {
       type: form.type,
       description: form.description.trim(),
       horizonDays: Number(form.horizonDays) || 30,
+      ...(form.categoryId ? { categoryId: form.categoryId } : {}),
       ...(form.type === 'purchase'
         ? {
             amount: form.amount.trim(),
@@ -96,6 +99,9 @@ export function ScenarioSimulatorPanel({ currency = 'INR' }) {
       ...(form.type === 'savings_adjustment'
         ? {
             categoryReductionPercent: Number(form.categoryReductionPercent) || 0,
+            ...(form.monthlySavingsIncrease.trim() && Number(form.monthlySavingsIncrease) > 0
+              ? { monthlySavingsIncrease: form.monthlySavingsIncrease.trim() }
+              : {}),
           }
         : {}),
       ...(form.type === 'budget_adjustment'
@@ -182,7 +188,7 @@ export function ScenarioSimulatorPanel({ currency = 'INR' }) {
             </div>
 
             {form.type === 'purchase' ? (
-              <div className="grid gap-4 sm:grid-cols-3">
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="sim-amount">Amount ({currency})</Label>
                   <AmountInput
@@ -225,37 +231,128 @@ export function ScenarioSimulatorPanel({ currency = 'INR' }) {
                     </SelectContent>
                   </Select>
                 </div>
+                {categories.length > 0 ? (
+                  <div className="flex flex-col gap-1.5">
+                    <Label htmlFor="sim-category">Category (optional)</Label>
+                    <Select
+                      value={form.categoryId || '__none__'}
+                      onValueChange={(value) =>
+                        setForm((f) => ({ ...f, categoryId: value === '__none__' ? '' : value }))
+                      }
+                    >
+                      <SelectTrigger id="sim-category">
+                        <SelectValue placeholder="Any category" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectGroup>
+                          <SelectItem value="__none__">Any category</SelectItem>
+                          {categories.map((cat) => (
+                            <SelectItem key={cat.id} value={cat.id}>
+                              {cat.name}
+                            </SelectItem>
+                          ))}
+                        </SelectGroup>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                ) : null}
               </div>
             ) : null}
 
             {form.type === 'savings_adjustment' ? (
-              <div className="flex max-w-xs flex-col gap-1.5">
-                <Label htmlFor="sim-pct">Reduce variable spending by (%)</Label>
-                <Input
-                  id="sim-pct"
-                  type="number"
-                  min={0}
-                  max={100}
-                  value={form.categoryReductionPercent}
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, categoryReductionPercent: e.target.value }))
-                  }
-                />
+              <div className="grid gap-4 sm:grid-cols-3">
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="sim-pct">Reduce variable spending by (%)</Label>
+                  <Input
+                    id="sim-pct"
+                    type="number"
+                    min={0}
+                    max={100}
+                    value={form.categoryReductionPercent}
+                    onChange={(e) =>
+                      setForm((f) => ({ ...f, categoryReductionPercent: e.target.value }))
+                    }
+                  />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="sim-savings-inc">Monthly savings increase ({currency})</Label>
+                  <AmountInput
+                    id="sim-savings-inc"
+                    currency={currency}
+                    placeholder="1000.00"
+                    value={form.monthlySavingsIncrease}
+                    onChange={(e) =>
+                      setForm((f) => ({ ...f, monthlySavingsIncrease: e.target.value }))
+                    }
+                  />
+                </div>
+                {categories.length > 0 ? (
+                  <div className="flex flex-col gap-1.5">
+                    <Label htmlFor="sim-sav-cat">Target category (optional)</Label>
+                    <Select
+                      value={form.categoryId || '__none__'}
+                      onValueChange={(value) =>
+                        setForm((f) => ({ ...f, categoryId: value === '__none__' ? '' : value }))
+                      }
+                    >
+                      <SelectTrigger id="sim-sav-cat">
+                        <SelectValue placeholder="All variable spend" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectGroup>
+                          <SelectItem value="__none__">All variable spend</SelectItem>
+                          {categories.map((cat) => (
+                            <SelectItem key={cat.id} value={cat.id}>
+                              {cat.name}
+                            </SelectItem>
+                          ))}
+                        </SelectGroup>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                ) : null}
               </div>
             ) : null}
 
             {form.type === 'budget_adjustment' ? (
-              <div className="flex max-w-xs flex-col gap-1.5">
-                <Label htmlFor="sim-adj">Budget limit adjustment ({currency})</Label>
-                <AmountInput
-                  id="sim-adj"
-                  currency={currency}
-                  placeholder="-500.00 or 1000.00"
-                  value={form.budgetLimitAdjustment}
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, budgetLimitAdjustment: e.target.value }))
-                  }
-                />
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="sim-adj">Budget limit adjustment ({currency})</Label>
+                  <AmountInput
+                    id="sim-adj"
+                    currency={currency}
+                    placeholder="-500.00 or 1000.00"
+                    value={form.budgetLimitAdjustment}
+                    onChange={(e) =>
+                      setForm((f) => ({ ...f, budgetLimitAdjustment: e.target.value }))
+                    }
+                  />
+                </div>
+                {categories.length > 0 ? (
+                  <div className="flex flex-col gap-1.5">
+                    <Label htmlFor="sim-bud-cat">Category (optional)</Label>
+                    <Select
+                      value={form.categoryId || '__none__'}
+                      onValueChange={(value) =>
+                        setForm((f) => ({ ...f, categoryId: value === '__none__' ? '' : value }))
+                      }
+                    >
+                      <SelectTrigger id="sim-bud-cat">
+                        <SelectValue placeholder="All categories" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectGroup>
+                          <SelectItem value="__none__">All categories</SelectItem>
+                          {categories.map((cat) => (
+                            <SelectItem key={cat.id} value={cat.id}>
+                              {cat.name}
+                            </SelectItem>
+                          ))}
+                        </SelectGroup>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                ) : null}
               </div>
             ) : null}
 
@@ -317,6 +414,30 @@ export function ScenarioSimulatorPanel({ currency = 'INR' }) {
               }
             />
           </div>
+
+          {result.scenario.runwayDays !== null && result.scenario.runwayDays !== undefined ? (
+            <div className="flex flex-wrap gap-x-6 gap-y-2 rounded-sm border border-border-subtle bg-surface-sunken px-4 py-3 type-body-sm text-on-surface-secondary">
+              <span>
+                Runway:{' '}
+                <strong className="tabular-nums text-on-surface">
+                  {result.baseline.runwayDays ?? 'Stable'}d
+                </strong>{' '}
+                baseline vs{' '}
+                <strong className="tabular-nums text-on-surface">
+                  {result.scenario.runwayDays}d
+                </strong>{' '}
+                with scenario
+              </span>
+              {result.scenario.reserveBreachDate ? (
+                <span>
+                  Reserve breach date:{' '}
+                  <strong className="tabular-nums text-warning">
+                    {formatDateOnly(result.scenario.reserveBreachDate)}
+                  </strong>
+                </span>
+              ) : null}
+            </div>
+          ) : null}
 
           {result.localSource ? (
             <StatusBadge

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   Area,
   AreaChart,
@@ -59,6 +60,7 @@ import {
   formatMoneyString,
   getTodayDateOnly,
 } from '@/lib/format';
+import { useCategories } from '@/features/transactions/use-transactions';
 import { RiskRadarPanel } from './RiskRadarPanel';
 import { ScenarioSimulatorPanel } from './ScenarioSimulatorPanel';
 import {
@@ -76,7 +78,13 @@ function confidenceVariant(level) {
   return 'info';
 }
 
+const ALLOWED_TABS = new Set(['overview', 'simulator', 'risks', 'obligations']);
+
 export function OutlookPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedTab = searchParams.get('tab');
+  const activeTab = ALLOWED_TABS.has(requestedTab) ? requestedTab : 'overview';
+
   const [horizonDays, setHorizonDays] = useState(30);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [obDialogOpen, setObDialogOpen] = useState(false);
@@ -84,12 +92,24 @@ export function OutlookPage() {
 
   const projectionQuery = useProjection({ horizonDays });
   const obligationsQuery = useObligations();
+  const categoriesQuery = useCategories('EXPENSE');
   const updateSettings = useUpdateForesightSettings();
   const createObligation = useCreateObligation();
   const deleteObligation = useDeleteObligation();
 
   const data = projectionQuery.data;
   const currency = data?.currency ?? 'INR';
+  const expenseCategories = categoriesQuery.data ?? [];
+
+  function handleTabChange(nextTab) {
+    const nextParams = new URLSearchParams(searchParams);
+    if (nextTab === 'overview') {
+      nextParams.delete('tab');
+    } else {
+      nextParams.set('tab', nextTab);
+    }
+    setSearchParams(nextParams, { replace: true });
+  }
 
   const [openingBalance, setOpeningBalance] = useState('');
   const [minimumReserve, setMinimumReserve] = useState('');
@@ -217,7 +237,7 @@ export function OutlookPage() {
           onRetry={() => projectionQuery.refetch()}
         />
       ) : data ? (
-        <Tabs defaultValue="overview" className="flex flex-col gap-6">
+        <Tabs value={activeTab} onValueChange={handleTabChange} className="flex flex-col gap-6">
           <TabsList className="w-full justify-start sm:w-auto">
             <TabsTrigger value="overview">Overview</TabsTrigger>
             <TabsTrigger value="simulator">Can I afford this?</TabsTrigger>
@@ -322,6 +342,83 @@ export function OutlookPage() {
               </div>
             </ChartPanel>
 
+            {data.savingsProjection ? (
+              <div className="grid gap-4 lg:grid-cols-2">
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Savings projection</CardTitle>
+                  </CardHeader>
+                  <CardContent className="grid gap-3 pt-0 sm:grid-cols-3">
+                    <div className="flex flex-col gap-1 rounded-sm border border-border-subtle bg-surface-sunken p-3">
+                      <span className="type-label-sm text-on-surface-secondary">
+                        Current window net
+                      </span>
+                      <span className="type-body-md font-semibold tabular-nums text-on-surface">
+                        {formatMoneyString(data.savingsProjection.currentWindowNetSavings, currency)}
+                      </span>
+                    </div>
+                    <div className="flex flex-col gap-1 rounded-sm border border-border-subtle bg-surface-sunken p-3">
+                      <span className="type-label-sm text-on-surface-secondary">
+                        Savings rate
+                      </span>
+                      <span className="type-body-md font-semibold tabular-nums text-on-surface">
+                        {data.savingsProjection.savingsRatePercent !== null &&
+                        data.savingsProjection.savingsRatePercent !== undefined
+                          ? `${data.savingsProjection.savingsRatePercent}%`
+                          : 'No income'}
+                      </span>
+                    </div>
+                    <div className="flex flex-col gap-1 rounded-sm border border-border-subtle bg-surface-sunken p-3">
+                      <span className="type-label-sm text-on-surface-secondary">
+                        Est. monthly savings
+                      </span>
+                      <span className="type-body-md font-semibold tabular-nums text-on-surface">
+                        {formatMoneyString(data.savingsProjection.estimatedMonthlySavings, currency)}
+                      </span>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Runway and reserve details</CardTitle>
+                  </CardHeader>
+                  <CardContent className="grid gap-3 pt-0 sm:grid-cols-3">
+                    <div className="flex flex-col gap-1 rounded-sm border border-border-subtle bg-surface-sunken p-3">
+                      <span className="type-label-sm text-on-surface-secondary">
+                        Minimum reserve
+                      </span>
+                      <span className="type-body-md font-semibold tabular-nums text-on-surface">
+                        {data.minimumReserve
+                          ? formatMoneyString(data.minimumReserve, currency)
+                          : 'Not set'}
+                      </span>
+                    </div>
+                    <div className="flex flex-col gap-1 rounded-sm border border-border-subtle bg-surface-sunken p-3">
+                      <span className="type-label-sm text-on-surface-secondary">
+                        Reserve breach date
+                      </span>
+                      <span className="type-body-md font-semibold tabular-nums text-on-surface">
+                        {data.runway?.reserveBreachDate
+                          ? formatDateOnly(data.runway.reserveBreachDate)
+                          : 'None in horizon'}
+                      </span>
+                    </div>
+                    <div className="flex flex-col gap-1 rounded-sm border border-border-subtle bg-surface-sunken p-3">
+                      <span className="type-label-sm text-on-surface-secondary">
+                        Next expected income
+                      </span>
+                      <span className="type-body-md font-semibold tabular-nums text-on-surface">
+                        {data.runway?.nextExpectedIncomeDate
+                          ? formatDateOnly(data.runway.nextExpectedIncomeDate)
+                          : 'None scheduled'}
+                      </span>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            ) : null}
+
             {data.budgetForecasts?.length > 0 ? (
               <Card>
                 <CardHeader>
@@ -339,7 +436,13 @@ export function OutlookPage() {
                           Actual
                         </TableHead>
                         <TableHead scope="col" className="text-right">
+                          Remaining
+                        </TableHead>
+                        <TableHead scope="col" className="text-right">
                           Projected final
+                        </TableHead>
+                        <TableHead scope="col" className="text-right">
+                          Variance
                         </TableHead>
                         <TableHead scope="col">Est. exhaustion</TableHead>
                         <TableHead scope="col">Confidence</TableHead>
@@ -348,7 +451,16 @@ export function OutlookPage() {
                     <TableBody>
                       {data.budgetForecasts.map((bf) => (
                         <TableRow key={bf.categoryId}>
-                          <TableCell>{bf.categoryName}</TableCell>
+                          <TableCell>
+                            <div className="flex flex-col gap-0.5">
+                              <span>{bf.categoryName}</span>
+                              {bf.explanation ? (
+                                <span className="type-body-sm text-on-surface-muted">
+                                  {bf.explanation}
+                                </span>
+                              ) : null}
+                            </div>
+                          </TableCell>
                           <TableCell className="text-right tabular-nums">
                             {formatMoneyString(bf.limit, currency)}
                           </TableCell>
@@ -356,7 +468,19 @@ export function OutlookPage() {
                             {formatMoneyString(bf.actualSpent, currency)}
                           </TableCell>
                           <TableCell className="text-right tabular-nums">
+                            {formatMoneyString(bf.remaining, currency)}
+                          </TableCell>
+                          <TableCell className="text-right tabular-nums">
                             {formatMoneyString(bf.projectedFinalSpend, currency)}
+                          </TableCell>
+                          <TableCell
+                            className={`text-right tabular-nums ${
+                              String(bf.projectedVariance).startsWith('-')
+                                ? 'text-danger'
+                                : 'text-on-surface'
+                            }`}
+                          >
+                            {formatMoneyString(bf.projectedVariance, currency)}
                           </TableCell>
                           <TableCell className="tabular-nums">
                             {bf.estimatedExhaustionDate
@@ -394,7 +518,7 @@ export function OutlookPage() {
           </TabsContent>
 
           <TabsContent value="simulator">
-            <ScenarioSimulatorPanel currency={currency} />
+            <ScenarioSimulatorPanel currency={currency} categories={expenseCategories} />
           </TabsContent>
 
           <TabsContent value="risks">

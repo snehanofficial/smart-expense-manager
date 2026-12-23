@@ -32,6 +32,12 @@ export function DashboardOutlookSection({ currency = 'INR' }) {
   const atRiskBudgets = (data?.budgetForecasts ?? []).filter(
     (bf) => bf.status === 'projected_overrun' || bf.status === 'exceeded'
   );
+  const savingsProjection = data?.savingsProjection ?? null;
+  const keyChangeNote = data?.summary?.reserveBreachDate
+    ? `Projected balance dips below your minimum reserve on ${data.summary.reserveBreachDate}.`
+    : atRiskBudgets.length > 0
+      ? `${atRiskBudgets[0].categoryName} budget is ${atRiskBudgets[0].status === 'exceeded' ? 'exceeded' : 'projected to overrun'} at the current pace.`
+      : data?.confidence?.assumptions?.[0] ?? null;
 
   return (
     <Card>
@@ -51,17 +57,23 @@ export function DashboardOutlookSection({ currency = 'INR' }) {
           </CardDescription>
         </div>
 
-        <Button asChild size="sm" variant="outline" className="shrink-0">
-          <Link to="/outlook">
-            <span>Open outlook</span>
-            <ArrowRight className="size-3.5" aria-hidden="true" />
-          </Link>
-        </Button>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <Button asChild size="sm" variant="secondary">
+            <Link to="/outlook?tab=simulator">Can I afford this?</Link>
+          </Button>
+          <Button asChild size="sm" variant="outline">
+            <Link to="/outlook">
+              <span>Open outlook</span>
+              <ArrowRight className="size-3.5" aria-hidden="true" />
+            </Link>
+          </Button>
+        </div>
       </CardHeader>
 
-      <CardContent>
+      <CardContent className="flex flex-col gap-3">
         {isPending ? (
-          <div className="grid gap-3 sm:grid-cols-3" aria-busy="true">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-busy="true">
+            <Skeleton className="h-20 w-full rounded-sm" />
             <Skeleton className="h-20 w-full rounded-sm" />
             <Skeleton className="h-20 w-full rounded-sm" />
             <Skeleton className="h-20 w-full rounded-sm" />
@@ -86,28 +98,62 @@ export function DashboardOutlookSection({ currency = 'INR' }) {
             </Button>
           </div>
         ) : (
-          <div className="grid gap-3 sm:grid-cols-3">
-            <div className="flex flex-col gap-1 rounded-sm border border-border-subtle bg-surface-sunken p-4">
-              <p className="type-label-md text-on-surface-secondary">{primaryLabel}</p>
-              <p className="type-metric-sm tabular-nums text-on-surface">
-                {formatMoneyString(primaryValue, data.currency || currency)}
-              </p>
+          <>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <Link
+                to="/outlook"
+                className="flex flex-col gap-1 rounded-sm border border-border-subtle bg-surface-sunken p-4 transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus"
+              >
+                <p className="type-label-md text-on-surface-secondary">{primaryLabel}</p>
+                <p className="type-metric-sm tabular-nums text-on-surface">
+                  {formatMoneyString(primaryValue, data.currency || currency)}
+                </p>
+              </Link>
+              <Link
+                to="/outlook?tab=obligations"
+                className="flex flex-col gap-1 rounded-sm border border-border-subtle bg-surface-sunken p-4 transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus"
+              >
+                <p className="type-label-md text-on-surface-secondary">
+                  Confirmed obligations
+                </p>
+                <p className="type-metric-sm tabular-nums text-on-surface">
+                  {formatMoneyString(
+                    data.summary.totalConfirmedObligations,
+                    data.currency || currency
+                  )}
+                </p>
+              </Link>
+              <Link
+                to="/budgets"
+                className="flex flex-col gap-1 rounded-sm border border-border-subtle bg-surface-sunken p-4 transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus"
+              >
+                <p className="type-label-md text-on-surface-secondary">Budgets at risk</p>
+                <p className="type-metric-sm tabular-nums text-on-surface">
+                  {atRiskBudgets.length}{' '}
+                  {atRiskBudgets.length === 1 ? 'category' : 'categories'}
+                </p>
+              </Link>
+              <Link
+                to="/outlook"
+                className="flex flex-col gap-1 rounded-sm border border-border-subtle bg-surface-sunken p-4 transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus"
+              >
+                <p className="type-label-md text-on-surface-secondary">
+                  Estimated monthly savings
+                </p>
+                <p className="type-metric-sm tabular-nums text-on-surface">
+                  {savingsProjection
+                    ? formatMoneyString(
+                        savingsProjection.estimatedMonthlySavings,
+                        data.currency || currency
+                      )
+                    : 'Not available'}
+                </p>
+              </Link>
             </div>
-            <div className="flex flex-col gap-1 rounded-sm border border-border-subtle bg-surface-sunken p-4">
-              <p className="type-label-md text-on-surface-secondary">
-                Confirmed obligations
-              </p>
-              <p className="type-metric-sm tabular-nums text-on-surface">
-                {formatMoneyString(data.summary.totalConfirmedObligations, data.currency || currency)}
-              </p>
-            </div>
-            <div className="flex flex-col gap-1 rounded-sm border border-border-subtle bg-surface-sunken p-4">
-              <p className="type-label-md text-on-surface-secondary">Budgets at risk</p>
-              <p className="type-metric-sm tabular-nums text-on-surface">
-                {atRiskBudgets.length} {atRiskBudgets.length === 1 ? 'category' : 'categories'}
-              </p>
-            </div>
-          </div>
+            {keyChangeNote ? (
+              <p className="type-body-sm text-on-surface-secondary">{keyChangeNote}</p>
+            ) : null}
+          </>
         )}
       </CardContent>
     </Card>
