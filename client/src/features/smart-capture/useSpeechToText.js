@@ -103,6 +103,17 @@ export function useSpeechToText({ lang = 'en-IN', onFinalTranscript } = {}) {
 
     recognition.addEventListener('error', (event) => {
       const code = event?.error;
+      if (code === 'network') {
+        const isOffline = typeof navigator !== 'undefined' && !navigator.onLine;
+        setError(
+          isOffline
+            ? 'You are offline and this browser does not have local speech recognition available. Type your transaction below instead.'
+            : 'This browser could not reach its built-in speech service (common in Chromium, Brave, or restricted networks). Use Chrome/Edge with speech enabled, or type your transaction below.'
+        );
+        setIsListening(false);
+        setInterimTranscript('');
+        return;
+      }
       const mapped = ERROR_MESSAGES[code];
       if (mapped === '') return;
       setError(mapped || 'Unable to capture voice input. Try typing your transaction instead.');
