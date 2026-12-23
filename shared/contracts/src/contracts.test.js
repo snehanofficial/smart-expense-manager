@@ -3,6 +3,8 @@ import {
   DEFAULT_CURRENCY,
   DEFAULT_TIMEZONE,
   createExpenseSchema,
+  createSavingsContributionSchema,
+  createSavingsGoalSchema,
   dateOnlySchema,
   monthKeySchema,
   positiveMoneyStringSchema,
@@ -52,5 +54,49 @@ describe('shared contracts', () => {
       ],
     });
     expect(valid.success).toBe(true);
+  });
+
+  it('validates savings goal and contribution payloads', () => {
+    expect(
+      createSavingsGoalSchema.safeParse({
+        name: 'Buy a laptop',
+        category: 'ELECTRONICS',
+        targetAmount: '30000.00',
+        initialSavedAmount: '6000.00',
+        startDate: '2026-12-23',
+        targetDate: '2027-06-23',
+      }).success
+    ).toBe(true);
+
+    // targetDate <= startDate rejected
+    expect(
+      createSavingsGoalSchema.safeParse({
+        name: 'Bad dates',
+        category: 'OTHER',
+        targetAmount: '1000.00',
+        startDate: '2026-12-23',
+        targetDate: '2026-12-23',
+      }).success
+    ).toBe(false);
+
+    // initialSavedAmount > targetAmount rejected
+    expect(
+      createSavingsGoalSchema.safeParse({
+        name: 'Over initial',
+        category: 'PERSONAL',
+        targetAmount: '1000.00',
+        initialSavedAmount: '1500.00',
+        startDate: '2026-12-23',
+        targetDate: '2027-01-23',
+      }).success
+    ).toBe(false);
+
+    expect(
+      createSavingsContributionSchema.safeParse({
+        amount: '500.00',
+        contributionDate: '2026-12-23',
+        note: 'Monthly saving',
+      }).success
+    ).toBe(true);
   });
 });
