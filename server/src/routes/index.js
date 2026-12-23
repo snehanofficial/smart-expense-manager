@@ -1,8 +1,17 @@
 import { Router } from 'express';
 import { requireSession } from '../middleware/require-session.js';
-import { createBudgetsRouter } from '../modules/budgets/index.js';
+import { analyticsRouter } from '../modules/analytics/analytics.router.js';
+import { createBudgetsRouter, createBudgetsService } from '../modules/budgets/index.js';
+import { dashboardRouter } from '../modules/dashboard/dashboard.router.js';
 import { createIdentityRouter } from '../modules/identity/index.js';
-import { createTransactionsRouters } from '../modules/transactions/index.js';
+import {
+  notificationsRouter,
+  recalculateForFinancialChange,
+} from '../modules/notifications/notifications.router.js';
+import {
+  createTransactionsRouters,
+  createTransactionsService,
+} from '../modules/transactions/index.js';
 
 export const apiV1Router = Router();
 
@@ -19,13 +28,26 @@ apiV1Router.get('/session-check', requireSession, (req, res) => {
 
 // Mount implemented feature routers using the shared Better Auth session middleware.
 const identityRouter = createIdentityRouter({ requireSessionMiddleware: requireSession });
+const transactionsService = createTransactionsService({
+  onExpenseChange: recalculateForFinancialChange,
+});
 const { categoriesRouter, expensesRouter, incomeRouter } = createTransactionsRouters({
   requireSessionMiddleware: requireSession,
+  service: transactionsService,
 });
-const budgetsRouter = createBudgetsRouter({ requireSessionMiddleware: requireSession });
+const budgetsService = createBudgetsService({
+  recalculateForFinancialChange,
+});
+const budgetsRouter = createBudgetsRouter({
+  requireSessionMiddleware: requireSession,
+  service: budgetsService,
+});
 
 apiV1Router.use('/account', identityRouter);
 apiV1Router.use('/categories', categoriesRouter);
 apiV1Router.use('/expenses', expensesRouter);
 apiV1Router.use('/income', incomeRouter);
 apiV1Router.use('/budgets', budgetsRouter);
+apiV1Router.use('/analytics', analyticsRouter);
+apiV1Router.use('/dashboard', dashboardRouter);
+apiV1Router.use('/notifications', notificationsRouter);
