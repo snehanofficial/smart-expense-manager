@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Loader2, Plus } from 'lucide-react';
+import { Download, Loader2, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { EmptyState } from '@/components/common/EmptyState';
@@ -11,6 +11,11 @@ import { Pagination } from '@/components/common/Pagination';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { useSession } from '@/lib/auth-client';
+import { useOffline } from '@/offline/OfflineProvider';
+import {
+  exportTransactionsToCsv,
+  listTransactionsLocal,
+} from '@/offline/repositories/transactions-repository';
 import { TransactionFiltersBar } from './TransactionFiltersBar';
 import { TransactionFormDialog } from './TransactionFormDialog';
 import { TransactionList, TransactionListSkeleton } from './TransactionList';
@@ -40,7 +45,8 @@ export function TransactionsPageView({ kind = 'expense' }) {
   const addLabel = isIncome ? 'Add income' : 'Add expense';
 
   const { data: session } = useSession();
-  const currency = session?.user?.currency ?? 'INR';
+  const { activeUser, activeUserId, isOnline } = useOffline();
+  const currency = session?.user?.currency ?? activeUser?.currency ?? 'INR';
 
   const [searchInput, setSearchInput] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
@@ -123,13 +129,55 @@ export function TransactionsPageView({ kind = 'expense' }) {
   async function handleSubmitTransaction(values) {
     if (editingTransaction?.id) {
       await updateMutation.mutateAsync({ id: editingTransaction.id, data: values });
-      toast.success(isIncome ? 'Income updated.' : 'Expense updated.');
+      toast.success(
+        isOnline
+          ? isIncome
+            ? 'Income updated.'
+            : 'Expense updated.'
+          : isIncome
+            ? 'Income updated on this device. Will sync when online.'
+            : 'Expense updated on this device. Will sync when online.'
+      );
     } else {
       await createMutation.mutateAsync(values);
-      toast.success(isIncome ? 'Income added.' : 'Expense added.');
+      toast.success(
+        isOnline
+          ? isIncome
+            ? 'Income added.'
+            : 'Expense added.'
+          : isIncome
+            ? 'Income saved on this device. Will sync when online.'
+            : 'Expense saved on this device. Will sync when online.'
+      );
     }
     setDialogOpen(false);
     setEditingTransaction(null);
+  }
+
+  async function handleExportCsv() {
+    try {
+      const exportRows = activeUserId
+        ? (await listTransactionsLocal(activeUserId, kind, { ...filters, page: 1, limit: 5000 }))
+            .items
+        : items;
+      if (exportRows.length === 0) {
+        toast.info('No records available to export.');
+        return;
+      }
+      const csv = exportTransactionsToCsv(exportRows, kind, currency);
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `ledgerline-${kind}-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      toast.success(`Exported ${exportRows.length} ${kind} records.`);
+    } catch {
+      toast.error('Unable to export CSV right now.');
+    }
   }
 
   async function handleConfirmDelete() {
@@ -156,6 +204,10 @@ export function TransactionsPageView({ kind = 'expense' }) {
             {listQuery.isFetching && !listQuery.isPending ? (
               <StatusBadge variant="info" label="Updating…" icon={Loader2} />
             ) : null}
+            <Button type="button" variant="outline" onClick={handleExportCsv}>
+              <Download className="size-4" aria-hidden="true" />
+              Export CSV
+            </Button>
             <Button type="button" onClick={openCreateDialog}>
               <Plus className="size-4" aria-hidden="true" />
               {addLabel}

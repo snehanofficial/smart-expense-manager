@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   addSavingsContribution,
   createSavingsGoal,
@@ -28,6 +28,7 @@ export function useSavingsGoals(filters = {}) {
   return useQuery({
     queryKey: savingsGoalKeys.list(filters),
     queryFn: () => listSavingsGoals(filters),
+    placeholderData: keepPreviousData,
   });
 }
 

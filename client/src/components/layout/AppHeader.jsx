@@ -2,6 +2,7 @@ import { Bell } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { OfflineStatusControl } from '@/offline/OfflineStatusControl';
 import { FLAT_NAVIGATION_ITEMS } from './navigation-config';
 import { MobileNavigationDrawer } from './MobileNavigation';
 import { UserMenu } from './UserMenu';
@@ -26,6 +27,7 @@ export function AppHeader() {
       </div>
 
       <div className="flex shrink-0 items-center gap-2">
+        <OfflineStatusControl />
         <Tooltip>
           <TooltipTrigger asChild>
             <Button

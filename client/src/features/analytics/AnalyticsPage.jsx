@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Calendar } from 'lucide-react';
+import { Calendar, Loader2 } from 'lucide-react';
 import { DatePicker } from '@/components/common/DatePicker';
 import { EmptyState } from '@/components/common/EmptyState';
 import { ErrorState } from '@/components/common/ErrorState';
@@ -7,10 +7,12 @@ import { LoadingState } from '@/components/common/LoadingState';
 import { PageContainer } from '@/components/common/PageContainer';
 import { PageHeader } from '@/components/common/PageHeader';
 import { PeriodNavigator } from '@/components/common/PeriodNavigator';
+import { StatusBadge } from '@/components/common/StatusBadge';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { dateOnlyToLocalDate, dateToDateOnly } from '@/lib/format';
+import { useOffline } from '@/offline/OfflineProvider';
 import { AnalyticsCharts } from './AnalyticsCharts';
 import { AnalyticsSummaryCards } from './AnalyticsSummaryCards';
 import { CategoryBreakdownTable } from './CategoryBreakdownTable';
@@ -26,8 +28,9 @@ export function AnalyticsPage() {
   const [period, setPeriod] = useState('monthly');
   const [month, setMonth] = useState(() => getDefaultMonthKey());
   const [weekStart, setWeekStart] = useState(() => getDefaultWeekStart());
+  const { syncMeta } = useOffline();
 
-  const { data, isLoading, isError, error, refetch } = useExpenseAnalytics({
+  const { data, isPending, isFetching, isError, error, refetch } = useExpenseAnalytics({
     period,
     month,
     weekStart,
@@ -49,6 +52,9 @@ export function AnalyticsPage() {
         description="Weekly and monthly spending trends with category breakdowns."
         actions={
           <div className="flex flex-wrap items-center gap-3">
+            {isFetching && !isPending ? (
+              <StatusBadge variant="info" label="Updating…" icon={Loader2} />
+            ) : null}
             <Tabs value={period} onValueChange={setPeriod}>
               <TabsList>
                 <TabsTrigger value="weekly">Weekly</TabsTrigger>
@@ -114,12 +120,20 @@ export function AnalyticsPage() {
           >
             Timezone: {data.timezone}
           </Badge>
+          {data._localSource && syncMeta?.historyFrom && syncMeta?.historyTo ? (
+            <Badge
+              variant="default"
+              className="border-border-subtle bg-surface-sunken text-on-surface-muted"
+            >
+              Local cache: {syncMeta.historyFrom} to {syncMeta.historyTo}
+            </Badge>
+          ) : null}
         </div>
       ) : null}
 
-      {isLoading ? <LoadingState label="Loading expense analytics…" /> : null}
+      {isPending ? <LoadingState label="Loading expense analytics…" /> : null}
 
-      {isError ? (
+      {isError && !data ? (
         <ErrorState
           title="Unable to load expense analytics"
           description={error?.message || 'Your saved data has not been changed. Try again.'}
@@ -127,9 +141,12 @@ export function AnalyticsPage() {
         />
       ) : null}
 
-      {!isLoading && !isError && data ? (
+      {!isPending && data ? (
         data.categories.length === 0 && data.totalExpense === '0.00' ? (
-          <>
+          <div
+            className={`flex flex-col gap-6 transition-opacity duration-150 ${isFetching ? 'opacity-80' : 'opacity-100'}`}
+            aria-busy={isFetching || undefined}
+          >
             <AnalyticsSummaryCards analytics={data} />
             <EmptyState
               title="No expenses for this period"
@@ -145,9 +162,12 @@ export function AnalyticsPage() {
                 </Button>
               }
             />
-          </>
+          </div>
         ) : (
-          <div className="flex flex-col gap-6">
+          <div
+            className={`flex flex-col gap-6 transition-opacity duration-150 ${isFetching ? 'opacity-80' : 'opacity-100'}`}
+            aria-busy={isFetching || undefined}
+          >
             <AnalyticsSummaryCards analytics={data} />
             <AnalyticsCharts analytics={data} />
             <CategoryBreakdownTable

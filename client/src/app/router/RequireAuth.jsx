@@ -5,11 +5,13 @@ import { ErrorState } from '@/components/common/ErrorState';
 import { LoadingState } from '@/components/common/LoadingState';
 import { PageContainer } from '@/components/common/PageContainer';
 import { useSession } from '@/lib/auth-client';
+import { useOffline } from '@/offline/OfflineProvider';
 
 export function RequireAuth() {
   const location = useLocation();
   const queryClient = useQueryClient();
   const { data: session, isPending, error, refetch } = useSession();
+  const { cachedAccount, cachedAccountLoaded, isOnline } = useOffline();
   const [hadSession, setHadSession] = useState(Boolean(session?.user));
 
   if (session?.user && !hadSession) {
@@ -17,24 +19,40 @@ export function RequireAuth() {
   }
 
   useEffect(() => {
-    if (!isPending && !session?.user && hadSession) {
+    if (!isPending && !session?.user && hadSession && isOnline && !cachedAccount) {
       queryClient.clear();
     }
-  }, [isPending, session?.user, hadSession, queryClient]);
+  }, [isPending, session?.user, hadSession, isOnline, cachedAccount, queryClient]);
 
-  if (isPending) {
-    return (
-      <PageContainer className="py-10">
-        <LoadingState label="Checking your session…" rows={5} />
-      </PageContainer>
-    );
+  // Wait for session check unless offline and we already have a cached trusted-device account.
+  if (isPending && (isOnline || !cachedAccount)) {
+    if (!cachedAccountLoaded) {
+      return (
+        <PageContainer className="py-10">
+          <LoadingState label="Checking your session…" rows={5} />
+        </PageContainer>
+      );
+    }
+    if (isOnline) {
+      return (
+        <PageContainer className="py-10">
+          <LoadingState label="Checking your session…" rows={5} />
+        </PageContainer>
+      );
+    }
   }
 
+  // Explicit 401 always requires re-authentication.
   if (error && error.status === 401) {
     const returnTo = `${location.pathname}${location.search}${location.hash}`;
     return (
       <Navigate to="/auth/sign-in" state={{ from: returnTo, reason: 'session-expired' }} replace />
     );
+  }
+
+  // Previously authenticated trusted device can continue offline with local IndexedDB data.
+  if ((!session?.user || error) && (!isOnline || error?.status === 0 || !error?.status) && cachedAccount) {
+    return <Outlet />;
   }
 
   if (error) {

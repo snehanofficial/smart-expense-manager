@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Calendar, Plus } from 'lucide-react';
+import { Calendar, Loader2, Plus } from 'lucide-react';
 import { DatePicker } from '@/components/common/DatePicker';
 import { EmptyState } from '@/components/common/EmptyState';
 import { ErrorState } from '@/components/common/ErrorState';
@@ -9,10 +9,12 @@ import { LoadingState } from '@/components/common/LoadingState';
 import { PageContainer } from '@/components/common/PageContainer';
 import { PageHeader } from '@/components/common/PageHeader';
 import { PeriodNavigator } from '@/components/common/PeriodNavigator';
+import { StatusBadge } from '@/components/common/StatusBadge';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { getDefaultMonthKey, shiftMonthKey } from '@/features/analytics/analytics.formatters';
 import { dateOnlyToLocalDate, dateToDateOnly } from '@/lib/format';
+import { useOffline } from '@/offline/OfflineProvider';
 import { DashboardBudgetSection } from './DashboardBudgetSection';
 import { DashboardCategoryChart } from './DashboardCategoryChart';
 import { DashboardNotificationsSection } from './DashboardNotificationsSection';
@@ -23,7 +25,8 @@ import { useDashboardSummary } from './useDashboardSummary';
 
 export function DashboardPage() {
   const [month, setMonth] = useState(() => getDefaultMonthKey());
-  const { data, isLoading, isError, error, refetch } = useDashboardSummary({ month });
+  const { syncMeta } = useOffline();
+  const { data, isPending, isFetching, isError, error, refetch } = useDashboardSummary({ month });
 
   const isEmptyAccount =
     data &&
@@ -39,6 +42,9 @@ export function DashboardPage() {
         description="Monthly overview of your income, expenses, balance, savings, and budget health."
         actions={
           <div className="flex flex-wrap items-center gap-3">
+            {isFetching && !isPending ? (
+              <StatusBadge variant="info" label="Updating…" icon={Loader2} />
+            ) : null}
             <PeriodNavigator
               ariaLabel="Select dashboard month"
               previousLabel="Previous month"
@@ -93,6 +99,11 @@ export function DashboardPage() {
           <Badge variant="default" className="bg-surface-sunken text-on-surface-muted">
             Timezone: {data.timezone}
           </Badge>
+          {data._localSource && syncMeta?.historyFrom && syncMeta?.historyTo ? (
+            <Badge variant="default" className="bg-surface-sunken text-on-surface-muted">
+              Local cache: {syncMeta.historyFrom} to {syncMeta.historyTo}
+            </Badge>
+          ) : null}
         </div>
       ) : null}
 
@@ -103,9 +114,9 @@ export function DashboardPage() {
         />
       ) : null}
 
-      {isLoading ? <LoadingState label="Loading dashboard summary…" /> : null}
+      {isPending ? <LoadingState label="Loading dashboard summary…" /> : null}
 
-      {isError ? (
+      {isError && !data ? (
         <ErrorState
           title="Unable to load dashboard"
           description={error?.message || 'Your saved data has not been changed. Try again.'}
@@ -113,8 +124,11 @@ export function DashboardPage() {
         />
       ) : null}
 
-      {!isLoading && !isError && data ? (
-        <>
+      {!isPending && data ? (
+        <div
+          className={`flex flex-col gap-6 transition-opacity duration-150 ${isFetching ? 'opacity-80' : 'opacity-100'}`}
+          aria-busy={isFetching || undefined}
+        >
           <DashboardSummaryCards summary={data} />
 
           {isEmptyAccount ? (
@@ -151,7 +165,7 @@ export function DashboardPage() {
           </div>
 
           <DashboardSavingsGoalsSection savingsGoals={data.savingsGoals} currency={data.currency} />
-        </>
+        </div>
       ) : null}
     </PageContainer>
   );

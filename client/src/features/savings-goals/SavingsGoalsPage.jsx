@@ -164,9 +164,9 @@ export function SavingsGoalsPage() {
         }
       />
 
-      {goalsQuery.isLoading ? <LoadingState label="Loading savings goals…" /> : null}
+      {goalsQuery.isPending ? <LoadingState label="Loading savings goals…" /> : null}
 
-      {goalsQuery.isError ? (
+      {goalsQuery.isError && !goalsQuery.data ? (
         <ErrorState
           title="Unable to load savings goals"
           description={
@@ -176,7 +176,7 @@ export function SavingsGoalsPage() {
         />
       ) : null}
 
-      {!goalsQuery.isLoading && !goalsQuery.isError ? (
+      {!goalsQuery.isPending && goalsQuery.data ? (
         <>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <SummaryMetricCard

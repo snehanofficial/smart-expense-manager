@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
+import { PwaUpdatePrompt } from '@/offline/PwaUpdatePrompt';
 import { AppHeader } from './AppHeader';
 import { AppSidebar } from './AppSidebar';
 import { MobileBottomNavigation } from './MobileNavigation';
@@ -35,6 +36,7 @@ export function AppShell() {
         </main>
       </div>
       <MobileBottomNavigation />
+      <PwaUpdatePrompt />
     </div>
   );
 }

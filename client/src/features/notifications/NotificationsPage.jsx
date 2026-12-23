@@ -65,7 +65,7 @@ export function NotificationsPage() {
   const [page, setPage] = useState(1);
   const unreadOnly = filter === 'unread';
 
-  const { data, isLoading, isError, error, refetch, isFetching } = useNotifications({
+  const { data, isPending, isError, error, refetch, isFetching } = useNotifications({
     page,
     limit: 20,
     unreadOnly,
@@ -120,18 +120,18 @@ export function NotificationsPage() {
           </TabsList>
         </Tabs>
 
-        {!isLoading && !isError ? (
+        {!isPending && !isError ? (
           <p className="type-body-sm text-on-surface-secondary tabular-nums">
             Showing {items.length} of {meta.total} {meta.total === 1 ? 'alert' : 'alerts'}
           </p>
         ) : null}
       </div>
 
-      {isLoading ? (
+      {isPending ? (
         <LoadingState label="Loading notifications…" rows={4} showMetrics={false} />
       ) : null}
 
-      {isError ? (
+      {isError && !data ? (
         <ErrorState
           title="Unable to load notifications"
           description={error?.message || 'Your saved data has not been changed. Try again.'}
@@ -139,7 +139,7 @@ export function NotificationsPage() {
         />
       ) : null}
 
-      {!isLoading && !isError && items.length === 0 ? (
+      {!isPending && data && items.length === 0 ? (
         <EmptyState
           title={unreadOnly ? 'No unread notifications' : 'No budget alerts yet'}
           description={
@@ -157,8 +157,11 @@ export function NotificationsPage() {
         />
       ) : null}
 
-      {!isLoading && !isError && items.length > 0 ? (
-        <div className="flex flex-col gap-4">
+      {!isPending && data && items.length > 0 ? (
+        <div
+          className={`flex flex-col gap-4 transition-opacity duration-150 ${isFetching ? 'opacity-80' : 'opacity-100'}`}
+          aria-busy={isFetching || undefined}
+        >
           <ul className="flex flex-col gap-3" aria-label="Budget threshold notifications">
             {items.map((item) => {
               const threshold = getThresholdMeta(item.type);

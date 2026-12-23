@@ -1,10 +1,11 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
-import { LogOut } from 'lucide-react';
+import { Download, LogOut } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
+import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { InlineAlert } from '@/components/common/InlineAlert';
 import { PageContainer } from '@/components/common/PageContainer';
 import { PageHeader } from '@/components/common/PageHeader';
@@ -34,6 +35,8 @@ import { Separator } from '@/components/ui/separator';
 import { Switch } from '@/components/ui/switch';
 import { signOut, useSession } from '@/lib/auth-client';
 import { getInitials } from '@/lib/format';
+import { useOffline } from '@/offline/OfflineProvider';
+import { clearLastAuthorizedUser } from '@/offline/repositories/account-repository';
 import {
   SUPPORTED_CURRENCIES,
   SUPPORTED_TIMEZONES,
@@ -60,7 +63,19 @@ export function SettingsPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { data: session } = useSession();
-  const sessionUser = session?.user;
+  const { activeUser, outbox, isOnline } = useOffline();
+  const sessionUser = session?.user ?? activeUser;
+  const [signOutConfirmOpen, setSignOutConfirmOpen] = useState(false);
+  const [installPromptEvent, setInstallPromptEvent] = useState(null);
+
+  useEffect(() => {
+    const handler = (event) => {
+      event.preventDefault();
+      setInstallPromptEvent(event);
+    };
+    window.addEventListener('beforeinstallprompt', handler);
+    return () => window.removeEventListener('beforeinstallprompt', handler);
+  }, []);
 
   const profileQuery = useAccountProfile({
     enabled: Boolean(sessionUser?.id),
@@ -103,15 +118,31 @@ export function SettingsPage() {
     }
   }
 
-  async function handleSignOut() {
+  async function performSignOut() {
     try {
       await signOut();
+      await clearLastAuthorizedUser();
       queryClient.clear();
       toast.success('Signed out.');
       navigate('/auth/sign-in', { replace: true });
     } catch {
       toast.error('Could not sign out. Please try again.');
     }
+  }
+
+  async function handleSignOut() {
+    if (outbox.pending + outbox.failed + outbox.conflict > 0) {
+      setSignOutConfirmOpen(true);
+      return;
+    }
+    await performSignOut();
+  }
+
+  async function handleInstallApp() {
+    if (!installPromptEvent) return;
+    installPromptEvent.prompt();
+    await installPromptEvent.userChoice.catch(() => {});
+    setInstallPromptEvent(null);
   }
 
   return (
@@ -178,6 +209,13 @@ export function SettingsPage() {
             </dl>
 
             <Separator />
+
+            {installPromptEvent ? (
+              <Button type="button" variant="secondary" className="w-full" onClick={handleInstallApp}>
+                <Download className="size-4" aria-hidden="true" />
+                <span>Install Ledgerline app</span>
+              </Button>
+            ) : null}
 
             <Button type="button" variant="outline" className="w-full" onClick={handleSignOut}>
               <LogOut className="size-4" aria-hidden="true" />
@@ -338,6 +376,17 @@ export function SettingsPage() {
           </CardContent>
         </Card>
       </div>
+      <ConfirmDialog
+        open={signOutConfirmOpen}
+        onOpenChange={setSignOutConfirmOpen}
+        title="Unsynchronized changes detected"
+        description={`You have ${outbox.pending + outbox.failed + outbox.conflict} unsynchronized local change(s). Signing out keeps them safely isolated on this device for your next sign-in, ${isOnline ? 'or you can cancel and sync first.' : 'and they will sync once you reconnect and sign back in.'}`}
+        confirmLabel="Sign out anyway"
+        onConfirm={async () => {
+          setSignOutConfirmOpen(false);
+          await performSignOut();
+        }}
+      />
     </PageContainer>
   );
 }

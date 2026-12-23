@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { createIdempotencyMiddleware } from '../middleware/idempotency.js';
 import { requireSession } from '../middleware/require-session.js';
 import { analyticsRouter } from '../modules/analytics/analytics.router.js';
 import { createBudgetsRouter, createBudgetsService } from '../modules/budgets/index.js';
@@ -44,12 +45,14 @@ const budgetsRouter = createBudgetsRouter({
   service: budgetsService,
 });
 
+const idempotency = createIdempotencyMiddleware();
+
 apiV1Router.use('/account', identityRouter);
 apiV1Router.use('/categories', categoriesRouter);
-apiV1Router.use('/expenses', expensesRouter);
-apiV1Router.use('/income', incomeRouter);
-apiV1Router.use('/budgets', budgetsRouter);
+apiV1Router.use('/expenses', requireSession, idempotency, expensesRouter);
+apiV1Router.use('/income', requireSession, idempotency, incomeRouter);
+apiV1Router.use('/budgets', requireSession, idempotency, budgetsRouter);
 apiV1Router.use('/analytics', analyticsRouter);
 apiV1Router.use('/dashboard', dashboardRouter);
-apiV1Router.use('/notifications', notificationsRouter);
+apiV1Router.use('/notifications', requireSession, idempotency, notificationsRouter);
 apiV1Router.use('/savings-goals', savingsGoalsRouter);

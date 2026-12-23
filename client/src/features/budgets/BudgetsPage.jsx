@@ -161,7 +161,7 @@ export function BudgetsPage() {
 
       {budgetQuery.isPending ? (
         <BudgetsLoadingSkeleton />
-      ) : budgetQuery.isError ? (
+      ) : budgetQuery.isError && !budgetQuery.data ? (
         <ErrorState
           title={isUnauthorized ? 'Your session has expired' : 'Unable to load monthly budget'}
           description={
@@ -201,7 +201,10 @@ export function BudgetsPage() {
           />
         </div>
       ) : (
-        <div className="flex flex-col gap-6">
+        <div
+          className={`flex flex-col gap-6 transition-opacity duration-150 ${budgetQuery.isFetching ? 'opacity-80' : 'opacity-100'}`}
+          aria-busy={budgetQuery.isFetching || undefined}
+        >
           {summary.allocationExceedsOverall ? (
             <InlineAlert
               variant="warning"
