@@ -75,6 +75,7 @@ Use installed skills as focused references, not as a replacement for reading pro
 | `better-auth-best-practices` (`better-auth/skills`, `.agents/skills/better-auth-best-practices/`) | Better Auth server/client setup, Prisma adapter, sessions, and configuration (use `.js`/ESM, match installed `1.3.x`) |
 | `better-auth-security-best-practices` (`better-auth/skills`, `.agents/skills/better-auth-security-best-practices/`) | Auth secrets, cookies, CSRF, trusted origins, rate limits, and session hardening |
 | `prisma-orm-setup` (`prisma/skills`, `.agents/skills/prisma-orm-setup/`) | Prisma ORM version-aware setup/connection guidance (project runs **Prisma 6.19.3**; do not copy v7/v8 adapter examples; `prisma-cli` and `prisma-client-api` skipped as v7-only) |
+| `find-skills` (`vercel-labs/skills`, `.agents/skills/find-skills/`) | Discover and vet installable agent skills via `npx skills` and `skills.sh` before recommending or installing them |
 | TanStack Query guidance | Installed `@tanstack/react-query` (`^5.90.2`) does not ship TanStack Intent skills; do not enable transitive `@reduxjs/toolkit` Intent skills (Redux is forbidden) |
 
 When relevant, read the skill's linked references and scripts before executing them. Prefer official maintainer skills and version-matched library guidance. Do not install every skill in a repository, use deprecated skills, or trust a skill merely because it exists in the registry. Do not bypass skill security audits. Do not run a skill's destructive or networked scripts without understanding their effects.
