@@ -34,7 +34,7 @@ describe('SmartCaptureDialog', () => {
     const user = userEvent.setup();
     const { onConfirmSingle } = renderDialog();
 
-    await user.type(screen.getByLabelText('Describe your transaction'), 'Spent 250 on lunch using UPI');
+    await user.type(screen.getByLabelText('Describe or dictate your transaction'), 'Spent 250 on lunch using UPI');
     await user.click(screen.getByRole('button', { name: 'Parse sentence' }));
 
     expect(await screen.findByText('Review parsed preview')).toBeInTheDocument();
@@ -57,7 +57,7 @@ describe('SmartCaptureDialog', () => {
     const user = userEvent.setup();
     renderDialog();
 
-    await user.type(screen.getByLabelText('Describe your transaction'), 'Paid $40 or 50 for coffee');
+    await user.type(screen.getByLabelText('Describe or dictate your transaction'), 'Paid $40 or 50 for coffee');
     await user.click(screen.getByRole('button', { name: 'Parse sentence' }));
 
     expect(await screen.findByText(/No automatic conversion was applied/i)).toBeInTheDocument();

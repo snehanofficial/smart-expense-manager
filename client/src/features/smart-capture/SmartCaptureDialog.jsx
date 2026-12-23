@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { FileSpreadsheet, FileText, ScanText, Upload } from 'lucide-react';
+import { FileSpreadsheet, FileText, Mic, MicOff, ScanText, Upload } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   parseNaturalLanguageTransaction,
@@ -56,6 +56,7 @@ import {
   parseCsvInWorker,
 } from './csv-utils';
 import { startLocalReceiptOcr } from './receipt-ocr';
+import { useSpeechToText } from './useSpeechToText';
 
 const ALLOWED_IMAGE_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
@@ -120,14 +121,15 @@ export function SmartCaptureDialog({
     queryClient.invalidateQueries({ queryKey: ['foresight'] });
   }
 
-  function handleParseNlp() {
+  function parseNlpSentence(sentence) {
     setNlpError(null);
-    if (!nlpInput.trim()) {
-      setNlpError('Enter a sentence such as "Spent 250 on lunch yesterday using UPI".');
+    const trimmed = String(sentence || '').trim();
+    if (!trimmed) {
+      setNlpError('Enter or dictate a sentence such as "Spent 250 on lunch yesterday using UPI" or "Received 15000 salary".');
       return;
     }
     const parsed = parseNaturalLanguageTransaction({
-      input: nlpInput,
+      input: trimmed,
       todayDateOnly: getTodayDateOnly(),
       defaultCurrency: currency,
       categories: allCategories,
@@ -136,6 +138,28 @@ export function SmartCaptureDialog({
       ...parsed,
       categoryId: parsed.categoryId || defaultCategory,
     });
+  }
+
+  function handleParseNlp() {
+    parseNlpSentence(nlpInput);
+  }
+
+  const speech = useSpeechToText({
+    lang: 'en-IN',
+    onFinalTranscript: (transcript) => {
+      setNlpInput(transcript);
+      parseNlpSentence(transcript);
+    },
+  });
+
+  function handleToggleVoice() {
+    if (speech.isListening) {
+      speech.stop();
+    } else {
+      setNlpError(null);
+      speech.resetError();
+      speech.start();
+    }
   }
 
   async function handleConfirmNlp() {
@@ -551,30 +575,81 @@ export function SmartCaptureDialog({
 
           <TabsContent value="nlp" className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
-              <Label htmlFor="nlp-sentence">Describe your transaction</Label>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <Label htmlFor="nlp-sentence">Describe or dictate your transaction</Label>
+                {speech.isListening ? (
+                  <StatusBadge variant="warning" label="Listening…" />
+                ) : null}
+              </div>
               <Textarea
                 id="nlp-sentence"
-                placeholder='e.g. "Spent 250 on lunch yesterday using UPI"'
+                placeholder='e.g. "Spent 250 on lunch yesterday using UPI" or "Received 15000 salary"'
                 value={nlpInput}
                 onChange={(e) => setNlpInput(e.target.value)}
                 rows={2}
               />
-              <Button type="button" variant="secondary" className="self-start" onClick={handleParseNlp}>
-                Parse sentence
-              </Button>
+              {speech.isListening && speech.interimTranscript ? (
+                <p className="type-body-sm text-on-surface-muted" aria-live="polite">
+                  Hearing: {speech.interimTranscript}
+                </p>
+              ) : null}
+              <div className="flex flex-wrap items-center gap-2">
+                <Button type="button" variant="secondary" onClick={handleParseNlp}>
+                  Parse sentence
+                </Button>
+                <Button
+                  type="button"
+                  variant={speech.isListening ? 'secondary' : 'outline'}
+                  aria-pressed={speech.isListening}
+                  disabled={!speech.isSupported}
+                  onClick={handleToggleVoice}
+                >
+                  {speech.isListening ? (
+                    <>
+                      <MicOff className="size-4" aria-hidden="true" />
+                      <span>Stop recording</span>
+                    </>
+                  ) : (
+                    <>
+                      <Mic className="size-4" aria-hidden="true" />
+                      <span>Voice entry</span>
+                    </>
+                  )}
+                </Button>
+              </div>
             </div>
 
+            {!speech.isSupported ? (
+              <InlineAlert
+                variant="info"
+                message="Voice input is not supported in this browser. Type your expense or income sentence above."
+              />
+            ) : null}
+            {speech.error ? <InlineAlert variant="error" message={speech.error} /> : null}
             {nlpError ? <InlineAlert variant="error" message={nlpError} /> : null}
 
             {nlpPreview ? (
               <div className="flex flex-col gap-3 rounded-sm border border-border-subtle bg-surface-sunken p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="type-label-md text-on-surface">Review parsed preview</span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="type-label-md text-on-surface">Review parsed preview</span>
+                    <StatusBadge
+                      variant={nlpPreview.type === 'INCOME' ? 'success' : 'info'}
+                      label={nlpPreview.type === 'INCOME' ? 'Income' : 'Expense'}
+                    />
+                  </div>
                   <StatusBadge
                     variant={confidenceVariant(nlpPreview.confidence)}
                     label={`Confidence: ${nlpPreview.confidence}`}
                   />
                 </div>
+
+                {nlpPreview.type !== (kind === 'income' ? 'INCOME' : 'EXPENSE') ? (
+                  <InlineAlert
+                    variant="warning"
+                    message={`This looks like an ${nlpPreview.type.toLowerCase()} entry, but you are currently on the ${kind} page. Switch to ${nlpPreview.type === 'INCOME' ? 'Income' : 'Expenses'} before saving to keep records accurate.`}
+                  />
+                ) : null}
 
                 {nlpPreview.currencyWarning ? (
                   <InlineAlert variant="warning" message={nlpPreview.currencyWarning} />
