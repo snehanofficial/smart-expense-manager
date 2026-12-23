@@ -1,0 +1,387 @@
+schema_version: '1.0'
+created_date: '2026-12-01'
+package_directory: references/
+policy:
+  technology_neutral_core: true
+  duplicate_specialist_skills: false
+
+authority_tiers:
+  tier_1_normative_standard: Binding technical accessibility specifications (WCAG 2.2 Level A/AA, WAI-ARIA 1.2).
+  tier_2_functional_safety: Non-negotiable engineering integrity and honesty constraints (no dead controls, no fabricated data, error preservation).
+  tier_3_evidence_based_practice: Informative W3C practices (APG, COGA), empirical UX research (NN/g), and peer-reviewed cognitive/HCI literature.
+  tier_4_platform_and_specialist: Platform conventions (Apple HIG) and delegated specialist guidance (Google Modern Web Guidance, Anti-Slop).
+  tier_5_project_direction: Project-specific DESIGN.md and explicit user domain requirements (cannot override Tier 1 or Tier 2).
+
+sources:
+- id: SRC-NNG-HEURISTICS
+  domain: usability
+  title: 10 Usability Heuristics for User Interface Design
+  author_publisher: Jakob Nielsen (Nielsen Norman Group)
+  canonical_url: https://www.nngroup.com/articles/ten-usability-heuristics/
+  authority_tier: tier_3_evidence_based_practice
+  document_status: Empirical heuristic framework
+  publication_or_update_date: Published 1994-04-24; updated 2026-08-20
+  license: Proprietary Copyright (Nielsen Norman Group, All Rights Reserved)
+  license_url: https://www.nngroup.com/contents/terms-and-conditions/
+  verification_status: verified_http_200
+  local_files:
+  - references/usability/nng-heuristics-and-workflows.md
+  limitations: Heuristic principles require contextual weighting; cannot replace testing with real domain users.
+
+- id: SRC-NNG-RECOGNITION
+  domain: usability
+  title: Memory Recognition and Recall in User Interfaces
+  author_publisher: Raluca Budiu (Nielsen Norman Group)
+  canonical_url: https://www.nngroup.com/articles/recognition-and-recall/
+  authority_tier: tier_3_evidence_based_practice
+  document_status: Research synthesis article
+  publication_or_update_date: Published 2024-01-15; updated 2024-01-31
+  license: Proprietary Copyright (Nielsen Norman Group, All Rights Reserved)
+  license_url: https://www.nngroup.com/contents/terms-and-conditions/
+  verification_status: verified_http_200
+  local_files:
+  - references/usability/nng-heuristics-and-workflows.md
+  limitations: Qualitative UX guidance; does not define numeric cue thresholds per screen.
+
+- id: SRC-NNG-COGNITIVE-LOAD
+  domain: usability
+  title: Minimize Cognitive Load to Maximize Usability
+  author_publisher: Kathryn Whitenton (Nielsen Norman Group)
+  canonical_url: https://www.nngroup.com/articles/minimize-cognitive-load/
+  authority_tier: tier_3_evidence_based_practice
+  document_status: Research synthesis article
+  publication_or_update_date: Published 2013-12-22; updated 2025-11-25
+  license: Proprietary Copyright (Nielsen Norman Group, All Rights Reserved)
+  license_url: https://www.nngroup.com/contents/terms-and-conditions/
+  verification_status: verified_http_200
+  local_files:
+  - references/usability/nng-heuristics-and-workflows.md
+  limitations: Balances intrinsic task complexity against extraneous UI noise; optimal density depends on user expertise.
+
+- id: SRC-NNG-PROGRESSIVE-DISCLOSURE
+  domain: usability
+  title: Progressive Disclosure
+  author_publisher: Jakob Nielsen (Nielsen Norman Group)
+  canonical_url: https://www.nngroup.com/articles/progressive-disclosure/
+  authority_tier: tier_3_evidence_based_practice
+  document_status: Research and interaction design guideline
+  publication_or_update_date: Published 2006-12-04; updated 2022-07-15
+  license: Proprietary Copyright (Nielsen Norman Group, All Rights Reserved)
+  license_url: https://www.nngroup.com/contents/terms-and-conditions/
+  verification_status: verified_http_200
+  local_files:
+  - references/usability/nng-heuristics-and-workflows.md
+  limitations: Requires accurate separation of primary vs. secondary tasks; misclassifying essential actions hides critical functionality.
+
+- id: SRC-NNG-FORMS-ERRORS
+  domain: usability
+  title: Website Forms Usability & 10 Design Guidelines for Reporting Errors in Forms
+  author_publisher: Kathryn Whitenton; Rachel Krause (Nielsen Norman Group)
+  canonical_url: https://www.nngroup.com/articles/errors-forms-design-guidelines/
+  supporting_urls:
+  - https://www.nngroup.com/articles/web-form-design/
+  - https://www.nngroup.com/articles/slips/
+  - https://www.nngroup.com/articles/user-mistakes/
+  authority_tier: tier_3_evidence_based_practice
+  document_status: Research and usability guidelines
+  publication_or_update_date: Web Forms 2016-05-01 (updated 2024-10-24); Form Errors 2019-02-03 (updated 2024-12-12); Slips 2015-08-23 (updated 2023-07-01); Mistakes 2015-09-07 (updated 2019-09-13)
+  license: Proprietary Copyright (Nielsen Norman Group, All Rights Reserved)
+  license_url: https://www.nngroup.com/contents/terms-and-conditions/
+  verification_status: verified_http_200
+  local_files:
+  - references/usability/nng-heuristics-and-workflows.md
+  limitations: General form heuristics; high-security or regulatory workflows may impose stricter confirmation or re-entry constraints.
+
+- id: SRC-NNG-STATUS-CONTROL
+  domain: usability
+  title: Visibility of System Status & User Control and Freedom
+  author_publisher: Aurora Harley; Maria Rosala (Nielsen Norman Group)
+  canonical_url: https://www.nngroup.com/articles/visibility-system-status/
+  supporting_urls:
+  - https://www.nngroup.com/articles/user-control-and-freedom/
+  authority_tier: tier_3_evidence_based_practice
+  document_status: Research and heuristic guidelines
+  publication_or_update_date: Status 2018-06-03 (updated 2024-01-26); Control 2020-11-29 (updated 2024-01-19)
+  license: Proprietary Copyright (Nielsen Norman Group, All Rights Reserved)
+  license_url: https://www.nngroup.com/contents/terms-and-conditions/
+  verification_status: verified_http_200
+  local_files:
+  - references/usability/nng-heuristics-and-workflows.md
+  limitations: Undo vs. confirmation trade-offs vary by irreversibility and domain risk.
+
+- id: SRC-NNG-IA-NAV
+  domain: usability
+  title: Information Architecture, Menu Design, Breadcrumbs, and Search
+  author_publisher: Page Laubheimer; Jakob Nielsen (Nielsen Norman Group)
+  canonical_url: https://www.nngroup.com/articles/ia-study-guide/
+  supporting_urls:
+  - https://www.nngroup.com/articles/menu-design/
+  - https://www.nngroup.com/articles/breadcrumbs/
+  - https://www.nngroup.com/articles/search-visible-and-simple/
+  authority_tier: tier_3_evidence_based_practice
+  document_status: Research and usability guidelines
+  publication_or_update_date: IA 2022-04-10 (updated 2026-08-20); Menu 2024-06-07; Breadcrumbs 2018-12-23 (updated 2026-09-01); Search 2001-05-13 (updated 2018-01-08)
+  license: Proprietary Copyright (Nielsen Norman Group, All Rights Reserved)
+  license_url: https://www.nngroup.com/contents/terms-and-conditions/
+  verification_status: verified_http_200
+  local_files:
+  - references/usability/nng-ia-navigation-and-data-heavy-uis.md
+  limitations: IA taxonomy quality depends on empirical card sorting and tree testing with target domain users.
+
+- id: SRC-NNG-DATA-COMPLEX
+  domain: usability
+  title: Dashboards, Data Tables, and Complex Application Design
+  author_publisher: Page Laubheimer; Kate Kaplan (Nielsen Norman Group)
+  canonical_url: https://www.nngroup.com/articles/complex-application-design/
+  supporting_urls:
+  - https://www.nngroup.com/articles/dashboards-preattentive/
+  - https://www.nngroup.com/articles/data-tables/
+  - https://www.nngroup.com/articles/complex-application-design-framework/
+  - https://www.nngroup.com/articles/usability-heuristics-complex-applications/
+  authority_tier: tier_3_evidence_based_practice
+  document_status: Research and enterprise UX guidelines
+  publication_or_update_date: Dashboards 2017-06-18 (updated 2018-01-06); Framework 2020-08-09 (updated 2022-07-20); Guidelines 2020-11-08 (updated 2024-02-02); Complex Heuristics 2021-08-15 (updated 2024-01-26); Data Tables 2022-04-03 (updated 2024-01-25)
+  license: Proprietary Copyright (Nielsen Norman Group, All Rights Reserved)
+  license_url: https://www.nngroup.com/contents/terms-and-conditions/
+  verification_status: verified_http_200
+  local_files:
+  - references/usability/nng-ia-navigation-and-data-heavy-uis.md
+  limitations: Paywalled NN/g full enterprise reports are excluded; synthesis relies exclusively on verified public articles.
+
+- id: SRC-WCAG22
+  domain: accessibility
+  title: Web Content Accessibility Guidelines (WCAG) 2.2
+  author_publisher: World Wide Web Consortium (W3C) Accessibility Guidelines Working Group
+  canonical_url: https://www.w3.org/TR/WCAG22/
+  supporting_urls:
+  - https://www.w3.org/WAI/WCAG22/Understanding/
+  - https://www.w3.org/WAI/WCAG22/quickref/
+  authority_tier: tier_1_normative_standard
+  document_status: W3C Recommendation (normative specification; Understanding and Quickref are informative)
+  publication_or_update_date: '2024-12-12'
+  license: W3C Document License (2023)
+  license_url: https://www.w3.org/copyright/document-license-2023/
+  verification_status: verified_http_200
+  local_files:
+  - references/accessibility/wcag-22-requirements.md
+  limitations: Normative criteria test technical accessibility compliance, not full cognitive usability across every disability profile; pair with COGA and user testing.
+
+- id: SRC-ARIA12
+  domain: accessibility
+  title: Accessible Rich Internet Applications (WAI-ARIA) 1.2
+  author_publisher: World Wide Web Consortium (W3C) ARIA Working Group
+  canonical_url: https://www.w3.org/TR/wai-aria-1.2/
+  authority_tier: tier_1_normative_standard
+  document_status: W3C Recommendation (normative specification)
+  publication_or_update_date: '2023-06-06'
+  license: W3C Document License (2023)
+  license_url: https://www.w3.org/copyright/document-license-2023/
+  verification_status: verified_http_200
+  local_files:
+  - references/accessibility/wai-aria-apg-patterns.md
+  limitations: Governs role, state, and property semantics; does not supply keyboard or visual styling behavior natively.
+
+- id: SRC-ARIA-APG
+  domain: accessibility
+  title: WAI-ARIA Authoring Practices Guide (APG)
+  author_publisher: World Wide Web Consortium (W3C) Web Accessibility Initiative (WAI)
+  canonical_url: https://www.w3.org/WAI/ARIA/apg/
+  supporting_urls:
+  - https://www.w3.org/WAI/ARIA/apg/patterns/
+  - https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/
+  - https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/
+  - https://www.w3.org/WAI/ARIA/apg/patterns/alertdialog/
+  - https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/
+  - https://www.w3.org/WAI/ARIA/apg/patterns/menubar/
+  - https://www.w3.org/WAI/ARIA/apg/patterns/tabs/
+  - https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/
+  - https://www.w3.org/WAI/ARIA/apg/patterns/combobox/
+  - https://www.w3.org/WAI/ARIA/apg/patterns/listbox/
+  - https://www.w3.org/WAI/ARIA/apg/patterns/accordion/
+  - https://www.w3.org/WAI/ARIA/apg/patterns/toolbar/
+  - https://www.w3.org/WAI/ARIA/apg/patterns/grid/
+  - https://www.w3.org/WAI/ARIA/apg/patterns/treeview/
+  authority_tier: tier_3_evidence_based_practice
+  document_status: Informative W3C WAI design pattern guide
+  publication_or_update_date: Live W3C WAI resource (copyright 2026)
+  license: W3C Software and Document License (2023)
+  license_url: https://www.w3.org/copyright/software-license-2023/
+  verification_status: verified_http_200
+  local_files:
+  - references/accessibility/wai-aria-apg-patterns.md
+  limitations: Informative practices; screen-reader/browser support varies for complex patterns (grids, tree views, comboboxes) and requires live assistive-technology verification.
+
+- id: SRC-APPLE-HIG
+  domain: platforms
+  title: Apple Human Interface Guidelines (HIG)
+  author_publisher: Apple Inc. (Apple Developer Documentation)
+  canonical_url: https://developer.apple.com/design/human-interface-guidelines/
+  supporting_urls:
+  - https://developer.apple.com/design/human-interface-guidelines/layout
+  - https://developer.apple.com/design/human-interface-guidelines/typography
+  - https://developer.apple.com/design/human-interface-guidelines/color
+  - https://developer.apple.com/design/human-interface-guidelines/toolbars
+  - https://developer.apple.com/design/human-interface-guidelines/tab-bars
+  - https://developer.apple.com/design/human-interface-guidelines/split-views
+  - https://developer.apple.com/design/human-interface-guidelines/buttons
+  - https://developer.apple.com/design/human-interface-guidelines/feedback
+  - https://developer.apple.com/design/human-interface-guidelines/motion
+  - https://developer.apple.com/design/human-interface-guidelines/accessibility
+  - https://developer.apple.com/design/human-interface-guidelines/designing-for-ios
+  - https://developer.apple.com/design/human-interface-guidelines/designing-for-macos
+  authority_tier: tier_4_platform_and_specialist
+  document_status: Platform design documentation
+  publication_or_update_date: Live Apple Developer Documentation (2026)
+  license: Apple Website Terms of Use (All Rights Reserved)
+  license_url: https://www.apple.com/legal/internet-services/terms/site.html
+  verification_status: verified_http_200
+  local_files:
+  - references/platforms/apple-hig.md
+  limitations: Platform-native rules (iOS tab bars, macOS menu bars, SF Symbols, haptics) do not apply automatically to web, Android, Windows, or Linux interfaces.
+
+- id: SRC-MWG
+  domain: performance
+  title: Google Modern Web Guidance
+  author_publisher: Google Chrome, Microsoft Edge, Mozilla Firefox, MDN teams, and web development community
+  canonical_url: https://github.com/GoogleChrome/modern-web-guidance
+  supporting_urls:
+  - https://developer.chrome.com/docs/modern-web-guidance
+  authority_tier: tier_4_platform_and_specialist
+  document_status: Independently maintained specialist Agent Skill & CLI tool
+  publication_or_update_date: '2026-11-16'
+  license: Apache License 2.0
+  license_url: https://github.com/GoogleChrome/modern-web-guidance/blob/main/LICENSE
+  verification_status: verified_http_200
+  local_files:
+  - references/performance/modern-web-guidance-integration.md
+  limitations: Covers web-platform HTML/CSS/client-JS capabilities only; requires CLI/network access (or local npm cache) and does not replace UX/IA reasoning.
+
+- id: SRC-COGNITION-MEMORY
+  domain: usability
+  title: Working Memory Capacity (Cowan 2001) & Cognitive Load Theory (Sweller 1988)
+  author_publisher: Nelson Cowan (Behavioral and Brain Sciences); John Sweller (Cognitive Science)
+  canonical_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC2864034/
+  supporting_urls:
+  - https://www.w3.org/TR/coga-usable/
+  authority_tier: tier_3_evidence_based_practice
+  document_status: Peer-reviewed cognitive psychology literature & W3C COGA Note
+  publication_or_update_date: Cowan 2001 (PMC author manuscript); Sweller 1988
+  license: Academic / PMC Open Access manuscript; W3C Document License for COGA
+  verification_status: verified_http_200
+  local_files:
+  - references/usability/hci-cognition-memory-and-decision-making.md
+  limitations: Experimental memory bounds (~4 chunks under blocked rehearsal) vary with domain expertise, chunk familiarity, and external memory aids.
+
+- id: SRC-DECISION-ERROR-HCI
+  domain: usability
+  title: Choice Overload, Decision Latency, Human Error Taxonomy, and HCI Design Rules
+  author_publisher: W. E. Hick (1952); R. Hyman (1953); S. S. Iyengar & M. R. Lepper (2000); A. Chernev, U. Bockenholt & J. Goodman (2015); D. A. Norman (1983/2013); J. Reason (1990); B. Shneiderman (1986/2016)
+  canonical_url: https://www.nngroup.com/articles/slips/
+  supporting_urls:
+  - https://www.nngroup.com/articles/user-mistakes/
+  authority_tier: tier_3_evidence_based_practice
+  document_status: Peer-reviewed HCI and behavioral decision literature
+  publication_or_update_date: Foundational peer-reviewed papers (1952-2015)
+  license: Academic citations summarized cleanly without reproducing copyrighted texts
+  verification_status: verified_academic_citations_and_nng
+  local_files:
+  - references/usability/hci-cognition-memory-and-decision-making.md
+  limitations: Choice overload depends on decision complexity and preference uncertainty (Chernev et al. 2015); Hick-Hyman scaling weakens when items are unfamiliar or uncategorized.
+
+- id: SRC-VISUAL-GESTALT
+  domain: visual-design
+  title: Gestalt Perceptual Organization & Visual Hierarchy Research
+  author_publisher: Johan Wagemans et al. (Psychological Bulletin, 2012); Kelley Gordon & Page Laubheimer (NN/g)
+  canonical_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC3482144/
+  supporting_urls:
+  - https://www.nngroup.com/articles/visual-hierarchy-ux-definition/
+  - https://www.nngroup.com/articles/dashboards-preattentive/
+  authority_tier: tier_3_evidence_based_practice
+  document_status: Peer-reviewed perception review & empirical UX guidance
+  publication_or_update_date: Wagemans et al. 2012; Gordon 2021 (updated 2024-01-30); Laubheimer 2017 (updated 2018-01-06)
+  license: PMC Open Access manuscript; NN/g proprietary (original summary)
+  verification_status: verified_http_200
+  local_files:
+  - references/visual-design/perception-and-visual-hierarchy.md
+  limitations: Gestalt grouping cues can compete when proximity, similarity, and enclosure conflict; visual hierarchy cannot rescue broken copy or IA.
+
+- id: SRC-RESPONSIVE-ERGONOMICS
+  domain: responsive
+  title: Responsive Media Features, CSS Containment, and Touch Ergonomics
+  author_publisher: W3C CSS Working Group (Media Queries 4/5, CSS Containment 3); P. M. Fitts (1954); K. Dandekar, B. I. Raju & M. A. Srinivasan (2003); S. Hoober (Mobile Field Studies)
+  canonical_url: https://www.w3.org/TR/mediaqueries-4/
+  supporting_urls:
+  - https://www.w3.org/TR/mediaqueries-5/
+  - https://www.w3.org/TR/css-contain-3/
+  - https://www.w3.org/TR/WCAG22/#target-size-minimum
+  authority_tier: tier_3_evidence_based_practice
+  document_status: W3C specifications & peer-reviewed motor-ergonomics research
+  publication_or_update_date: W3C TR specs (2022-2026); Fitts 1954; Dandekar et al. 2003
+  license: W3C Document License; academic citations summarized cleanly
+  verification_status: verified_http_200
+  local_files:
+  - references/responsive/responsive-ergonomics-and-reflow.md
+  limitations: Physical fingertip sizes and grip postures vary across users and devices; CSS media queries detect primary input characteristics rather than live grip posture.
+
+- id: SRC-PERFORMANCE-LATENCY
+  domain: performance
+  title: Human Response-Time Limits, RAIL Model, and Interaction to Next Paint (INP)
+  author_publisher: Robert B. Miller (1968); Jakob Nielsen (NN/g, 1993/2024); Google Chrome Team (web.dev)
+  canonical_url: https://www.nngroup.com/articles/response-times-3-important-limits/
+  supporting_urls:
+  - https://web.dev/articles/rail
+  - https://web.dev/articles/inp
+  authority_tier: tier_3_evidence_based_practice
+  document_status: Empirical HCI response thresholds & web performance metrics
+  publication_or_update_date: Miller 1968; Nielsen 1993 (updated 2024-01-31); web.dev RAIL & INP
+  license: NN/g proprietary (original summary); web.dev CC BY 4.0 / Apache-2.0 code samples
+  verification_status: verified_http_200
+  local_files:
+  - references/performance/interaction-latency-and-perceived-performance.md
+  limitations: Field Core Web Vitals (p75 LCP, INP, CLS) require real-user telemetry; lab runs measure simulated conditions only.
+
+- id: SRC-ANTISLOP
+  domain: integrations
+  title: 'Anti-Slop: Rules for AI Coding Agents (Integration Contract)'
+  author_publisher: Miqdad Badjuber
+  canonical_url: https://github.com/miqdadbadjuber/anti-slop
+  supporting_urls:
+  - https://antislop.ai.id
+  authority_tier: tier_4_platform_and_specialist
+  document_status: Independently maintained specialist Agent Skill suite (delegation contract only)
+  publication_or_update_date: '2026'
+  license: MIT License
+  license_url: https://github.com/miqdadbadjuber/anti-slop/blob/main/LICENSE
+  verification_status: verified_http_200
+  local_files:
+  - references/integrations/anti-slop.md
+  limitations: Contextual quality filter only; does not enforce permanent dial presets or replace project DESIGN.md.
+
+- id: SRC-SPECIALIST-CONTRACTS
+  domain: integrations
+  title: Domain Specialist Integration Contracts
+  author_publisher: ui-ux-engineering orchestration contract
+  canonical_url: https://agentskills.io/
+  authority_tier: tier_4_platform_and_specialist
+  document_status: Original delegation and fallback specification
+  publication_or_update_date: '2026-12-01'
+  license: Project Original
+  verification_status: verified_internal
+  local_files:
+  - references/integrations/specialist-integration-contract.md
+  limitations: Requires runtime discovery; unavailable specialists fall back to core rules and local references/ and are logged as skipped.
+
+- id: SRC-UI-PATTERNS-INTEGRATION
+  domain: integrations
+  title: UI-Patterns Companion Knowledge Pack Integration Contract
+  author_publisher: ui-ux-engineering integration contract (companion pack source by Anders Toxboe / Learning Loop ApS)
+  canonical_url: https://ui-patterns.com/patterns
+  authority_tier: tier_3_evidence_based_practice
+  document_status: Original discovery, selection, and fallback contract (companion pack packaged separately under CC BY-NC-SA 2.5 DK)
+  publication_or_update_date: '2026-12-01'
+  license: Project Original (contract); CC BY-NC-SA 2.5 DK (separate companion pack)
+  license_url: https://creativecommons.org/licenses/by-nc-sa/2.5/dk/
+  verification_status: verified_internal
+  local_files:
+  - references/integrations/ui-patterns-knowledge-pack.md
+  limitations: Companion pack is optional and excluded from default core releases; core skill falls back cleanly when absent.

@@ -1,0 +1,6029 @@
+source: https://ui-patterns.com/patterns
+author: Anders Toxboe / Learning Loop ApS
+copyright: © 2007-2026 Learning Loop ApS
+collected_date: '2026-12-01'
+license: Creative Commons Attribution-Noncommercial-Share Alike 2.5 Denmark (CC BY-NC-SA
+  2.5 DK)
+license_url: https://creativecommons.org/licenses/by-nc-sa/2.5/dk/
+total_patterns: 203
+ui_interaction_count: 124
+persuasive_cognitive_count: 79
+complete_source_count: 191
+incomplete_source_count: 12
+category_guides_count: 11
+redirect_aliases_count: 3
+redirect_aliases:
+- url: https://ui-patterns.com/patterns/FeatureAnnouncement
+  canonical_target: https://ui-patterns.com/patterns/FeatureSpotlight
+- url: https://ui-patterns.com/patterns/MagicLink
+  canonical_target: https://ui-patterns.com/patterns/MagicLoginLink
+- url: https://ui-patterns.com/patterns/OnboardingSurvey
+  canonical_target: https://ui-patterns.com/patterns/PersonalizationForm
+discovery_schema:
+  user_tasks: 2-4 concise kebab-case user tasks addressed by this pattern
+  interaction_category:
+  - access-monetization-and-exit
+  - ai-interaction
+  - behavioral-and-cognitive-principle
+  - data-exploration-and-display
+  - feedback-and-system-status
+  - form-and-data-entry
+  - navigation-and-wayfinding
+  - onboarding-and-activation
+  - social-and-collaboration
+  information_complexity:
+  - high
+  - low
+  - medium
+  risk_level:
+  - high
+  - low
+  - medium
+  risk_dimensions:
+  - accessibility-exclusion
+  - cognitive-overload
+  - dark-pattern-abuse
+  - error-and-data-loss
+  - low-risk
+  - privacy-and-security
+  - workflow-interruption
+  device_and_input_modes:
+  - cross-device
+  - desktop
+  - keyboard
+  - keyboard-alternative-required
+  - mobile
+  - pointer
+  - responsive-reflow-critical
+  - screen-reader
+  - touch
+  workflow_context:
+  - account-lifecycle
+  - ai-assistance
+  - authoring-and-editing
+  - checkout-and-billing
+  - content-browsing
+  - data-analysis
+  - decision-and-conversion
+  - first-time-onboarding
+  - form-entry
+  - habit-and-retention
+  - high-frequency-expert
+  - media-inspection
+  - navigation-wayfinding
+  - search-and-filtering
+  - social-and-community
+  - workspace-setup
+patterns:
+- slug: drag-and-drop
+  name: Drag and drop
+  also_known_as: null
+  pattern_type: ui_interaction
+  category: Getting input
+  subcategory: Forms
+  canonical_url: https://ui-patterns.com/patterns/drag-and-drop
+  local_path: patterns/drag-and-drop.md
+  category_doc: categories/getting-input.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - reorder-items
+  - move-across-containers
+  - upload-files
+  interaction_category: form-and-data-entry
+  information_complexity: medium
+  risk_level: medium
+  risk_dimensions:
+  - accessibility-exclusion
+  - error-and-data-loss
+  device_and_input_modes:
+  - desktop
+  - pointer
+  - touch
+  - keyboard-alternative-required
+  workflow_context:
+  - authoring-and-editing
+  - form-entry
+  - data-analysis
+- slug: structuredformat
+  name: Structured Format
+  also_known_as: null
+  pattern_type: ui_interaction
+  category: Getting input
+  subcategory: Forms
+  canonical_url: https://ui-patterns.com/patterns/StructuredFormat
+  local_path: patterns/structuredformat.md
+  category_doc: categories/getting-input.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - enter-fixed-syntax-data
+  - format-codes-or-cards
+  interaction_category: form-and-data-entry
+  information_complexity: low
+  risk_level: medium
+  risk_dimensions:
+  - error-and-data-loss
+  - accessibility-exclusion
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  workflow_context:
+  - form-entry
+  - checkout-and-billing
+- slug: keyboard-shortcuts
+  name: Keyboard Shortcuts
+  also_known_as: Command Shortcurt
+  pattern_type: ui_interaction
+  category: Getting input
+  subcategory: Forms
+  canonical_url: https://ui-patterns.com/patterns/keyboard-shortcuts
+  local_path: patterns/keyboard-shortcuts.md
+  category_doc: categories/getting-input.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - accelerate-frequent-actions
+  - navigate-without-pointer
+  interaction_category: form-and-data-entry
+  information_complexity: medium
+  risk_level: medium
+  risk_dimensions:
+  - accessibility-exclusion
+  - cognitive-overload
+  device_and_input_modes:
+  - desktop
+  - keyboard
+  workflow_context:
+  - high-frequency-expert
+  - authoring-and-editing
+  - navigation-wayfinding
+- slug: captcha
+  name: Captcha
+  also_known_as: null
+  pattern_type: ui_interaction
+  category: Getting input
+  subcategory: Forms
+  canonical_url: https://ui-patterns.com/patterns/Captcha
+  local_path: patterns/captcha.md
+  category_doc: categories/getting-input.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - verify-human-submission
+  - prevent-automated-spam
+  interaction_category: access-monetization-and-exit
+  information_complexity: low
+  risk_level: high
+  risk_dimensions:
+  - accessibility-exclusion
+  - workflow-interruption
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - screen-reader
+  - touch
+  workflow_context:
+  - form-entry
+  - account-lifecycle
+- slug: rule-builder
+  name: Rule Builder
+  also_known_as: Query Builder, Smart Filter, Segment Builder
+  pattern_type: ui_interaction
+  category: Getting input
+  subcategory: Forms
+  canonical_url: https://ui-patterns.com/patterns/rule-builder
+  local_path: patterns/rule-builder.md
+  category_doc: categories/getting-input.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - construct-boolean-queries
+  - define-segments-or-filters
+  interaction_category: form-and-data-entry
+  information_complexity: high
+  risk_level: medium
+  risk_dimensions:
+  - cognitive-overload
+  - error-and-data-loss
+  - accessibility-exclusion
+  device_and_input_modes:
+  - desktop
+  - pointer
+  - keyboard
+  - responsive-reflow-critical
+  workflow_context:
+  - data-analysis
+  - search-and-filtering
+  - high-frequency-expert
+- slug: inplaceeditor
+  name: Inplace Editor
+  also_known_as: Direct Manipulation
+  pattern_type: ui_interaction
+  category: Getting input
+  subcategory: Forms
+  canonical_url: https://ui-patterns.com/patterns/InplaceEditor
+  local_path: patterns/inplaceeditor.md
+  category_doc: categories/getting-input.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - edit-displayed-value-inline
+  - avoid-edit-page-switch
+  interaction_category: form-and-data-entry
+  information_complexity: low
+  risk_level: medium
+  risk_dimensions:
+  - error-and-data-loss
+  - accessibility-exclusion
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - pointer
+  - touch
+  - keyboard
+  workflow_context:
+  - authoring-and-editing
+  - high-frequency-expert
+  - data-analysis
+- slug: livepreview
+  name: Preview
+  also_known_as: Live Preview
+  pattern_type: ui_interaction
+  category: Getting input
+  subcategory: Forms
+  canonical_url: https://ui-patterns.com/patterns/LivePreview
+  local_path: patterns/livepreview.md
+  category_doc: categories/getting-input.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - preview-rendered-output
+  - verify-formatting-before-publish
+  interaction_category: feedback-and-system-status
+  information_complexity: medium
+  risk_level: low
+  risk_dimensions:
+  - cognitive-overload
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - responsive-reflow-critical
+  - keyboard
+  workflow_context:
+  - authoring-and-editing
+  - form-entry
+- slug: autosave
+  name: Autosave
+  also_known_as: null
+  pattern_type: ui_interaction
+  category: Getting input
+  subcategory: Forms
+  canonical_url: https://ui-patterns.com/patterns/autosave
+  local_path: patterns/autosave.md
+  category_doc: categories/getting-input.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - preserve-work-in-progress
+  - prevent-accidental-data-loss
+  interaction_category: feedback-and-system-status
+  information_complexity: low
+  risk_level: medium
+  risk_dimensions:
+  - error-and-data-loss
+  - privacy-and-security
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - cross-device
+  - keyboard
+  workflow_context:
+  - authoring-and-editing
+  - form-entry
+- slug: passwordstrengthmeter
+  name: Password Strength Meter
+  also_known_as: null
+  pattern_type: ui_interaction
+  category: Getting input
+  subcategory: Forms
+  canonical_url: https://ui-patterns.com/patterns/PasswordStrengthMeter
+  local_path: patterns/passwordstrengthmeter.md
+  category_doc: categories/getting-input.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - create-strong-password
+  - understand-password-rules
+  interaction_category: form-and-data-entry
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - privacy-and-security
+  - accessibility-exclusion
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - screen-reader
+  workflow_context:
+  - account-lifecycle
+  - form-entry
+- slug: fillintheblanks
+  name: Fill in the Blanks
+  also_known_as: Natural language form
+  pattern_type: ui_interaction
+  category: Getting input
+  subcategory: Forms
+  canonical_url: https://ui-patterns.com/patterns/FillInTheBlanks
+  local_path: patterns/fillintheblanks.md
+  category_doc: categories/getting-input.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - enter-sentence-embedded-parameters
+  - build-natural-queries
+  interaction_category: form-and-data-entry
+  information_complexity: medium
+  risk_level: medium
+  risk_dimensions:
+  - accessibility-exclusion
+  - cognitive-overload
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - responsive-reflow-critical
+  workflow_context:
+  - form-entry
+  - search-and-filtering
+- slug: wysiwyg
+  name: WYSIWYG
+  also_known_as: What You See Is What You Get
+  pattern_type: ui_interaction
+  category: Getting input
+  subcategory: Forms
+  canonical_url: https://ui-patterns.com/patterns/WYSIWYG
+  local_path: patterns/wysiwyg.md
+  category_doc: categories/getting-input.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - author-rich-formatted-content
+  - embed-media-without-markup
+  interaction_category: form-and-data-entry
+  information_complexity: high
+  risk_level: medium
+  risk_dimensions:
+  - accessibility-exclusion
+  - error-and-data-loss
+  device_and_input_modes:
+  - desktop
+  - pointer
+  - keyboard
+  - touch
+  - responsive-reflow-critical
+  workflow_context:
+  - authoring-and-editing
+  - social-and-community
+- slug: inputfeedback
+  name: Input Feedback
+  also_known_as: Confirmation notice, Error notice, Alert, Inline Form Validation
+  pattern_type: ui_interaction
+  category: Getting input
+  subcategory: Forms
+  canonical_url: https://ui-patterns.com/patterns/InputFeedback
+  local_path: patterns/inputfeedback.md
+  category_doc: categories/getting-input.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - validate-field-entries
+  - correct-input-errors
+  interaction_category: feedback-and-system-status
+  information_complexity: low
+  risk_level: medium
+  risk_dimensions:
+  - error-and-data-loss
+  - accessibility-exclusion
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - screen-reader
+  - touch
+  workflow_context:
+  - form-entry
+  - checkout-and-billing
+  - account-lifecycle
+- slug: calendarpicker
+  name: Calendar Picker
+  also_known_as: Date picker, Date selector
+  pattern_type: ui_interaction
+  category: Getting input
+  subcategory: Forms
+  canonical_url: https://ui-patterns.com/patterns/CalendarPicker
+  local_path: patterns/calendarpicker.md
+  category_doc: categories/getting-input.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - select-date-or-range
+  - schedule-time-bound-input
+  interaction_category: form-and-data-entry
+  information_complexity: medium
+  risk_level: medium
+  risk_dimensions:
+  - accessibility-exclusion
+  - error-and-data-loss
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - pointer
+  - touch
+  - keyboard
+  workflow_context:
+  - form-entry
+  - search-and-filtering
+  - checkout-and-billing
+- slug: morphing-controls
+  name: Morphing Controls
+  also_known_as: null
+  pattern_type: ui_interaction
+  category: Getting input
+  subcategory: Forms
+  canonical_url: https://ui-patterns.com/patterns/morphing-controls
+  local_path: patterns/morphing-controls.md
+  category_doc: categories/getting-input.md
+  inventory_status: verified
+  source_completeness: incomplete
+  research_status: completed
+  user_tasks:
+  - adapt-controls-to-mode
+  - hide-irrelevant-actions
+  interaction_category: form-and-data-entry
+  information_complexity: medium
+  risk_level: medium
+  risk_dimensions:
+  - cognitive-overload
+  - accessibility-exclusion
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - pointer
+  - touch
+  - keyboard
+  workflow_context:
+  - authoring-and-editing
+  - high-frequency-expert
+- slug: expandable-input
+  name: Expandable Input
+  also_known_as: null
+  pattern_type: ui_interaction
+  category: Getting input
+  subcategory: Forms
+  canonical_url: https://ui-patterns.com/patterns/expandable-input
+  local_path: patterns/expandable-input.md
+  category_doc: categories/getting-input.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - expand-secondary-input-on-focus
+  - conserve-toolbar-space
+  interaction_category: form-and-data-entry
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - accessibility-exclusion
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - touch
+  - keyboard
+  workflow_context:
+  - search-and-filtering
+  - authoring-and-editing
+  - navigation-wayfinding
+- slug: settings
+  name: Settings
+  also_known_as: Options,  Preferences
+  pattern_type: ui_interaction
+  category: Getting input
+  subcategory: Forms
+  canonical_url: https://ui-patterns.com/patterns/settings
+  local_path: patterns/settings.md
+  category_doc: categories/getting-input.md
+  inventory_status: verified
+  source_completeness: incomplete
+  research_status: completed
+  user_tasks:
+  - configure-app-preferences
+  - manage-account-options
+  interaction_category: form-and-data-entry
+  information_complexity: high
+  risk_level: medium
+  risk_dimensions:
+  - cognitive-overload
+  - privacy-and-security
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  workflow_context:
+  - account-lifecycle
+  - workspace-setup
+- slug: forgivingformat
+  name: Forgiving Format
+  also_known_as: null
+  pattern_type: ui_interaction
+  category: Getting input
+  subcategory: Forms
+  canonical_url: https://ui-patterns.com/patterns/ForgivingFormat
+  local_path: patterns/forgivingformat.md
+  category_doc: categories/getting-input.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - enter-natural-human-formats
+  - parse-flexible-queries
+  interaction_category: form-and-data-entry
+  information_complexity: medium
+  risk_level: low
+  risk_dimensions:
+  - error-and-data-loss
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  workflow_context:
+  - form-entry
+  - search-and-filtering
+- slug: undo
+  name: Undo
+  also_known_as: Multiple Undo,  History, Global Undo
+  pattern_type: ui_interaction
+  category: Getting input
+  subcategory: Forms
+  canonical_url: https://ui-patterns.com/patterns/undo
+  local_path: patterns/undo.md
+  category_doc: categories/getting-input.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - reverse-accidental-actions
+  - recover-deleted-or-edited-state
+  interaction_category: feedback-and-system-status
+  information_complexity: low
+  risk_level: high
+  risk_dimensions:
+  - error-and-data-loss
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - authoring-and-editing
+  - data-analysis
+  - high-frequency-expert
+- slug: inputprompt
+  name: Input Prompt
+  also_known_as: null
+  pattern_type: ui_interaction
+  category: Getting input
+  subcategory: Forms
+  canonical_url: https://ui-patterns.com/patterns/InputPrompt
+  local_path: patterns/inputprompt.md
+  category_doc: categories/getting-input.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - understand-expected-input-format
+  - recognize-empty-field-purpose
+  interaction_category: form-and-data-entry
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - accessibility-exclusion
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - screen-reader
+  workflow_context:
+  - form-entry
+  - search-and-filtering
+- slug: gooddefaults
+  name: Good Defaults
+  also_known_as: null
+  pattern_type: ui_interaction
+  category: Getting input
+  subcategory: Forms
+  canonical_url: https://ui-patterns.com/patterns/GoodDefaults
+  local_path: patterns/gooddefaults.md
+  category_doc: categories/getting-input.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - accept-prepopulated-common-values
+  - reduce-form-typing
+  interaction_category: form-and-data-entry
+  information_complexity: low
+  risk_level: medium
+  risk_dimensions:
+  - error-and-data-loss
+  - dark-pattern-abuse
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  workflow_context:
+  - form-entry
+  - workspace-setup
+  - checkout-and-billing
+- slug: wizard
+  name: Wizard
+  also_known_as: Setup Wizard
+  pattern_type: ui_interaction
+  category: Getting input
+  subcategory: Explaining the process
+  canonical_url: https://ui-patterns.com/patterns/Wizard
+  local_path: patterns/wizard.md
+  category_doc: categories/getting-input.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - complete-interdependent-steps
+  - follow-branching-setup
+  interaction_category: onboarding-and-activation
+  information_complexity: high
+  risk_level: medium
+  risk_dimensions:
+  - workflow-interruption
+  - error-and-data-loss
+  - cognitive-overload
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - responsive-reflow-critical
+  workflow_context:
+  - first-time-onboarding
+  - workspace-setup
+  - checkout-and-billing
+  - form-entry
+- slug: inlinehelpbox
+  name: Inline Help Box
+  also_known_as: Inline hints, Walkthrough
+  pattern_type: ui_interaction
+  category: Getting input
+  subcategory: Explaining the process
+  canonical_url: https://ui-patterns.com/patterns/InlineHelpBox
+  local_path: patterns/inlinehelpbox.md
+  category_doc: categories/getting-input.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - read-contextual-field-guidance
+  - clarify-unfamiliar-rules
+  interaction_category: feedback-and-system-status
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - cognitive-overload
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - screen-reader
+  workflow_context:
+  - form-entry
+  - workspace-setup
+- slug: stepsleft
+  name: Steps Left
+  also_known_as: Workflow
+  pattern_type: ui_interaction
+  category: Getting input
+  subcategory: Explaining the process
+  canonical_url: https://ui-patterns.com/patterns/StepsLeft
+  local_path: patterns/stepsleft.md
+  category_doc: categories/getting-input.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - track-linear-step-progress
+  - anticipate-remaining-effort
+  interaction_category: feedback-and-system-status
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - cognitive-overload
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - screen-reader
+  - responsive-reflow-critical
+  workflow_context:
+  - form-entry
+  - first-time-onboarding
+  - checkout-and-billing
+- slug: completenessmeter
+  name: Completeness meter
+  also_known_as: Progress Bar,  Percentage Done Meter,  Progress Indicator
+  pattern_type: ui_interaction
+  category: Getting input
+  subcategory: Explaining the process
+  canonical_url: https://ui-patterns.com/patterns/CompletenessMeter
+  local_path: patterns/completenessmeter.md
+  category_doc: categories/getting-input.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - track-multipart-goal-progress
+  - complete-profile-or-setup
+  interaction_category: onboarding-and-activation
+  information_complexity: medium
+  risk_level: low
+  risk_dimensions:
+  - dark-pattern-abuse
+  - cognitive-overload
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - screen-reader
+  workflow_context:
+  - first-time-onboarding
+  - workspace-setup
+  - habit-and-retention
+- slug: pay-to-promote
+  name: Pay To Promote
+  also_known_as: Boost post
+  pattern_type: ui_interaction
+  category: Getting input
+  subcategory: Community driven
+  canonical_url: https://ui-patterns.com/patterns/pay-to-promote
+  local_path: patterns/pay-to-promote.md
+  category_doc: categories/getting-input.md
+  inventory_status: verified
+  source_completeness: incomplete
+  research_status: completed
+  user_tasks:
+  - sponsor-listing-visibility
+  - distinguish-promoted-items
+  interaction_category: access-monetization-and-exit
+  information_complexity: medium
+  risk_level: high
+  risk_dimensions:
+  - dark-pattern-abuse
+  - privacy-and-security
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - pointer
+  - touch
+  - keyboard
+  workflow_context:
+  - social-and-community
+  - checkout-and-billing
+- slug: ratecontent
+  name: Rate Content
+  also_known_as: null
+  pattern_type: ui_interaction
+  category: Getting input
+  subcategory: Community driven
+  canonical_url: https://ui-patterns.com/patterns/RateContent
+  local_path: patterns/ratecontent.md
+  category_doc: categories/getting-input.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - submit-structured-quality-rating
+  - evaluate-items-on-scale
+  interaction_category: social-and-collaboration
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - accessibility-exclusion
+  - dark-pattern-abuse
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - pointer
+  - touch
+  - keyboard
+  workflow_context:
+  - social-and-community
+  - content-browsing
+  - decision-and-conversion
+- slug: votetopromote
+  name: Vote To Promote
+  also_known_as: null
+  pattern_type: ui_interaction
+  category: Getting input
+  subcategory: Community driven
+  canonical_url: https://ui-patterns.com/patterns/VoteToPromote
+  local_path: patterns/votetopromote.md
+  category_doc: categories/getting-input.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - upvote-community-submissions
+  - rank-popular-content
+  interaction_category: social-and-collaboration
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - accessibility-exclusion
+  - dark-pattern-abuse
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - pointer
+  - touch
+  - keyboard
+  workflow_context:
+  - social-and-community
+  - content-browsing
+- slug: wiki
+  name: Wiki
+  also_known_as: null
+  pattern_type: ui_interaction
+  category: Getting input
+  subcategory: Community driven
+  canonical_url: https://ui-patterns.com/patterns/Wiki
+  local_path: patterns/wiki.md
+  category_doc: categories/getting-input.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - co-author-shared-knowledge
+  - review-and-revert-revisions
+  interaction_category: social-and-collaboration
+  information_complexity: high
+  risk_level: medium
+  risk_dimensions:
+  - error-and-data-loss
+  - privacy-and-security
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - responsive-reflow-critical
+  workflow_context:
+  - authoring-and-editing
+  - social-and-community
+- slug: flagging-and-reporting
+  name: Flagging & Reporting
+  also_known_as: null
+  pattern_type: ui_interaction
+  category: Getting input
+  subcategory: Community driven
+  canonical_url: https://ui-patterns.com/patterns/flagging-and-reporting
+  local_path: patterns/flagging-and-reporting.md
+  category_doc: categories/getting-input.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - report-abuse-or-spam
+  - submit-moderation-reason
+  interaction_category: social-and-collaboration
+  information_complexity: low
+  risk_level: medium
+  risk_dimensions:
+  - privacy-and-security
+  - workflow-interruption
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  workflow_context:
+  - social-and-community
+- slug: accountregistration
+  name: Account Registration
+  also_known_as: Sign up wall, Sign-In Wall,  User Sign-Up
+  pattern_type: ui_interaction
+  category: Onboarding
+  subcategory: Getting in
+  canonical_url: https://ui-patterns.com/patterns/AccountRegistration
+  local_path: patterns/accountregistration.md
+  category_doc: categories/onboarding.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - create-user-account
+  - establish-authenticated-identity
+  interaction_category: onboarding-and-activation
+  information_complexity: medium
+  risk_level: medium
+  risk_dimensions:
+  - workflow-interruption
+  - privacy-and-security
+  - error-and-data-loss
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - first-time-onboarding
+  - account-lifecycle
+  - form-entry
+- slug: sociallogin
+  name: Social Login
+  also_known_as: Social Sign-in, Single Sign-On (SSO), Sign in with Google, Sign in
+    with Apple
+  pattern_type: ui_interaction
+  category: Onboarding
+  subcategory: Getting in
+  canonical_url: https://ui-patterns.com/patterns/SocialLogin
+  local_path: patterns/sociallogin.md
+  category_doc: categories/onboarding.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - sign-in-with-identity-provider
+  - skip-password-creation
+  interaction_category: onboarding-and-activation
+  information_complexity: low
+  risk_level: medium
+  risk_dimensions:
+  - privacy-and-security
+  - workflow-interruption
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - pointer
+  - touch
+  - keyboard
+  workflow_context:
+  - first-time-onboarding
+  - account-lifecycle
+- slug: magicloginlink
+  name: Magic Login Link
+  also_known_as: Magic Link, Passwordless Login, Email Sign-in Link, One-time Code
+  pattern_type: ui_interaction
+  category: Onboarding
+  subcategory: Getting in
+  canonical_url: https://ui-patterns.com/patterns/MagicLoginLink
+  local_path: patterns/magicloginlink.md
+  category_doc: categories/onboarding.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - authenticate-passwordlessly
+  - sign-in-via-email-link
+  interaction_category: onboarding-and-activation
+  information_complexity: low
+  risk_level: medium
+  risk_dimensions:
+  - privacy-and-security
+  - workflow-interruption
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - cross-device
+  - keyboard
+  workflow_context:
+  - first-time-onboarding
+  - account-lifecycle
+- slug: deferredverification
+  name: Deferred Verification
+  also_known_as: Delayed Email Verification, Verify Later
+  pattern_type: ui_interaction
+  category: Onboarding
+  subcategory: Getting in
+  canonical_url: https://ui-patterns.com/patterns/DeferredVerification
+  local_path: patterns/deferredverification.md
+  category_doc: categories/onboarding.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - enter-product-before-email-check
+  - verify-address-later
+  interaction_category: onboarding-and-activation
+  information_complexity: medium
+  risk_level: medium
+  risk_dimensions:
+  - privacy-and-security
+  - workflow-interruption
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - cross-device
+  - keyboard
+  workflow_context:
+  - first-time-onboarding
+  - account-lifecycle
+- slug: lazyregistration
+  name: Lazy Registration
+  also_known_as: Immediate Immersion,  Gradual Engagement
+  pattern_type: ui_interaction
+  category: Onboarding
+  subcategory: Getting in
+  canonical_url: https://ui-patterns.com/patterns/LazyRegistration
+  local_path: patterns/lazyregistration.md
+  category_doc: categories/onboarding.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - try-core-workflow-before-signup
+  - save-work-upon-registration
+  interaction_category: onboarding-and-activation
+  information_complexity: medium
+  risk_level: medium
+  risk_dimensions:
+  - error-and-data-loss
+  - privacy-and-security
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  workflow_context:
+  - first-time-onboarding
+  - authoring-and-editing
+  - decision-and-conversion
+- slug: guestaccess
+  name: Guest Access
+  also_known_as: Guest Mode, Recipient View, Shared Link Access
+  pattern_type: ui_interaction
+  category: Onboarding
+  subcategory: Getting in
+  canonical_url: https://ui-patterns.com/patterns/GuestAccess
+  local_path: patterns/guestaccess.md
+  category_doc: categories/onboarding.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - view-or-act-via-shared-link
+  - collaborate-without-account
+  interaction_category: access-monetization-and-exit
+  information_complexity: low
+  risk_level: medium
+  risk_dimensions:
+  - privacy-and-security
+  - workflow-interruption
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  workflow_context:
+  - first-time-onboarding
+  - social-and-community
+- slug: onboardingcarousel
+  name: Onboarding Carousel
+  also_known_as: Intro Screens, Welcome Carousel, Feature Carousel
+  pattern_type: ui_interaction
+  category: Onboarding
+  subcategory: Getting in
+  canonical_url: https://ui-patterns.com/patterns/OnboardingCarousel
+  local_path: patterns/onboardingcarousel.md
+  category_doc: categories/onboarding.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - preview-product-value-propositions
+  - swipe-intro-slides
+  interaction_category: onboarding-and-activation
+  information_complexity: low
+  risk_level: medium
+  risk_dimensions:
+  - workflow-interruption
+  - accessibility-exclusion
+  device_and_input_modes:
+  - mobile
+  - desktop
+  - touch
+  - keyboard
+  workflow_context:
+  - first-time-onboarding
+- slug: welcomescreen
+  name: Welcome Screen
+  also_known_as: Welcome Modal, Welcome Message, First-run Screen
+  pattern_type: ui_interaction
+  category: Onboarding
+  subcategory: Getting in
+  canonical_url: https://ui-patterns.com/patterns/WelcomeScreen
+  local_path: patterns/welcomescreen.md
+  category_doc: categories/onboarding.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - confirm-signup-and-orient
+  - launch-primary-next-step
+  interaction_category: onboarding-and-activation
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - cognitive-overload
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  workflow_context:
+  - first-time-onboarding
+- slug: personalizationform
+  name: Personalization Form
+  also_known_as: Onboarding Survey, Welcome Survey, Onboarding Quiz, Use-case Picker
+  pattern_type: ui_interaction
+  category: Onboarding
+  subcategory: Setting up
+  canonical_url: https://ui-patterns.com/patterns/PersonalizationForm
+  local_path: patterns/personalizationform.md
+  category_doc: categories/onboarding.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - capture-role-and-goals
+  - tailor-initial-workspace
+  interaction_category: onboarding-and-activation
+  information_complexity: medium
+  risk_level: low
+  risk_dimensions:
+  - cognitive-overload
+  - workflow-interruption
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  workflow_context:
+  - first-time-onboarding
+  - workspace-setup
+- slug: smartprefill
+  name: Smart Prefill
+  also_known_as: Autofill, Auto-detection, Prefilled Fields
+  pattern_type: ui_interaction
+  category: Onboarding
+  subcategory: Setting up
+  canonical_url: https://ui-patterns.com/patterns/SmartPrefill
+  local_path: patterns/smartprefill.md
+  category_doc: categories/onboarding.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - auto-populate-known-fields
+  - minimize-manual-setup
+  interaction_category: form-and-data-entry
+  information_complexity: low
+  risk_level: medium
+  risk_dimensions:
+  - privacy-and-security
+  - error-and-data-loss
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  workflow_context:
+  - workspace-setup
+  - form-entry
+  - first-time-onboarding
+- slug: connectedaccounts
+  name: Connected Accounts
+  also_known_as: Integrations Setup, App Connections, OAuth Connect
+  pattern_type: ui_interaction
+  category: Onboarding
+  subcategory: Setting up
+  canonical_url: https://ui-patterns.com/patterns/ConnectedAccounts
+  local_path: patterns/connectedaccounts.md
+  category_doc: categories/onboarding.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - link-external-oauth-tools
+  - authorize-third-party-sync
+  interaction_category: onboarding-and-activation
+  information_complexity: high
+  risk_level: high
+  risk_dimensions:
+  - privacy-and-security
+  - error-and-data-loss
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  workflow_context:
+  - workspace-setup
+  - account-lifecycle
+- slug: dataimport
+  name: Data Import
+  also_known_as: Import Tool, Data Migration, Bring Your Data
+  pattern_type: ui_interaction
+  category: Onboarding
+  subcategory: Setting up
+  canonical_url: https://ui-patterns.com/patterns/DataImport
+  local_path: patterns/dataimport.md
+  category_doc: categories/onboarding.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - migrate-external-records
+  - map-and-validate-imported-data
+  interaction_category: onboarding-and-activation
+  information_complexity: high
+  risk_level: high
+  risk_dimensions:
+  - error-and-data-loss
+  - cognitive-overload
+  - privacy-and-security
+  device_and_input_modes:
+  - desktop
+  - pointer
+  - keyboard
+  - responsive-reflow-critical
+  workflow_context:
+  - workspace-setup
+  - data-analysis
+- slug: rolebasedinvite
+  name: Role-based Invite
+  also_known_as: Invite with Permissions, Role Picker, Access Levels
+  pattern_type: ui_interaction
+  category: Onboarding
+  subcategory: Setting up
+  canonical_url: https://ui-patterns.com/patterns/RoleBasedInvite
+  local_path: patterns/rolebasedinvite.md
+  category_doc: categories/onboarding.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - invite-teammates-with-roles
+  - assign-access-permissions
+  interaction_category: social-and-collaboration
+  information_complexity: medium
+  risk_level: high
+  risk_dimensions:
+  - privacy-and-security
+  - error-and-data-loss
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  workflow_context:
+  - workspace-setup
+  - social-and-community
+  - account-lifecycle
+- slug: permissionpriming
+  name: Permission Priming
+  also_known_as: Pre-permission Prompt, Permission Rationale, Soft Ask
+  pattern_type: ui_interaction
+  category: Onboarding
+  subcategory: Setting up
+  canonical_url: https://ui-patterns.com/patterns/PermissionPriming
+  local_path: patterns/permissionpriming.md
+  category_doc: categories/onboarding.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - explain-os-permission-benefit
+  - request-device-capability-safely
+  interaction_category: onboarding-and-activation
+  information_complexity: low
+  risk_level: medium
+  risk_dimensions:
+  - privacy-and-security
+  - workflow-interruption
+  device_and_input_modes:
+  - mobile
+  - desktop
+  - touch
+  - keyboard
+  workflow_context:
+  - first-time-onboarding
+  - workspace-setup
+- slug: playthrough
+  name: Playthrough
+  also_known_as: Interactive Tutorial,  Warm-Up Exercise
+  pattern_type: ui_interaction
+  category: Onboarding
+  subcategory: Finding your way
+  canonical_url: https://ui-patterns.com/patterns/playthrough
+  local_path: patterns/playthrough.md
+  category_doc: categories/onboarding.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - practice-interactions-safely
+  - learn-by-doing-in-sandbox
+  interaction_category: onboarding-and-activation
+  information_complexity: medium
+  risk_level: low
+  risk_dimensions:
+  - accessibility-exclusion
+  - workflow-interruption
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - pointer
+  - touch
+  - keyboard
+  workflow_context:
+  - first-time-onboarding
+- slug: guided-tour
+  name: Guided Tour
+  also_known_as: User Guided Tutorial,  Just-in-time Tooltips
+  pattern_type: ui_interaction
+  category: Onboarding
+  subcategory: Finding your way
+  canonical_url: https://ui-patterns.com/patterns/Guided-tour
+  local_path: patterns/guided-tour.md
+  category_doc: categories/onboarding.md
+  inventory_status: verified
+  source_completeness: incomplete
+  research_status: completed
+  user_tasks:
+  - learn-unfamiliar-controls-in-flow
+  - follow-contextual-hints
+  interaction_category: onboarding-and-activation
+  information_complexity: medium
+  risk_level: medium
+  risk_dimensions:
+  - workflow-interruption
+  - cognitive-overload
+  - accessibility-exclusion
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - responsive-reflow-critical
+  workflow_context:
+  - first-time-onboarding
+- slug: tour
+  name: Walkthrough
+  also_known_as: Intro Tour,  Joyride, Guided Tour
+  pattern_type: ui_interaction
+  category: Onboarding
+  subcategory: Finding your way
+  canonical_url: https://ui-patterns.com/patterns/Tour
+  local_path: patterns/tour.md
+  category_doc: categories/onboarding.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - explore-product-capabilities
+  - view-structured-walkthrough
+  interaction_category: onboarding-and-activation
+  information_complexity: medium
+  risk_level: medium
+  risk_dimensions:
+  - workflow-interruption
+  - accessibility-exclusion
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  workflow_context:
+  - first-time-onboarding
+  - decision-and-conversion
+- slug: coachmarks
+  name: Coachmarks
+  also_known_as: Instructional Overlay
+  pattern_type: ui_interaction
+  category: Onboarding
+  subcategory: Finding your way
+  canonical_url: https://ui-patterns.com/patterns/coachmarks
+  local_path: patterns/coachmarks.md
+  category_doc: categories/onboarding.md
+  inventory_status: verified
+  source_completeness: incomplete
+  research_status: completed
+  user_tasks:
+  - orient-on-complex-layout
+  - read-annotated-overlay-callouts
+  interaction_category: onboarding-and-activation
+  information_complexity: medium
+  risk_level: high
+  risk_dimensions:
+  - workflow-interruption
+  - cognitive-overload
+  - accessibility-exclusion
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - responsive-reflow-critical
+  workflow_context:
+  - first-time-onboarding
+- slug: hotspot
+  name: Hotspot
+  also_known_as: Beacon, Pulsing Hotspot, Discovery Dot
+  pattern_type: ui_interaction
+  category: Onboarding
+  subcategory: Finding your way
+  canonical_url: https://ui-patterns.com/patterns/Hotspot
+  local_path: patterns/hotspot.md
+  category_doc: categories/onboarding.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - discover-secondary-features
+  - inspect-optional-beacons
+  interaction_category: onboarding-and-activation
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - cognitive-overload
+  - accessibility-exclusion
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - pointer
+  - touch
+  - keyboard
+  workflow_context:
+  - first-time-onboarding
+  - content-browsing
+- slug: inline-hints
+  name: Inline Hints
+  also_known_as: Inline Cues
+  pattern_type: ui_interaction
+  category: Onboarding
+  subcategory: Finding your way
+  canonical_url: https://ui-patterns.com/patterns/inline-hints
+  local_path: patterns/inline-hints.md
+  category_doc: categories/onboarding.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - learn-features-non-blockingly
+  - read-embedded-tips
+  interaction_category: onboarding-and-activation
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - cognitive-overload
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - screen-reader
+  workflow_context:
+  - first-time-onboarding
+  - form-entry
+- slug: onboardingchecklist
+  name: Onboarding Checklist
+  also_known_as: Getting Started Checklist, Setup Checklist, Onboarding Tasks
+  pattern_type: ui_interaction
+  category: Onboarding
+  subcategory: Finding your way
+  canonical_url: https://ui-patterns.com/patterns/OnboardingChecklist
+  local_path: patterns/onboardingchecklist.md
+  category_doc: categories/onboarding.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - complete-activation-milestones
+  - track-setup-tasks
+  interaction_category: onboarding-and-activation
+  information_complexity: medium
+  risk_level: low
+  risk_dimensions:
+  - cognitive-overload
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - first-time-onboarding
+  - workspace-setup
+- slug: featurespotlight
+  name: Feature Spotlight
+  also_known_as: Feature Announcement, What’s New, New Badge, Feature Discovery
+  pattern_type: ui_interaction
+  category: Onboarding
+  subcategory: Finding your way
+  canonical_url: https://ui-patterns.com/patterns/FeatureSpotlight
+  local_path: patterns/featurespotlight.md
+  category_doc: categories/onboarding.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - discover-new-or-unused-features
+  - evaluate-contextual-callout
+  interaction_category: onboarding-and-activation
+  information_complexity: low
+  risk_level: medium
+  risk_dimensions:
+  - workflow-interruption
+  - accessibility-exclusion
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  workflow_context:
+  - first-time-onboarding
+  - habit-and-retention
+- slug: resourcecenter
+  name: Resource Center
+  also_known_as: Help Center Widget, Help Hub, In-app Help Menu, Help Launcher
+  pattern_type: ui_interaction
+  category: Onboarding
+  subcategory: Finding your way
+  canonical_url: https://ui-patterns.com/patterns/ResourceCenter
+  local_path: patterns/resourcecenter.md
+  category_doc: categories/onboarding.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - search-in-app-help
+  - access-docs-and-support
+  interaction_category: navigation-and-wayfinding
+  information_complexity: medium
+  risk_level: low
+  risk_dimensions:
+  - accessibility-exclusion
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - first-time-onboarding
+  - navigation-wayfinding
+- slug: blankslate
+  name: Blank Slate
+  also_known_as: Empty State
+  pattern_type: ui_interaction
+  category: Onboarding
+  subcategory: Reaching first value
+  canonical_url: https://ui-patterns.com/patterns/BlankSlate
+  local_path: patterns/blankslate.md
+  category_doc: categories/onboarding.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - understand-empty-screen
+  - initiate-first-record
+  interaction_category: onboarding-and-activation
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - low-risk
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - first-time-onboarding
+  - data-analysis
+  - content-browsing
+- slug: templategallery
+  name: Template Gallery
+  also_known_as: Templates, Starter Templates, Template Picker
+  pattern_type: ui_interaction
+  category: Onboarding
+  subcategory: Reaching first value
+  canonical_url: https://ui-patterns.com/patterns/TemplateGallery
+  local_path: patterns/templategallery.md
+  category_doc: categories/onboarding.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - start-from-proven-structure
+  - preview-and-clone-template
+  interaction_category: onboarding-and-activation
+  information_complexity: medium
+  risk_level: low
+  risk_dimensions:
+  - cognitive-overload
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - pointer
+  - touch
+  - keyboard
+  workflow_context:
+  - first-time-onboarding
+  - authoring-and-editing
+- slug: sampledata
+  name: Sample Data
+  also_known_as: Demo Data, Demo Workspace, Sample Project, Example Content
+  pattern_type: ui_interaction
+  category: Onboarding
+  subcategory: Reaching first value
+  canonical_url: https://ui-patterns.com/patterns/SampleData
+  local_path: patterns/sampledata.md
+  category_doc: categories/onboarding.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - explore-populated-workspace
+  - clear-demo-records-cleanly
+  interaction_category: onboarding-and-activation
+  information_complexity: medium
+  risk_level: low
+  risk_dimensions:
+  - error-and-data-loss
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  workflow_context:
+  - first-time-onboarding
+  - data-analysis
+- slug: suggestedaction
+  name: Suggested Action
+  also_known_as: Next Best Action, Next Step Prompt, Recommended Action
+  pattern_type: ui_interaction
+  category: Onboarding
+  subcategory: Reaching first value
+  canonical_url: https://ui-patterns.com/patterns/SuggestedAction
+  local_path: patterns/suggestedaction.md
+  category_doc: categories/onboarding.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - act-on-recommended-next-step
+  - maintain-onboarding-momentum
+  interaction_category: onboarding-and-activation
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - cognitive-overload
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  workflow_context:
+  - first-time-onboarding
+  - habit-and-retention
+- slug: successstate
+  name: Success State
+  also_known_as: Completion Screen, Celebration Moment, Confirmation Screen
+  pattern_type: ui_interaction
+  category: Onboarding
+  subcategory: Reaching first value
+  canonical_url: https://ui-patterns.com/patterns/SuccessState
+  local_path: patterns/successstate.md
+  category_doc: categories/onboarding.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - confirm-milestone-completion
+  - advance-to-next-goal
+  interaction_category: feedback-and-system-status
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - low-risk
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - screen-reader
+  - keyboard
+  workflow_context:
+  - first-time-onboarding
+  - form-entry
+  - checkout-and-billing
+- slug: streakcounter
+  name: Streak Counter
+  also_known_as: Streaks, Activity Streak, Habit Streak
+  pattern_type: ui_interaction
+  category: Onboarding
+  subcategory: Coming back
+  canonical_url: https://ui-patterns.com/patterns/StreakCounter
+  local_path: patterns/streakcounter.md
+  category_doc: categories/onboarding.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - track-consecutive-activity
+  - sustain-recurring-habit
+  interaction_category: onboarding-and-activation
+  information_complexity: low
+  risk_level: medium
+  risk_dimensions:
+  - dark-pattern-abuse
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - screen-reader
+  workflow_context:
+  - habit-and-retention
+- slug: reminderscheduler
+  name: Reminder Scheduler
+  also_known_as: Scheduled Reminder, Plan Your Next Session, Reminder Setup
+  pattern_type: ui_interaction
+  category: Onboarding
+  subcategory: Coming back
+  canonical_url: https://ui-patterns.com/patterns/ReminderScheduler
+  local_path: patterns/reminderscheduler.md
+  category_doc: categories/onboarding.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - schedule-future-return-nudge
+  - configure-cadence-and-opt-out
+  interaction_category: onboarding-and-activation
+  information_complexity: medium
+  risk_level: medium
+  risk_dimensions:
+  - privacy-and-security
+  - workflow-interruption
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - touch
+  - keyboard
+  workflow_context:
+  - habit-and-retention
+  - account-lifecycle
+- slug: resumeprompt
+  name: Resume Prompt
+  also_known_as: Pick Up Where You Left Off, Continue Where You Left Off, Welcome
+    Back, Continue Card
+  pattern_type: ui_interaction
+  category: Onboarding
+  subcategory: Coming back
+  canonical_url: https://ui-patterns.com/patterns/ResumePrompt
+  local_path: patterns/resumeprompt.md
+  category_doc: categories/onboarding.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - resume-interrupted-work
+  - jump-to-recent-draft
+  interaction_category: navigation-and-wayfinding
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - privacy-and-security
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - cross-device
+  - keyboard
+  workflow_context:
+  - habit-and-retention
+  - authoring-and-editing
+- slug: devicehandoff
+  name: Device Handoff
+  also_known_as: Continue on Another Device, Cross-device Continuity, Send to Phone,
+    Scan to Continue
+  pattern_type: ui_interaction
+  category: Onboarding
+  subcategory: Coming back
+  canonical_url: https://ui-patterns.com/patterns/DeviceHandoff
+  local_path: patterns/devicehandoff.md
+  category_doc: categories/onboarding.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - continue-task-across-devices
+  - transfer-active-session
+  interaction_category: onboarding-and-activation
+  information_complexity: medium
+  risk_level: medium
+  risk_dimensions:
+  - privacy-and-security
+  - error-and-data-loss
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - cross-device
+  - touch
+  - keyboard
+  workflow_context:
+  - habit-and-retention
+  - authoring-and-editing
+- slug: capabilitynotice
+  name: Capability Notice
+  also_known_as: Capabilities and Limitations, AI Caveat, What I Can Do, Expectation
+    Setting
+  pattern_type: ui_interaction
+  category: Onboarding
+  subcategory: AI features
+  canonical_url: https://ui-patterns.com/patterns/CapabilityNotice
+  local_path: patterns/capabilitynotice.md
+  category_doc: categories/onboarding.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - understand-ai-strengths-and-limits
+  - calibrate-trust-before-prompting
+  interaction_category: ai-interaction
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - cognitive-overload
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - screen-reader
+  workflow_context:
+  - ai-assistance
+  - first-time-onboarding
+- slug: contextsetup
+  name: Context Setup
+  also_known_as: AI Context Setup, Custom Instructions, Memory Setup, Project Knowledge
+  pattern_type: ui_interaction
+  category: Onboarding
+  subcategory: AI features
+  canonical_url: https://ui-patterns.com/patterns/ContextSetup
+  local_path: patterns/contextsetup.md
+  category_doc: categories/onboarding.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - supply-role-and-domain-context
+  - personalize-ai-behavior
+  interaction_category: ai-interaction
+  information_complexity: medium
+  risk_level: medium
+  risk_dimensions:
+  - privacy-and-security
+  - cognitive-overload
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  workflow_context:
+  - ai-assistance
+  - workspace-setup
+- slug: suggestedprompts
+  name: Suggested Prompts
+  also_known_as: Starter Prompts, Prompt Suggestions, Example Prompts
+  pattern_type: ui_interaction
+  category: Onboarding
+  subcategory: AI features
+  canonical_url: https://ui-patterns.com/patterns/SuggestedPrompts
+  local_path: patterns/suggestedprompts.md
+  category_doc: categories/onboarding.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - overcome-blank-prompt-box
+  - launch-example-ai-queries
+  interaction_category: ai-interaction
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - cognitive-overload
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - pointer
+  - touch
+  - keyboard
+  workflow_context:
+  - ai-assistance
+  - first-time-onboarding
+- slug: refinementcontrols
+  name: Refinement Controls
+  also_known_as: Regenerate, Variations, Response Refinement, Steering Controls
+  pattern_type: ui_interaction
+  category: Onboarding
+  subcategory: AI features
+  canonical_url: https://ui-patterns.com/patterns/RefinementControls
+  local_path: patterns/refinementcontrols.md
+  category_doc: categories/onboarding.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - iterate-and-steer-ai-output
+  - adjust-tone-or-regenerate
+  interaction_category: ai-interaction
+  information_complexity: medium
+  risk_level: medium
+  risk_dimensions:
+  - error-and-data-loss
+  - accessibility-exclusion
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  workflow_context:
+  - ai-assistance
+  - authoring-and-editing
+- slug: sourcecitations
+  name: Source Citations
+  also_known_as: Citations, Confidence Indicators, Inferred Labels, Source Attribution
+  pattern_type: ui_interaction
+  category: Onboarding
+  subcategory: AI features
+  canonical_url: https://ui-patterns.com/patterns/SourceCitations
+  local_path: patterns/sourcecitations.md
+  category_doc: categories/onboarding.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - verify-ai-claims-against-sources
+  - inspect-confidence-and-grounding
+  interaction_category: ai-interaction
+  information_complexity: medium
+  risk_level: high
+  risk_dimensions:
+  - error-and-data-loss
+  - privacy-and-security
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - screen-reader
+  - responsive-reflow-critical
+  workflow_context:
+  - ai-assistance
+  - data-analysis
+- slug: featuregate
+  name: Feature Gate
+  also_known_as: Locked Feature, Upgrade Prompt, Premium Preview
+  pattern_type: ui_interaction
+  category: Onboarding
+  subcategory: Upgrades and exits
+  canonical_url: https://ui-patterns.com/patterns/FeatureGate
+  local_path: patterns/featuregate.md
+  category_doc: categories/onboarding.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - discover-locked-paid-capabilities
+  - understand-upgrade-path
+  interaction_category: access-monetization-and-exit
+  information_complexity: low
+  risk_level: medium
+  risk_dimensions:
+  - dark-pattern-abuse
+  - accessibility-exclusion
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - screen-reader
+  workflow_context:
+  - checkout-and-billing
+  - decision-and-conversion
+- slug: paywall
+  name: Paywall
+  also_known_as: Permission Wall,  Sign-Up Wall
+  pattern_type: ui_interaction
+  category: Onboarding
+  subcategory: Upgrades and exits
+  canonical_url: https://ui-patterns.com/patterns/Paywall
+  local_path: patterns/paywall.md
+  category_doc: categories/onboarding.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - gate-premium-content-or-tier
+  - convert-to-paid-plan
+  interaction_category: access-monetization-and-exit
+  information_complexity: medium
+  risk_level: high
+  risk_dimensions:
+  - dark-pattern-abuse
+  - workflow-interruption
+  - accessibility-exclusion
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  workflow_context:
+  - checkout-and-billing
+  - decision-and-conversion
+  - content-browsing
+- slug: usagemeter
+  name: Usage Meter
+  also_known_as: Usage Limit Indicator, Quota Meter, Plan Usage
+  pattern_type: ui_interaction
+  category: Onboarding
+  subcategory: Upgrades and exits
+  canonical_url: https://ui-patterns.com/patterns/UsageMeter
+  local_path: patterns/usagemeter.md
+  category_doc: categories/onboarding.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - monitor-plan-quota-consumption
+  - avoid-unexpected-limit-blocks
+  interaction_category: access-monetization-and-exit
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - dark-pattern-abuse
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - screen-reader
+  workflow_context:
+  - account-lifecycle
+  - checkout-and-billing
+- slug: trialcountdown
+  name: Trial Countdown
+  also_known_as: Trial Banner, Trial Status, Days Left
+  pattern_type: ui_interaction
+  category: Onboarding
+  subcategory: Upgrades and exits
+  canonical_url: https://ui-patterns.com/patterns/TrialCountdown
+  local_path: patterns/trialcountdown.md
+  category_doc: categories/onboarding.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - track-remaining-trial-time
+  - decide-before-auto-billing
+  interaction_category: access-monetization-and-exit
+  information_complexity: low
+  risk_level: medium
+  risk_dimensions:
+  - dark-pattern-abuse
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - screen-reader
+  workflow_context:
+  - account-lifecycle
+  - checkout-and-billing
+  - decision-and-conversion
+- slug: cancellationflow
+  name: Cancellation Flow
+  also_known_as: Cancel Flow, Offboarding, Exit Flow
+  pattern_type: ui_interaction
+  category: Onboarding
+  subcategory: Upgrades and exits
+  canonical_url: https://ui-patterns.com/patterns/CancellationFlow
+  local_path: patterns/cancellationflow.md
+  category_doc: categories/onboarding.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - cancel-subscription-or-delete-account
+  - export-data-and-confirm-exit
+  interaction_category: access-monetization-and-exit
+  information_complexity: medium
+  risk_level: high
+  risk_dimensions:
+  - dark-pattern-abuse
+  - error-and-data-loss
+  - privacy-and-security
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - account-lifecycle
+  - checkout-and-billing
+- slug: navigationtabs
+  name: Navigation Tabs
+  also_known_as: null
+  pattern_type: ui_interaction
+  category: Navigation
+  subcategory: Tabs
+  canonical_url: https://ui-patterns.com/patterns/NavigationTabs
+  local_path: patterns/navigationtabs.md
+  category_doc: categories/navigation.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - switch-top-level-sections
+  - orient-primary-location
+  interaction_category: navigation-and-wayfinding
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - accessibility-exclusion
+  - cognitive-overload
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - responsive-reflow-critical
+  workflow_context:
+  - navigation-wayfinding
+- slug: moduletabs
+  name: Module Tabs
+  also_known_as: null
+  pattern_type: ui_interaction
+  category: Navigation
+  subcategory: Tabs
+  canonical_url: https://ui-patterns.com/patterns/ModuleTabs
+  local_path: patterns/moduletabs.md
+  category_doc: categories/navigation.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - switch-in-panel-subviews
+  - preserve-parent-page-context
+  interaction_category: navigation-and-wayfinding
+  information_complexity: medium
+  risk_level: low
+  risk_dimensions:
+  - accessibility-exclusion
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - navigation-wayfinding
+  - data-analysis
+  - authoring-and-editing
+- slug: breadcrumbs
+  name: Breadcrumbs
+  also_known_as: null
+  pattern_type: ui_interaction
+  category: Navigation
+  subcategory: Jumping in hierarchy
+  canonical_url: https://ui-patterns.com/patterns/Breadcrumbs
+  local_path: patterns/breadcrumbs.md
+  category_doc: categories/navigation.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - inspect-hierarchical-depth
+  - jump-to-ancestor-pages
+  interaction_category: navigation-and-wayfinding
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - accessibility-exclusion
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  workflow_context:
+  - navigation-wayfinding
+  - content-browsing
+- slug: fatfooter
+  name: Fat Footer
+  also_known_as: Sitemap Footers
+  pattern_type: ui_interaction
+  category: Navigation
+  subcategory: Jumping in hierarchy
+  canonical_url: https://ui-patterns.com/patterns/FatFooter
+  local_path: patterns/fatfooter.md
+  category_doc: categories/navigation.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - access-key-sections-at-page-end
+  - reach-utility-and-policy-links
+  interaction_category: navigation-and-wayfinding
+  information_complexity: medium
+  risk_level: low
+  risk_dimensions:
+  - cognitive-overload
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - responsive-reflow-critical
+  workflow_context:
+  - navigation-wayfinding
+  - content-browsing
+- slug: modal-windows
+  name: Modal
+  also_known_as: Modal Window
+  pattern_type: ui_interaction
+  category: Navigation
+  subcategory: Jumping in hierarchy
+  canonical_url: https://ui-patterns.com/patterns/modal-windows
+  local_path: patterns/modal-windows.md
+  category_doc: categories/navigation.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - complete-blocking-focused-action
+  - confirm-critical-decision
+  interaction_category: navigation-and-wayfinding
+  information_complexity: medium
+  risk_level: high
+  risk_dimensions:
+  - workflow-interruption
+  - accessibility-exclusion
+  - error-and-data-loss
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - screen-reader
+  - touch
+  workflow_context:
+  - form-entry
+  - account-lifecycle
+  - checkout-and-billing
+- slug: notifications
+  name: Notifications
+  also_known_as: null
+  pattern_type: ui_interaction
+  category: Navigation
+  subcategory: Jumping in hierarchy
+  canonical_url: https://ui-patterns.com/patterns/notifications
+  local_path: patterns/notifications.md
+  category_doc: categories/navigation.md
+  inventory_status: verified
+  source_completeness: incomplete
+  research_status: completed
+  user_tasks:
+  - receive-async-status-updates
+  - review-timely-alerts-non-blockingly
+  interaction_category: feedback-and-system-status
+  information_complexity: low
+  risk_level: medium
+  risk_dimensions:
+  - workflow-interruption
+  - accessibility-exclusion
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - screen-reader
+  - touch
+  workflow_context:
+  - navigation-wayfinding
+  - social-and-community
+  - authoring-and-editing
+- slug: shortcutdropdown
+  name: Shortcut Dropdown
+  also_known_as: null
+  pattern_type: ui_interaction
+  category: Navigation
+  subcategory: Jumping in hierarchy
+  canonical_url: https://ui-patterns.com/patterns/ShortcutDropdown
+  local_path: patterns/shortcutdropdown.md
+  category_doc: categories/navigation.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - jump-to-frequent-destinations
+  - bypass-deep-hierarchy
+  interaction_category: navigation-and-wayfinding
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - accessibility-exclusion
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - pointer
+  - keyboard
+  - touch
+  workflow_context:
+  - navigation-wayfinding
+  - high-frequency-expert
+- slug: homelink
+  name: Home Link
+  also_known_as: Go Back to a Safe Place
+  pattern_type: ui_interaction
+  category: Navigation
+  subcategory: Jumping in hierarchy
+  canonical_url: https://ui-patterns.com/patterns/HomeLink
+  local_path: patterns/homelink.md
+  category_doc: categories/navigation.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - return-to-root-starting-page
+  - recover-from-deep-landing
+  interaction_category: navigation-and-wayfinding
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - low-risk
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  workflow_context:
+  - navigation-wayfinding
+- slug: verticaldropdownmenu
+  name: Vertical Dropdown Menu
+  also_known_as: null
+  pattern_type: ui_interaction
+  category: Navigation
+  subcategory: Menus
+  canonical_url: https://ui-patterns.com/patterns/VerticalDropdownMenu
+  local_path: patterns/verticaldropdownmenu.md
+  category_doc: categories/navigation.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - browse-multilevel-sidebar-hierarchy
+  - open-nested-flyout-links
+  interaction_category: navigation-and-wayfinding
+  information_complexity: high
+  risk_level: medium
+  risk_dimensions:
+  - accessibility-exclusion
+  - cognitive-overload
+  device_and_input_modes:
+  - desktop
+  - pointer
+  - keyboard
+  - responsive-reflow-critical
+  workflow_context:
+  - navigation-wayfinding
+  - content-browsing
+- slug: accordionmenu
+  name: Accordion Menu
+  also_known_as: null
+  pattern_type: ui_interaction
+  category: Navigation
+  subcategory: Menus
+  canonical_url: https://ui-patterns.com/patterns/AccordionMenu
+  local_path: patterns/accordionmenu.md
+  category_doc: categories/navigation.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - expand-subsections-inline
+  - navigate-two-level-rail
+  interaction_category: navigation-and-wayfinding
+  information_complexity: medium
+  risk_level: low
+  risk_dimensions:
+  - accessibility-exclusion
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - touch
+  - keyboard
+  workflow_context:
+  - navigation-wayfinding
+  - content-browsing
+- slug: horizontaldropdownmenu
+  name: Horizontal Dropdown Menu
+  also_known_as: null
+  pattern_type: ui_interaction
+  category: Navigation
+  subcategory: Menus
+  canonical_url: https://ui-patterns.com/patterns/HorizontalDropdownMenu
+  local_path: patterns/horizontaldropdownmenu.md
+  category_doc: categories/navigation.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - browse-shallow-top-bar-hierarchy
+  - reveal-second-level-links
+  interaction_category: navigation-and-wayfinding
+  information_complexity: medium
+  risk_level: medium
+  risk_dimensions:
+  - accessibility-exclusion
+  device_and_input_modes:
+  - desktop
+  - pointer
+  - keyboard
+  - responsive-reflow-critical
+  workflow_context:
+  - navigation-wayfinding
+  - content-browsing
+- slug: adaptableview
+  name: Adaptable View
+  also_known_as: null
+  pattern_type: ui_interaction
+  category: Navigation
+  subcategory: Content
+  canonical_url: https://ui-patterns.com/patterns/AdaptableView
+  local_path: patterns/adaptableview.md
+  category_doc: categories/navigation.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - switch-layout-density-or-view
+  - toggle-grid-vs-list
+  interaction_category: data-exploration-and-display
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - accessibility-exclusion
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - pointer
+  - touch
+  - keyboard
+  workflow_context:
+  - content-browsing
+  - data-analysis
+  - search-and-filtering
+- slug: articlelist
+  name: Article List
+  also_known_as: Media list
+  pattern_type: ui_interaction
+  category: Navigation
+  subcategory: Content
+  canonical_url: https://ui-patterns.com/patterns/ArticleList
+  local_path: patterns/articlelist.md
+  category_doc: categories/navigation.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - scan-editorial-headlines
+  - select-stories-to-read
+  interaction_category: data-exploration-and-display
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - low-risk
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  workflow_context:
+  - content-browsing
+- slug: tag
+  name: Tagging
+  also_known_as: null
+  pattern_type: ui_interaction
+  category: Navigation
+  subcategory: Content
+  canonical_url: https://ui-patterns.com/patterns/Tag
+  local_path: patterns/tag.md
+  category_doc: categories/navigation.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - label-items-with-keywords
+  - browse-cross-cutting-topics
+  interaction_category: data-exploration-and-display
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - cognitive-overload
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  workflow_context:
+  - content-browsing
+  - search-and-filtering
+  - authoring-and-editing
+- slug: pagination
+  name: Pagination
+  also_known_as: Paging
+  pattern_type: ui_interaction
+  category: Navigation
+  subcategory: Content
+  canonical_url: https://ui-patterns.com/patterns/Pagination
+  local_path: patterns/pagination.md
+  category_doc: categories/navigation.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - step-through-ordered-pages
+  - return-to-specific-page-position
+  interaction_category: navigation-and-wayfinding
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - accessibility-exclusion
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  workflow_context:
+  - search-and-filtering
+  - data-analysis
+  - content-browsing
+- slug: categorization
+  name: Categorization
+  also_known_as: Section
+  pattern_type: ui_interaction
+  category: Navigation
+  subcategory: Content
+  canonical_url: https://ui-patterns.com/patterns/categorization
+  local_path: patterns/categorization.md
+  category_doc: categories/navigation.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - organize-items-into-broad-groups
+  - browse-editorial-buckets
+  interaction_category: navigation-and-wayfinding
+  information_complexity: medium
+  risk_level: low
+  risk_dimensions:
+  - cognitive-overload
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  workflow_context:
+  - content-browsing
+  - navigation-wayfinding
+- slug: cards
+  name: Cards
+  also_known_as: null
+  pattern_type: ui_interaction
+  category: Navigation
+  subcategory: Content
+  canonical_url: https://ui-patterns.com/patterns/cards
+  local_path: patterns/cards.md
+  category_doc: categories/navigation.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - scan-heterogeneous-item-summaries
+  - act-on-grouped-media-and-links
+  interaction_category: data-exploration-and-display
+  information_complexity: medium
+  risk_level: low
+  risk_dimensions:
+  - cognitive-overload
+  - accessibility-exclusion
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - pointer
+  - touch
+  - keyboard
+  workflow_context:
+  - content-browsing
+  - data-analysis
+  - decision-and-conversion
+- slug: carousel
+  name: Carousel
+  also_known_as: Slideshow
+  pattern_type: ui_interaction
+  category: Navigation
+  subcategory: Content
+  canonical_url: https://ui-patterns.com/patterns/Carousel
+  local_path: patterns/carousel.md
+  category_doc: categories/navigation.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - cycle-visual-items-in-tight-slot
+  - browse-horizontal-media-strip
+  interaction_category: data-exploration-and-display
+  information_complexity: low
+  risk_level: medium
+  risk_dimensions:
+  - accessibility-exclusion
+  - cognitive-overload
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - touch
+  - pointer
+  - keyboard
+  workflow_context:
+  - content-browsing
+  - media-inspection
+- slug: progressivedisclosure
+  name: Progressive Disclosure
+  also_known_as: Revealing Interfaces
+  pattern_type: ui_interaction
+  category: Navigation
+  subcategory: Content
+  canonical_url: https://ui-patterns.com/patterns/ProgressiveDisclosure
+  local_path: patterns/progressivedisclosure.md
+  category_doc: categories/navigation.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - reveal-secondary-details-on-demand
+  - keep-primary-view-uncluttered
+  interaction_category: navigation-and-wayfinding
+  information_complexity: medium
+  risk_level: medium
+  risk_dimensions:
+  - cognitive-overload
+  - accessibility-exclusion
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - form-entry
+  - data-analysis
+  - content-browsing
+- slug: continuousscrolling
+  name: Continuous Scrolling
+  also_known_as: Infinite Scrolling,  Endless Page,  Endless Scroll
+  pattern_type: ui_interaction
+  category: Navigation
+  subcategory: Content
+  canonical_url: https://ui-patterns.com/patterns/ContinuousScrolling
+  local_path: patterns/continuousscrolling.md
+  category_doc: categories/navigation.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - consume-ordered-feed-continuously
+  - load-more-items-on-scroll
+  interaction_category: navigation-and-wayfinding
+  information_complexity: medium
+  risk_level: medium
+  risk_dimensions:
+  - accessibility-exclusion
+  - workflow-interruption
+  device_and_input_modes:
+  - mobile
+  - desktop
+  - touch
+  - keyboard
+  workflow_context:
+  - content-browsing
+  - social-and-community
+- slug: tagcloud
+  name: Tag Cloud
+  also_known_as: null
+  pattern_type: ui_interaction
+  category: Navigation
+  subcategory: Content
+  canonical_url: https://ui-patterns.com/patterns/TagCloud
+  local_path: patterns/tagcloud.md
+  category_doc: categories/navigation.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - scan-topic-popularity-visually
+  - explore-weighted-keywords
+  interaction_category: data-exploration-and-display
+  information_complexity: medium
+  risk_level: medium
+  risk_dimensions:
+  - cognitive-overload
+  - accessibility-exclusion
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  workflow_context:
+  - content-browsing
+  - search-and-filtering
+- slug: eventcalendar
+  name: Event Calendar
+  also_known_as: Upcoming Events, Schedule,  Itiniary
+  pattern_type: ui_interaction
+  category: Navigation
+  subcategory: Content
+  canonical_url: https://ui-patterns.com/patterns/EventCalendar
+  local_path: patterns/eventcalendar.md
+  category_doc: categories/navigation.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - discover-events-on-date-grid
+  - filter-schedules-by-timeframe
+  interaction_category: data-exploration-and-display
+  information_complexity: high
+  risk_level: medium
+  risk_dimensions:
+  - accessibility-exclusion
+  - cognitive-overload
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - pointer
+  - touch
+  - keyboard
+  - responsive-reflow-critical
+  workflow_context:
+  - content-browsing
+  - search-and-filtering
+- slug: archive
+  name: Archive
+  also_known_as: null
+  pattern_type: ui_interaction
+  category: Navigation
+  subcategory: Content
+  canonical_url: https://ui-patterns.com/patterns/Archive
+  local_path: patterns/archive.md
+  category_doc: categories/navigation.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - browse-chronological-history
+  - locate-dated-records
+  interaction_category: navigation-and-wayfinding
+  information_complexity: medium
+  risk_level: low
+  risk_dimensions:
+  - low-risk
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  workflow_context:
+  - content-browsing
+  - data-analysis
+- slug: thumbnail
+  name: Thumbnail
+  also_known_as: null
+  pattern_type: ui_interaction
+  category: Navigation
+  subcategory: Content
+  canonical_url: https://ui-patterns.com/patterns/Thumbnail
+  local_path: patterns/thumbnail.md
+  category_doc: categories/navigation.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - preview-visual-items-quickly
+  - choose-full-item-without-heavy-load
+  interaction_category: data-exploration-and-display
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - accessibility-exclusion
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - pointer
+  - touch
+  - keyboard
+  workflow_context:
+  - media-inspection
+  - content-browsing
+- slug: favorites
+  name: Favorites
+  also_known_as: Bookmarks,  Starred,  Wish List
+  pattern_type: ui_interaction
+  category: Navigation
+  subcategory: Content
+  canonical_url: https://ui-patterns.com/patterns/favorites
+  local_path: patterns/favorites.md
+  category_doc: categories/navigation.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - bookmark-items-for-later
+  - curate-personal-saved-list
+  interaction_category: data-exploration-and-display
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - error-and-data-loss
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - pointer
+  - touch
+  - keyboard
+  workflow_context:
+  - content-browsing
+  - social-and-community
+  - decision-and-conversion
+- slug: pull-to-refresh
+  name: Pull to refresh
+  also_known_as: Swipe to refresh
+  pattern_type: ui_interaction
+  category: Navigation
+  subcategory: Gestures
+  canonical_url: https://ui-patterns.com/patterns/pull-to-refresh
+  local_path: patterns/pull-to-refresh.md
+  category_doc: categories/navigation.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - manually-refresh-live-feed
+  - trigger-touch-gesture-reload
+  interaction_category: feedback-and-system-status
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - accessibility-exclusion
+  device_and_input_modes:
+  - mobile
+  - touch
+  - keyboard-alternative-required
+  workflow_context:
+  - content-browsing
+  - social-and-community
+- slug: tablefilter
+  name: Table Filter
+  also_known_as: null
+  pattern_type: ui_interaction
+  category: Dealing with data
+  subcategory: Tables
+  canonical_url: https://ui-patterns.com/patterns/TableFilter
+  local_path: patterns/tablefilter.md
+  category_doc: categories/dealing-with-data.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - narrow-table-rows-by-column
+  - chain-categorical-filters
+  interaction_category: data-exploration-and-display
+  information_complexity: medium
+  risk_level: medium
+  risk_dimensions:
+  - error-and-data-loss
+  - accessibility-exclusion
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - responsive-reflow-critical
+  workflow_context:
+  - data-analysis
+  - search-and-filtering
+- slug: alternatingrowcolors
+  name: Alternating Row Colors
+  also_known_as: Striped tables, Zebra striping
+  pattern_type: ui_interaction
+  category: Dealing with data
+  subcategory: Tables
+  canonical_url: https://ui-patterns.com/patterns/AlternatingRowColors
+  local_path: patterns/alternatingrowcolors.md
+  category_doc: categories/dealing-with-data.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - track-wide-table-rows-horizontally
+  - reduce-row-scan-errors
+  interaction_category: data-exploration-and-display
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - accessibility-exclusion
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - screen-reader
+  workflow_context:
+  - data-analysis
+- slug: sortbycolumn
+  name: Sort By Column
+  also_known_as: null
+  pattern_type: ui_interaction
+  category: Dealing with data
+  subcategory: Tables
+  canonical_url: https://ui-patterns.com/patterns/SortByColumn
+  local_path: patterns/sortbycolumn.md
+  category_doc: categories/dealing-with-data.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - reorder-table-rows-by-column
+  - compare-extremes-or-values
+  interaction_category: data-exploration-and-display
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - accessibility-exclusion
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - pointer
+  - keyboard
+  - touch
+  workflow_context:
+  - data-analysis
+  - search-and-filtering
+- slug: frequently-asked-questions-faq
+  name: Frequently Asked Questions (FAQ)
+  also_known_as: Service Center, Help Center
+  pattern_type: ui_interaction
+  category: Dealing with data
+  subcategory: Formatting data
+  canonical_url: https://ui-patterns.com/patterns/frequently-asked-questions-faq
+  local_path: patterns/frequently-asked-questions-faq.md
+  category_doc: categories/dealing-with-data.md
+  inventory_status: verified
+  source_completeness: incomplete
+  research_status: completed
+  user_tasks:
+  - find-self-serve-answers
+  - resolve-recurring-questions
+  interaction_category: data-exploration-and-display
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - cognitive-overload
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - screen-reader
+  workflow_context:
+  - content-browsing
+  - decision-and-conversion
+- slug: dashboard
+  name: Dashboard
+  also_known_as: Cockpit
+  pattern_type: ui_interaction
+  category: Dealing with data
+  subcategory: Formatting data
+  canonical_url: https://ui-patterns.com/patterns/dashboard
+  local_path: patterns/dashboard.md
+  category_doc: categories/dealing-with-data.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - monitor-kpis-at-a-glance
+  - detect-anomalies-across-sources
+  interaction_category: data-exploration-and-display
+  information_complexity: high
+  risk_level: medium
+  risk_dimensions:
+  - cognitive-overload
+  - accessibility-exclusion
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - responsive-reflow-critical
+  workflow_context:
+  - data-analysis
+  - high-frequency-expert
+- slug: copybox
+  name: Copy Box
+  also_known_as: null
+  pattern_type: ui_interaction
+  category: Dealing with data
+  subcategory: Formatting data
+  canonical_url: https://ui-patterns.com/patterns/CopyBox
+  local_path: patterns/copybox.md
+  category_doc: categories/dealing-with-data.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - copy-preformatted-code-or-tokens
+  - preserve-exact-whitespace
+  interaction_category: data-exploration-and-display
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - accessibility-exclusion
+  - privacy-and-security
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - pointer
+  - touch
+  - keyboard
+  workflow_context:
+  - authoring-and-editing
+  - workspace-setup
+- slug: gallery
+  name: Gallery
+  also_known_as: Slideshow
+  pattern_type: ui_interaction
+  category: Dealing with data
+  subcategory: Images
+  canonical_url: https://ui-patterns.com/patterns/Gallery
+  local_path: patterns/gallery.md
+  category_doc: categories/dealing-with-data.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - browse-image-collection-sequentially
+  - inspect-large-frames
+  interaction_category: data-exploration-and-display
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - accessibility-exclusion
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - pointer
+  - touch
+  - keyboard
+  workflow_context:
+  - media-inspection
+  - content-browsing
+- slug: slideshow
+  name: Slideshow
+  also_known_as: null
+  pattern_type: ui_interaction
+  category: Dealing with data
+  subcategory: Images
+  canonical_url: https://ui-patterns.com/patterns/Slideshow
+  local_path: patterns/slideshow.md
+  category_doc: categories/dealing-with-data.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - present-compact-featured-images
+  - step-through-media-sequence
+  interaction_category: data-exploration-and-display
+  information_complexity: low
+  risk_level: medium
+  risk_dimensions:
+  - accessibility-exclusion
+  - cognitive-overload
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - pointer
+  - touch
+  - keyboard
+  workflow_context:
+  - media-inspection
+  - content-browsing
+- slug: imagezoom
+  name: Image Zoom
+  also_known_as: Magnify image
+  pattern_type: ui_interaction
+  category: Dealing with data
+  subcategory: Images
+  canonical_url: https://ui-patterns.com/patterns/ImageZoom
+  local_path: patterns/imagezoom.md
+  category_doc: categories/dealing-with-data.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - inspect-high-resolution-details
+  - zoom-on-demand
+  interaction_category: data-exploration-and-display
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - accessibility-exclusion
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - pointer
+  - touch
+  - keyboard
+  workflow_context:
+  - media-inspection
+  - decision-and-conversion
+- slug: autocomplete
+  name: Autocomplete
+  also_known_as: Auto Suggest
+  pattern_type: ui_interaction
+  category: Dealing with data
+  subcategory: Search
+  canonical_url: https://ui-patterns.com/patterns/Autocomplete
+  local_path: patterns/autocomplete.md
+  category_doc: categories/dealing-with-data.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - suggest-matching-queries
+  - prevent-typos-and-aid-recall
+  interaction_category: form-and-data-entry
+  information_complexity: medium
+  risk_level: low
+  risk_dimensions:
+  - accessibility-exclusion
+  - privacy-and-security
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - search-and-filtering
+  - form-entry
+- slug: livefilter
+  name: Search Filters
+  also_known_as: Live Filters, Refining Search
+  pattern_type: ui_interaction
+  category: Dealing with data
+  subcategory: Search
+  canonical_url: https://ui-patterns.com/patterns/LiveFilter
+  local_path: patterns/livefilter.md
+  category_doc: categories/dealing-with-data.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - narrow-search-results-with-facets
+  - combine-attribute-filters
+  interaction_category: data-exploration-and-display
+  information_complexity: high
+  risk_level: medium
+  risk_dimensions:
+  - cognitive-overload
+  - accessibility-exclusion
+  - dark-pattern-abuse
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - responsive-reflow-critical
+  workflow_context:
+  - search-and-filtering
+  - data-analysis
+  - decision-and-conversion
+- slug: testimonials
+  name: Testimonials
+  also_known_as: null
+  pattern_type: ui_interaction
+  category: Social
+  subcategory: Reputation
+  canonical_url: https://ui-patterns.com/patterns/testimonials
+  local_path: patterns/testimonials.md
+  category_doc: categories/ui-social.md
+  inventory_status: verified
+  source_completeness: incomplete
+  research_status: completed
+  user_tasks:
+  - evaluate-peer-endorsements
+  - build-prospect-trust
+  interaction_category: social-and-collaboration
+  information_complexity: low
+  risk_level: medium
+  risk_dimensions:
+  - dark-pattern-abuse
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - screen-reader
+  workflow_context:
+  - decision-and-conversion
+  - content-browsing
+- slug: leaderboard
+  name: Leaderboard
+  also_known_as: Highscore
+  pattern_type: ui_interaction
+  category: Social
+  subcategory: Reputation
+  canonical_url: https://ui-patterns.com/patterns/leaderboard
+  local_path: patterns/leaderboard.md
+  category_doc: categories/ui-social.md
+  inventory_status: verified
+  source_completeness: incomplete
+  research_status: completed
+  user_tasks:
+  - compare-top-performer-ranks
+  - motivate-competitive-participation
+  interaction_category: social-and-collaboration
+  information_complexity: medium
+  risk_level: medium
+  risk_dimensions:
+  - dark-pattern-abuse
+  - privacy-and-security
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - screen-reader
+  workflow_context:
+  - social-and-community
+  - habit-and-retention
+- slug: collectibleachievements
+  name: Collectible Achievements
+  also_known_as: Badges,  Trophies, Achievements, Accomplishments
+  pattern_type: ui_interaction
+  category: Social
+  subcategory: Reputation
+  canonical_url: https://ui-patterns.com/patterns/CollectibleAchievements
+  local_path: patterns/collectibleachievements.md
+  category_doc: categories/ui-social.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - earn-and-browse-milestone-badges
+  - recognize-skill-progression
+  interaction_category: social-and-collaboration
+  information_complexity: medium
+  risk_level: low
+  risk_dimensions:
+  - dark-pattern-abuse
+  - accessibility-exclusion
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - screen-reader
+  workflow_context:
+  - habit-and-retention
+  - social-and-community
+- slug: activitystream
+  name: Activity Stream
+  also_known_as: Activity Feed,  News Feed
+  pattern_type: ui_interaction
+  category: Social
+  subcategory: Social interactions
+  canonical_url: https://ui-patterns.com/patterns/ActivityStream
+  local_path: patterns/activitystream.md
+  category_doc: categories/ui-social.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - monitor-recent-team-or-peer-actions
+  - stay-aware-asynchronously
+  interaction_category: social-and-collaboration
+  information_complexity: medium
+  risk_level: medium
+  risk_dimensions:
+  - cognitive-overload
+  - privacy-and-security
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - screen-reader
+  workflow_context:
+  - social-and-community
+  - content-browsing
+- slug: auto-sharing
+  name: Auto-sharing
+  also_known_as: Auto share
+  pattern_type: ui_interaction
+  category: Social
+  subcategory: Social interactions
+  canonical_url: https://ui-patterns.com/patterns/auto-sharing
+  local_path: patterns/auto-sharing.md
+  category_doc: categories/ui-social.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - broadcast-routine-activity-automatically
+  - manage-sharing-consent
+  interaction_category: social-and-collaboration
+  information_complexity: low
+  risk_level: high
+  risk_dimensions:
+  - privacy-and-security
+  - dark-pattern-abuse
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  workflow_context:
+  - social-and-community
+  - account-lifecycle
+- slug: friend-list
+  name: Friend list
+  also_known_as: Contacts
+  pattern_type: ui_interaction
+  category: Social
+  subcategory: Social interactions
+  canonical_url: https://ui-patterns.com/patterns/friend-list
+  local_path: patterns/friend-list.md
+  category_doc: categories/ui-social.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - browse-and-manage-connections
+  - filter-contact-directory
+  interaction_category: social-and-collaboration
+  information_complexity: medium
+  risk_level: medium
+  risk_dimensions:
+  - privacy-and-security
+  - accessibility-exclusion
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  workflow_context:
+  - social-and-community
+- slug: direct-messaging
+  name: Chat
+  also_known_as: Inbox, Direct Messaging, Private Messaging,  Group Chat
+  pattern_type: ui_interaction
+  category: Social
+  subcategory: Social interactions
+  canonical_url: https://ui-patterns.com/patterns/direct-messaging
+  local_path: patterns/direct-messaging.md
+  category_doc: categories/ui-social.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - exchange-private-messages
+  - hold-threaded-or-live-chat
+  interaction_category: social-and-collaboration
+  information_complexity: high
+  risk_level: medium
+  risk_dimensions:
+  - privacy-and-security
+  - accessibility-exclusion
+  - workflow-interruption
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - responsive-reflow-critical
+  workflow_context:
+  - social-and-community
+- slug: invite-friends
+  name: Invite friends
+  also_known_as: Find Friends
+  pattern_type: ui_interaction
+  category: Social
+  subcategory: Social interactions
+  canonical_url: https://ui-patterns.com/patterns/invite-friends
+  local_path: patterns/invite-friends.md
+  category_doc: categories/ui-social.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - invite-external-contacts
+  - share-referral-or-workspace-link
+  interaction_category: social-and-collaboration
+  information_complexity: medium
+  risk_level: high
+  risk_dimensions:
+  - privacy-and-security
+  - dark-pattern-abuse
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  workflow_context:
+  - social-and-community
+  - first-time-onboarding
+  - workspace-setup
+- slug: friend
+  name: Friend
+  also_known_as: null
+  pattern_type: ui_interaction
+  category: Social
+  subcategory: Social interactions
+  canonical_url: https://ui-patterns.com/patterns/friend
+  local_path: patterns/friend.md
+  category_doc: categories/ui-social.md
+  inventory_status: verified
+  source_completeness: incomplete
+  research_status: completed
+  user_tasks:
+  - establish-mutual-connection
+  - approve-or-decline-request
+  interaction_category: social-and-collaboration
+  information_complexity: low
+  risk_level: medium
+  risk_dimensions:
+  - privacy-and-security
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  workflow_context:
+  - social-and-community
+- slug: follow
+  name: Follow
+  also_known_as: Subscribe
+  pattern_type: ui_interaction
+  category: Social
+  subcategory: Social interactions
+  canonical_url: https://ui-patterns.com/patterns/follow
+  local_path: patterns/follow.md
+  category_doc: categories/ui-social.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - subscribe-to-creators-or-topics
+  - unfollow-asynchronously
+  interaction_category: social-and-collaboration
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - privacy-and-security
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  workflow_context:
+  - social-and-community
+  - content-browsing
+- slug: reaction
+  name: Reaction
+  also_known_as: Like,  Heart
+  pattern_type: ui_interaction
+  category: Social
+  subcategory: Social interactions
+  canonical_url: https://ui-patterns.com/patterns/reaction
+  local_path: patterns/reaction.md
+  category_doc: categories/ui-social.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - express-lightweight-sentiment
+  - toggle-emoji-or-like-count
+  interaction_category: social-and-collaboration
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - accessibility-exclusion
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - pointer
+  - touch
+  - keyboard
+  workflow_context:
+  - social-and-community
+  - content-browsing
+- slug: coupon
+  name: Coupon
+  also_known_as: null
+  pattern_type: ui_interaction
+  category: Miscellaneous
+  subcategory: Shopping
+  canonical_url: https://ui-patterns.com/patterns/Coupon
+  local_path: patterns/coupon.md
+  category_doc: categories/miscellaneous.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - apply-promotional-discount-code
+  - verify-total-price-reduction
+  interaction_category: access-monetization-and-exit
+  information_complexity: low
+  risk_level: medium
+  risk_dimensions:
+  - workflow-interruption
+  - error-and-data-loss
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  workflow_context:
+  - checkout-and-billing
+  - decision-and-conversion
+- slug: pricingtable
+  name: Pricing table
+  also_known_as: null
+  pattern_type: ui_interaction
+  category: Miscellaneous
+  subcategory: Shopping
+  canonical_url: https://ui-patterns.com/patterns/PricingTable
+  local_path: patterns/pricingtable.md
+  category_doc: categories/miscellaneous.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - compare-subscription-plans
+  - evaluate-tier-limits-and-billing
+  interaction_category: access-monetization-and-exit
+  information_complexity: medium
+  risk_level: medium
+  risk_dimensions:
+  - dark-pattern-abuse
+  - cognitive-overload
+  - accessibility-exclusion
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - responsive-reflow-critical
+  workflow_context:
+  - decision-and-conversion
+  - checkout-and-billing
+- slug: productpage
+  name: Product page
+  also_known_as: null
+  pattern_type: ui_interaction
+  category: Miscellaneous
+  subcategory: Shopping
+  canonical_url: https://ui-patterns.com/patterns/ProductPage
+  local_path: patterns/productpage.md
+  category_doc: categories/miscellaneous.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - inspect-product-specs-and-media
+  - select-variant-and-purchase
+  interaction_category: data-exploration-and-display
+  information_complexity: high
+  risk_level: medium
+  risk_dimensions:
+  - cognitive-overload
+  - dark-pattern-abuse
+  - accessibility-exclusion
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - responsive-reflow-critical
+  workflow_context:
+  - decision-and-conversion
+  - checkout-and-billing
+- slug: shoppingcart
+  name: Shopping Cart
+  also_known_as: Cart
+  pattern_type: ui_interaction
+  category: Miscellaneous
+  subcategory: Shopping
+  canonical_url: https://ui-patterns.com/patterns/ShoppingCart
+  local_path: patterns/shoppingcart.md
+  category_doc: categories/miscellaneous.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - collect-and-review-selected-items
+  - adjust-quantities-before-checkout
+  interaction_category: access-monetization-and-exit
+  information_complexity: medium
+  risk_level: high
+  risk_dimensions:
+  - error-and-data-loss
+  - dark-pattern-abuse
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - cross-device
+  workflow_context:
+  - checkout-and-billing
+  - decision-and-conversion
+- slug: tipafriend
+  name: Tip A Friend
+  also_known_as: Tell a friend
+  pattern_type: ui_interaction
+  category: Miscellaneous
+  subcategory: Increasing frequency
+  canonical_url: https://ui-patterns.com/patterns/TipAFriend
+  local_path: patterns/tipafriend.md
+  category_doc: categories/miscellaneous.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - share-specific-item-with-peer
+  - send-contextual-recommendation
+  interaction_category: social-and-collaboration
+  information_complexity: low
+  risk_level: medium
+  risk_dimensions:
+  - privacy-and-security
+  - dark-pattern-abuse
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  workflow_context:
+  - social-and-community
+  - content-browsing
+- slug: statusquo-bias
+  name: Status-Quo Bias
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Cognition
+  subcategory: Loss Aversion
+  canonical_url: https://ui-patterns.com/patterns/Statusquo-bias
+  local_path: patterns/statusquo-bias.md
+  category_doc: categories/cognition.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - design-safe-default-selections
+  - audit-opt-in-inertia
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: low
+  risk_level: medium
+  risk_dimensions:
+  - dark-pattern-abuse
+  - error-and-data-loss
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - form-entry
+  - decision-and-conversion
+  - account-lifecycle
+- slug: optimism-bias
+  name: Optimism Bias
+  also_known_as: Optimistic Bias,  Positivity Bias,  Unrealistic Optimism,   Comparative
+    Optimism
+  pattern_type: persuasive_cognitive
+  category: Cognition
+  subcategory: Loss Aversion
+  canonical_url: https://ui-patterns.com/patterns/optimism-bias
+  local_path: patterns/optimism-bias.md
+  category_doc: categories/cognition.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - calibrate-risk-and-effort-estimates
+  - prevent-overconfident-skipping
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: low
+  risk_level: medium
+  risk_dimensions:
+  - error-and-data-loss
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - decision-and-conversion
+  - form-entry
+  - account-lifecycle
+- slug: framing
+  name: Framing
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Cognition
+  subcategory: Loss Aversion
+  canonical_url: https://ui-patterns.com/patterns/framing
+  local_path: patterns/framing.md
+  category_doc: categories/cognition.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - present-gains-losses-truthfully
+  - compare-options-clearly
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: medium
+  risk_level: high
+  risk_dimensions:
+  - dark-pattern-abuse
+  - cognitive-overload
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - decision-and-conversion
+  - checkout-and-billing
+  - account-lifecycle
+- slug: ikea-effect
+  name: IKEA effect
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Cognition
+  subcategory: Loss Aversion
+  canonical_url: https://ui-patterns.com/patterns/ikea-effect
+  local_path: patterns/ikea-effect.md
+  category_doc: categories/cognition.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - foster-ownership-via-customization
+  - allow-early-workspace-building
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: medium
+  risk_level: low
+  risk_dimensions:
+  - low-risk
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - first-time-onboarding
+  - workspace-setup
+  - authoring-and-editing
+- slug: decoy-effect
+  name: Decoy Effect
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Cognition
+  subcategory: Loss Aversion
+  canonical_url: https://ui-patterns.com/patterns/decoy-effect
+  local_path: patterns/decoy-effect.md
+  category_doc: categories/cognition.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - structure-tier-comparisons
+  - audit-pricing-manipulation
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: medium
+  risk_level: high
+  risk_dimensions:
+  - dark-pattern-abuse
+  - cognitive-overload
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - decision-and-conversion
+  - checkout-and-billing
+- slug: loss-aversion
+  name: Loss Aversion
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Cognition
+  subcategory: Loss Aversion
+  canonical_url: https://ui-patterns.com/patterns/Loss-aversion
+  local_path: patterns/loss-aversion.md
+  category_doc: categories/cognition.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - protect-saved-work-and-trials
+  - audit-coercive-loss-framing
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: medium
+  risk_level: high
+  risk_dimensions:
+  - dark-pattern-abuse
+  - workflow-interruption
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - decision-and-conversion
+  - account-lifecycle
+  - checkout-and-billing
+- slug: sunk-cost-effect
+  name: Sunk Cost Effect
+  also_known_as: Sunk Cost Fallacy
+  pattern_type: persuasive_cognitive
+  category: Cognition
+  subcategory: Loss Aversion
+  canonical_url: https://ui-patterns.com/patterns/sunk-cost-effect
+  local_path: patterns/sunk-cost-effect.md
+  category_doc: categories/cognition.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - preserve-user-investment-ethically
+  - prevent-exit-traps
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: medium
+  risk_level: high
+  risk_dimensions:
+  - dark-pattern-abuse
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - account-lifecycle
+  - habit-and-retention
+- slug: endowment-effect
+  name: Endowment Effect
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Cognition
+  subcategory: Loss Aversion
+  canonical_url: https://ui-patterns.com/patterns/Endowment-effect
+  local_path: patterns/endowment-effect.md
+  category_doc: categories/cognition.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - let-users-personalize-before-commit
+  - clarify-owned-artifacts
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: medium
+  risk_level: medium
+  risk_dimensions:
+  - dark-pattern-abuse
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - first-time-onboarding
+  - decision-and-conversion
+- slug: negativity-bias
+  name: Negativity bias
+  also_known_as: Negativity Effect
+  pattern_type: persuasive_cognitive
+  category: Cognition
+  subcategory: Loss Aversion
+  canonical_url: https://ui-patterns.com/patterns/Negativity-bias
+  local_path: patterns/negativity-bias.md
+  category_doc: categories/cognition.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - mitigate-trust-damage-from-errors
+  - balance-error-recovery
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: low
+  risk_level: medium
+  risk_dimensions:
+  - error-and-data-loss
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - form-entry
+  - ai-assistance
+  - checkout-and-billing
+- slug: illusion-of-control
+  name: Illusion of control
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Cognition
+  subcategory: Other cognitive biases
+  canonical_url: https://ui-patterns.com/patterns/Illusion-of-control
+  local_path: patterns/illusion-of-control.md
+  category_doc: categories/cognition.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - provide-meaningful-user-agency
+  - avoid-placebo-controls
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: low
+  risk_level: medium
+  risk_dimensions:
+  - dark-pattern-abuse
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - ai-assistance
+  - workspace-setup
+  - decision-and-conversion
+- slug: set-completion
+  name: Set Completion
+  also_known_as: Pseudo-set framing
+  pattern_type: persuasive_cognitive
+  category: Cognition
+  subcategory: Other cognitive biases
+  canonical_url: https://ui-patterns.com/patterns/set-completion
+  local_path: patterns/set-completion.md
+  category_doc: categories/cognition.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - motivate-finishing-grouped-tasks
+  - visualize-collection-progress
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - dark-pattern-abuse
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - first-time-onboarding
+  - habit-and-retention
+- slug: present-bias
+  name: Present Bias
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Cognition
+  subcategory: Other cognitive biases
+  canonical_url: https://ui-patterns.com/patterns/present-bias
+  local_path: patterns/present-bias.md
+  category_doc: categories/cognition.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - reduce-immediate-signup-friction
+  - surface-immediate-value
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: low
+  risk_level: medium
+  risk_dimensions:
+  - dark-pattern-abuse
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - first-time-onboarding
+  - decision-and-conversion
+- slug: delay-discounting
+  name: Delay Discounting
+  also_known_as: Hyperbolic discounting
+  pattern_type: persuasive_cognitive
+  category: Cognition
+  subcategory: Other cognitive biases
+  canonical_url: https://ui-patterns.com/patterns/delay-discounting
+  local_path: patterns/delay-discounting.md
+  category_doc: categories/cognition.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - deliver-fast-time-to-value
+  - minimize-waiting-for-payoff
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - low-risk
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - first-time-onboarding
+  - decision-and-conversion
+- slug: need-for-closure
+  name: Need for Closure
+  also_known_as: Need for Cognitive Closure, Need for Certainty
+  pattern_type: persuasive_cognitive
+  category: Cognition
+  subcategory: Other cognitive biases
+  canonical_url: https://ui-patterns.com/patterns/Need-for-closure
+  local_path: patterns/need-for-closure.md
+  category_doc: categories/cognition.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - resolve-workflow-ambiguity
+  - provide-clear-completion-states
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - cognitive-overload
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - form-entry
+  - checkout-and-billing
+  - first-time-onboarding
+- slug: curiosity
+  name: Curiosity
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Cognition
+  subcategory: Other cognitive biases
+  canonical_url: https://ui-patterns.com/patterns/curiosity
+  local_path: patterns/curiosity.md
+  category_doc: categories/cognition.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - encourage-safe-exploration
+  - avoid-clickbait-teasers
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: low
+  risk_level: medium
+  risk_dimensions:
+  - dark-pattern-abuse
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - first-time-onboarding
+  - content-browsing
+- slug: priming-effect
+  name: Priming Effect
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Cognition
+  subcategory: Other cognitive biases
+  canonical_url: https://ui-patterns.com/patterns/priming-effect
+  local_path: patterns/priming-effect.md
+  category_doc: categories/cognition.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - set-clear-contextual-expectations
+  - avoid-manipulative-framing
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: medium
+  risk_level: medium
+  risk_dimensions:
+  - dark-pattern-abuse
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - first-time-onboarding
+  - decision-and-conversion
+- slug: value-attribution
+  name: Value Attribution
+  also_known_as: Attribution Theory
+  pattern_type: persuasive_cognitive
+  category: Cognition
+  subcategory: Other cognitive biases
+  canonical_url: https://ui-patterns.com/patterns/Value-attribution
+  local_path: patterns/value-attribution.md
+  category_doc: categories/cognition.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - communicate-authentic-quality
+  - avoid-superficial-polish-over-usability
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - dark-pattern-abuse
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - decision-and-conversion
+- slug: peakend-rule
+  name: Peak-end rule
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Cognition
+  subcategory: Other cognitive biases
+  canonical_url: https://ui-patterns.com/patterns/Peakend-rule
+  local_path: patterns/peakend-rule.md
+  category_doc: categories/cognition.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - polish-key-milestones-and-exits
+  - recover-gracefully-from-errors
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - low-risk
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - checkout-and-billing
+  - account-lifecycle
+  - first-time-onboarding
+- slug: cashless-effect
+  name: Cashless Effect
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Cognition
+  subcategory: Other cognitive biases
+  canonical_url: https://ui-patterns.com/patterns/cashless-effect
+  local_path: patterns/cashless-effect.md
+  category_doc: categories/cognition.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - keep-abstract-payments-transparent
+  - prevent-accidental-overspend
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: medium
+  risk_level: high
+  risk_dimensions:
+  - dark-pattern-abuse
+  - error-and-data-loss
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - checkout-and-billing
+- slug: temptation-bundling
+  name: Temptation Bundling
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Cognition
+  subcategory: Other cognitive biases
+  canonical_url: https://ui-patterns.com/patterns/temptation-bundling
+  local_path: patterns/temptation-bundling.md
+  category_doc: categories/cognition.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - pair-effortful-tasks-with-enjoyable-feedback
+  - sustain-routine-completion
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - low-risk
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - habit-and-retention
+  - first-time-onboarding
+- slug: inaction-inertia-effect
+  name: Inaction Inertia Effect
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Cognition
+  subcategory: Other cognitive biases
+  canonical_url: https://ui-patterns.com/patterns/inaction-inertia-effect
+  local_path: patterns/inaction-inertia-effect.md
+  category_doc: categories/cognition.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - reframe-follow-up-offers-honestly
+  - avoid-punitive-missed-offer-copy
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: low
+  risk_level: medium
+  risk_dimensions:
+  - dark-pattern-abuse
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - decision-and-conversion
+  - checkout-and-billing
+- slug: choice-closure
+  name: Choice Closure
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Cognition
+  subcategory: Other cognitive biases
+  canonical_url: https://ui-patterns.com/patterns/choice-closure
+  local_path: patterns/choice-closure.md
+  category_doc: categories/cognition.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - provide-decisive-confirmation-ritual
+  - reduce-post-choice-regret
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - low-risk
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - checkout-and-billing
+  - decision-and-conversion
+- slug: limited-choice
+  name: Limited Choice
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Cognition
+  subcategory: Scarcity
+  canonical_url: https://ui-patterns.com/patterns/Limited-choice
+  local_path: patterns/limited-choice.md
+  category_doc: categories/cognition.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - curate-manageable-option-sets
+  - prevent-choice-overload
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: medium
+  risk_level: low
+  risk_dimensions:
+  - cognitive-overload
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - decision-and-conversion
+  - first-time-onboarding
+  - form-entry
+- slug: scarcity
+  name: Scarcity
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Cognition
+  subcategory: Scarcity
+  canonical_url: https://ui-patterns.com/patterns/Scarcity
+  local_path: patterns/scarcity.md
+  category_doc: categories/cognition.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - reflect-genuine-inventory-limits
+  - audit-fake-urgency-dark-patterns
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: low
+  risk_level: high
+  risk_dimensions:
+  - dark-pattern-abuse
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - decision-and-conversion
+  - checkout-and-billing
+- slug: limited-duration
+  name: Limited duration
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Cognition
+  subcategory: Scarcity
+  canonical_url: https://ui-patterns.com/patterns/Limited-duration
+  local_path: patterns/limited-duration.md
+  category_doc: categories/cognition.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - communicate-real-deadlines-clearly
+  - audit-fake-countdown-timers
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: low
+  risk_level: high
+  risk_dimensions:
+  - dark-pattern-abuse
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - decision-and-conversion
+  - checkout-and-billing
+  - account-lifecycle
+- slug: appropriate-challenge
+  name: Appropriate Challenge
+  also_known_as: Flow channel
+  pattern_type: persuasive_cognitive
+  category: Game mechanics
+  subcategory: Gameplay design
+  canonical_url: https://ui-patterns.com/patterns/Appropriate-challenge
+  local_path: patterns/appropriate-challenge.md
+  category_doc: categories/game-mechanics.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - calibrate-task-difficulty-to-skill
+  - prevent-boredom-or-overwhelm
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: medium
+  risk_level: low
+  risk_dimensions:
+  - cognitive-overload
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - first-time-onboarding
+  - habit-and-retention
+- slug: storytelling
+  name: Storytelling
+  also_known_as: Narrative
+  pattern_type: persuasive_cognitive
+  category: Game mechanics
+  subcategory: Gameplay design
+  canonical_url: https://ui-patterns.com/patterns/Storytelling
+  local_path: patterns/storytelling.md
+  category_doc: categories/game-mechanics.md
+  inventory_status: verified
+  source_completeness: incomplete
+  research_status: completed
+  user_tasks:
+  - frame-workflows-in-clear-narrative
+  - build-emotional-context
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: medium
+  risk_level: low
+  risk_dimensions:
+  - cognitive-overload
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - first-time-onboarding
+  - decision-and-conversion
+- slug: intentional-gaps
+  name: Intentional Gaps
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Game mechanics
+  subcategory: Gameplay design
+  canonical_url: https://ui-patterns.com/patterns/Intentional-gaps
+  local_path: patterns/intentional-gaps.md
+  category_doc: categories/game-mechanics.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - prompt-completion-with-visible-gaps
+  - guide-next-contribution
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - dark-pattern-abuse
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - first-time-onboarding
+  - workspace-setup
+- slug: investment-loops
+  name: Investment Loops
+  also_known_as: Hook Model,  Habit Loop
+  pattern_type: persuasive_cognitive
+  category: Game mechanics
+  subcategory: Gameplay design
+  canonical_url: https://ui-patterns.com/patterns/investment-loops
+  local_path: patterns/investment-loops.md
+  category_doc: categories/game-mechanics.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - store-user-effort-as-lasting-value
+  - strengthen-return-motivation
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: medium
+  risk_level: medium
+  risk_dimensions:
+  - dark-pattern-abuse
+  - privacy-and-security
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - habit-and-retention
+  - workspace-setup
+- slug: periodic-events
+  name: Periodic Events
+  also_known_as: Traditions
+  pattern_type: persuasive_cognitive
+  category: Game mechanics
+  subcategory: Gameplay design
+  canonical_url: https://ui-patterns.com/patterns/periodic-events
+  local_path: patterns/periodic-events.md
+  category_doc: categories/game-mechanics.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - establish-recurring-product-cadence
+  - avoid-punitive-fomo
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: medium
+  risk_level: medium
+  risk_dimensions:
+  - dark-pattern-abuse
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - habit-and-retention
+  - social-and-community
+- slug: hedonic-adaptation
+  name: Hedonic Adaptation
+  also_known_as: Hedonic Treadmill
+  pattern_type: persuasive_cognitive
+  category: Game mechanics
+  subcategory: Gameplay design
+  canonical_url: https://ui-patterns.com/patterns/hedonic-adaptation
+  local_path: patterns/hedonic-adaptation.md
+  category_doc: categories/game-mechanics.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - prevent-reward-fatigue
+  - sustain-long-term-novelty
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - low-risk
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - habit-and-retention
+- slug: levels
+  name: Levels
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Game mechanics
+  subcategory: Gameplay design
+  canonical_url: https://ui-patterns.com/patterns/Levels
+  local_path: patterns/levels.md
+  category_doc: categories/game-mechanics.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - visualize-skill-or-tier-progression
+  - unlock-relevant-depth
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: medium
+  risk_level: low
+  risk_dimensions:
+  - dark-pattern-abuse
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - habit-and-retention
+  - social-and-community
+- slug: self-monitoring
+  name: Self-Monitoring
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Game mechanics
+  subcategory: Gameplay design
+  canonical_url: https://ui-patterns.com/patterns/self-monitoring
+  local_path: patterns/self-monitoring.md
+  category_doc: categories/game-mechanics.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - surface-personal-behavior-metrics
+  - support-habit-reflection
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: medium
+  risk_level: medium
+  risk_dimensions:
+  - privacy-and-security
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - habit-and-retention
+  - data-analysis
+- slug: variable-rewards
+  name: Variable Rewards
+  also_known_as: Positive reinforcement
+  pattern_type: persuasive_cognitive
+  category: Game mechanics
+  subcategory: Fundamentals of rewards
+  canonical_url: https://ui-patterns.com/patterns/Variable-rewards
+  local_path: patterns/variable-rewards.md
+  category_doc: categories/game-mechanics.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - sustain-discovery-curiosity
+  - audit-compulsive-slot-machine-loops
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: medium
+  risk_level: high
+  risk_dimensions:
+  - dark-pattern-abuse
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - habit-and-retention
+  - content-browsing
+- slug: fixed-rewards
+  name: Fixed rewards
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Game mechanics
+  subcategory: Fundamentals of rewards
+  canonical_url: https://ui-patterns.com/patterns/Fixed-rewards
+  local_path: patterns/fixed-rewards.md
+  category_doc: categories/game-mechanics.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - deliver-predictable-milestone-rewards
+  - clarify-valued-behaviors
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - low-risk
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - habit-and-retention
+  - first-time-onboarding
+- slug: shaping
+  name: Shaping
+  also_known_as: Conditioning
+  pattern_type: persuasive_cognitive
+  category: Game mechanics
+  subcategory: Fundamentals of rewards
+  canonical_url: https://ui-patterns.com/patterns/shaping
+  local_path: patterns/shaping.md
+  category_doc: categories/game-mechanics.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - scaffold-complex-behaviors-incrementally
+  - reward-early-steps
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: medium
+  risk_level: low
+  risk_dimensions:
+  - low-risk
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - first-time-onboarding
+  - habit-and-retention
+- slug: completion
+  name: Goal-Gradient Effect
+  also_known_as: Completion
+  pattern_type: persuasive_cognitive
+  category: Game mechanics
+  subcategory: Gameplay rewards
+  canonical_url: https://ui-patterns.com/patterns/Completion
+  local_path: patterns/completion.md
+  category_doc: categories/game-mechanics.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - accelerate-effort-near-goal-end
+  - visualize-remaining-distance
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - dark-pattern-abuse
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - first-time-onboarding
+  - form-entry
+  - habit-and-retention
+- slug: powers
+  name: Privileges
+  also_known_as: Powers
+  pattern_type: persuasive_cognitive
+  category: Game mechanics
+  subcategory: Gameplay rewards
+  canonical_url: https://ui-patterns.com/patterns/Powers
+  local_path: patterns/powers.md
+  category_doc: categories/game-mechanics.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - grant-earned-contributor-capabilities
+  - govern-moderation-privileges
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: medium
+  risk_level: medium
+  risk_dimensions:
+  - privacy-and-security
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - social-and-community
+  - high-frequency-expert
+- slug: unlock-features
+  name: Unlock Features
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Game mechanics
+  subcategory: Gameplay rewards
+  canonical_url: https://ui-patterns.com/patterns/Unlock-features
+  local_path: patterns/unlock-features.md
+  category_doc: categories/game-mechanics.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - reveal-advanced-tools-progressively
+  - prevent-day-one-overload
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: medium
+  risk_level: medium
+  risk_dimensions:
+  - cognitive-overload
+  - workflow-interruption
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - first-time-onboarding
+  - high-frequency-expert
+- slug: delighters
+  name: Delighters
+  also_known_as: Exciters, Novelty & Surprise
+  pattern_type: persuasive_cognitive
+  category: Game mechanics
+  subcategory: Gameplay rewards
+  canonical_url: https://ui-patterns.com/patterns/delighters
+  local_path: patterns/delighters.md
+  category_doc: categories/game-mechanics.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - add-thoughtful-baseline-exceeding-touches
+  - keep-motion-accessible
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - accessibility-exclusion
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - first-time-onboarding
+  - habit-and-retention
+- slug: achievements
+  name: Achievements
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Game mechanics
+  subcategory: Gameplay rewards
+  canonical_url: https://ui-patterns.com/patterns/Achievements
+  local_path: patterns/achievements.md
+  category_doc: categories/game-mechanics.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - clarify-valuable-milestones
+  - recognize-meaningful-mastery
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: medium
+  risk_level: low
+  risk_dimensions:
+  - dark-pattern-abuse
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - habit-and-retention
+  - social-and-community
+- slug: praise
+  name: Praise
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Game mechanics
+  subcategory: Gameplay rewards
+  canonical_url: https://ui-patterns.com/patterns/Praise
+  local_path: patterns/praise.md
+  category_doc: categories/game-mechanics.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - reassure-users-during-unfamiliar-steps
+  - acknowledge-progress-warmly
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - low-risk
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - first-time-onboarding
+  - form-entry
+- slug: appointment-dynamic
+  name: Appointment Dynamic
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Game mechanics
+  subcategory: Gameplay rewards
+  canonical_url: https://ui-patterns.com/patterns/appointment-dynamic
+  local_path: patterns/appointment-dynamic.md
+  category_doc: categories/game-mechanics.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - anchor-return-within-time-window
+  - avoid-punitive-missed-window-penalties
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: low
+  risk_level: medium
+  risk_dimensions:
+  - dark-pattern-abuse
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - habit-and-retention
+- slug: prolonged-play
+  name: Prolonged Play
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Game mechanics
+  subcategory: Gameplay rewards
+  canonical_url: https://ui-patterns.com/patterns/Prolonged-play
+  local_path: patterns/prolonged-play.md
+  category_doc: categories/game-mechanics.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - let-users-earn-capacity-constructively
+  - avoid-coercive-grind-gates
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: medium
+  risk_level: medium
+  risk_dimensions:
+  - dark-pattern-abuse
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - habit-and-retention
+  - decision-and-conversion
+- slug: tunnelling
+  name: Tunnelling
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Perception and memory
+  subcategory: Attention
+  canonical_url: https://ui-patterns.com/patterns/Tunnelling
+  local_path: patterns/tunnelling.md
+  category_doc: categories/perception-and-memory.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - guide-users-through-distraction-free-sequence
+  - preserve-exit-paths
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: medium
+  risk_level: medium
+  risk_dimensions:
+  - dark-pattern-abuse
+  - workflow-interruption
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - first-time-onboarding
+  - checkout-and-billing
+  - form-entry
+- slug: reduction
+  name: Reduction
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Perception and memory
+  subcategory: Attention
+  canonical_url: https://ui-patterns.com/patterns/Reduction
+  local_path: patterns/reduction.md
+  category_doc: categories/perception-and-memory.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - strip-unnecessary-steps
+  - lower-task-completion-effort
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - low-risk
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - form-entry
+  - first-time-onboarding
+  - checkout-and-billing
+- slug: isolation-effect
+  name: Isolation Effect
+  also_known_as: Von Restorff Effect, Distinctiveness Principle, Prominence Effects,
+    Environmental Salience Effects, Novel Popout Effect
+  pattern_type: persuasive_cognitive
+  category: Perception and memory
+  subcategory: Attention
+  canonical_url: https://ui-patterns.com/patterns/isolation-effect
+  local_path: patterns/isolation-effect.md
+  category_doc: categories/perception-and-memory.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - draw-focus-to-primary-action
+  - avoid-competing-visual-salience
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - accessibility-exclusion
+  - dark-pattern-abuse
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - decision-and-conversion
+  - navigation-wayfinding
+- slug: picture-superiority-effect
+  name: Picture Superiority Effect
+  also_known_as: Pictorial superiority effect
+  pattern_type: persuasive_cognitive
+  category: Perception and memory
+  subcategory: Attention
+  canonical_url: https://ui-patterns.com/patterns/picture-superiority-effect
+  local_path: patterns/picture-superiority-effect.md
+  category_doc: categories/perception-and-memory.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - pair-concepts-with-clear-imagery
+  - maintain-text-alternatives
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - accessibility-exclusion
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - content-browsing
+  - first-time-onboarding
+  - decision-and-conversion
+- slug: zeigarnik-effect
+  name: Zeigarnik Effect
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Perception and memory
+  subcategory: Attention
+  canonical_url: https://ui-patterns.com/patterns/zeigarnik-effect
+  local_path: patterns/zeigarnik-effect.md
+  category_doc: categories/perception-and-memory.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - surface-unfinished-tasks-cleanly
+  - support-resumption-without-nagging
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - dark-pattern-abuse
+  - cognitive-overload
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - first-time-onboarding
+  - habit-and-retention
+- slug: chunking
+  name: Chunking
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Perception and memory
+  subcategory: Comprehension
+  canonical_url: https://ui-patterns.com/patterns/Chunking
+  local_path: patterns/chunking.md
+  category_doc: categories/perception-and-memory.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - group-dense-information-into-units
+  - format-long-strings-readably
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: medium
+  risk_level: low
+  risk_dimensions:
+  - cognitive-overload
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - form-entry
+  - data-analysis
+  - content-browsing
+- slug: anchoring
+  name: Anchoring
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Perception and memory
+  subcategory: Comprehension
+  canonical_url: https://ui-patterns.com/patterns/Anchoring
+  local_path: patterns/anchoring.md
+  category_doc: categories/perception-and-memory.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - understand-reference-price-effects
+  - audit-inflated-anchor-manipulation
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: low
+  risk_level: high
+  risk_dimensions:
+  - dark-pattern-abuse
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - decision-and-conversion
+  - checkout-and-billing
+- slug: serial-positioning-effect
+  name: Serial Positioning Effect
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Perception and memory
+  subcategory: Comprehension
+  canonical_url: https://ui-patterns.com/patterns/Serial-positioning-effect
+  local_path: patterns/serial-positioning-effect.md
+  category_doc: categories/perception-and-memory.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - place-key-items-at-list-boundaries
+  - structure-menus-for-recall
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - cognitive-overload
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - navigation-wayfinding
+  - decision-and-conversion
+- slug: recognition-over-recall
+  name: Recognition over Recall
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Perception and memory
+  subcategory: Comprehension
+  canonical_url: https://ui-patterns.com/patterns/Recognition-over-recall
+  local_path: patterns/recognition-over-recall.md
+  category_doc: categories/perception-and-memory.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - replace-blank-recall-with-visible-cues
+  - surface-recent-and-curated-options
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - low-risk
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - search-and-filtering
+  - form-entry
+  - navigation-wayfinding
+- slug: pattern-recognition
+  name: Pattern Recognition
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Perception and memory
+  subcategory: Comprehension
+  canonical_url: https://ui-patterns.com/patterns/Pattern-recognition
+  local_path: patterns/pattern-recognition.md
+  category_doc: categories/perception-and-memory.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - leverage-consistent-visual-rules
+  - aid-rapid-interface-scanning
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - low-risk
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - navigation-wayfinding
+  - data-analysis
+  - content-browsing
+- slug: sequencing
+  name: Sequencing
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Perception and memory
+  subcategory: Comprehension
+  canonical_url: https://ui-patterns.com/patterns/Sequencing
+  local_path: patterns/sequencing.md
+  category_doc: categories/perception-and-memory.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - order-daunting-activities-progressively
+  - lower-starting-resistance
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: medium
+  risk_level: low
+  risk_dimensions:
+  - cognitive-overload
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - first-time-onboarding
+  - form-entry
+- slug: conceptual-metaphor
+  name: Conceptual Metaphor
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Perception and memory
+  subcategory: Comprehension
+  canonical_url: https://ui-patterns.com/patterns/Conceptual-metaphor
+  local_path: patterns/conceptual-metaphor.md
+  category_doc: categories/perception-and-memory.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - explain-abstract-systems-via-analogies
+  - avoid-overstretched-metaphors
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: medium
+  risk_level: low
+  risk_dimensions:
+  - cognitive-overload
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - first-time-onboarding
+  - authoring-and-editing
+- slug: kairos
+  name: Kairos
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Feedback
+  subcategory: Timing
+  canonical_url: https://ui-patterns.com/patterns/Kairos
+  local_path: patterns/kairos.md
+  category_doc: categories/feedback.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - deliver-prompts-at-opportune-transitions
+  - suppress-untimely-interruptions
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: medium
+  risk_level: medium
+  risk_dimensions:
+  - workflow-interruption
+  - dark-pattern-abuse
+  - privacy-and-security
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - first-time-onboarding
+  - habit-and-retention
+  - decision-and-conversion
+- slug: feedback-loops
+  name: Feedback Loops
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Feedback
+  subcategory: Timing
+  canonical_url: https://ui-patterns.com/patterns/Feedback-loops
+  local_path: patterns/feedback-loops.md
+  category_doc: categories/feedback.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - show-timely-cause-and-effect
+  - enable-rapid-behavior-adjustment
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - low-risk
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - form-entry
+  - authoring-and-editing
+  - habit-and-retention
+- slug: tailoring
+  name: Tailoring
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Feedback
+  subcategory: Timing
+  canonical_url: https://ui-patterns.com/patterns/Tailoring
+  local_path: patterns/tailoring.md
+  category_doc: categories/feedback.md
+  inventory_status: verified
+  source_completeness: incomplete
+  research_status: completed
+  user_tasks:
+  - adapt-content-to-user-context
+  - preserve-transparency-and-overrides
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: medium
+  risk_level: medium
+  risk_dimensions:
+  - privacy-and-security
+  - cognitive-overload
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - workspace-setup
+  - first-time-onboarding
+  - content-browsing
+- slug: trigger
+  name: Trigger
+  also_known_as: Prompt, Cue, Call to action, Request
+  pattern_type: persuasive_cognitive
+  category: Feedback
+  subcategory: Timing
+  canonical_url: https://ui-patterns.com/patterns/Trigger
+  local_path: patterns/trigger.md
+  category_doc: categories/feedback.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - place-timely-action-cues-in-path
+  - prevent-nagging-notification-fatigue
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: low
+  risk_level: medium
+  risk_dimensions:
+  - workflow-interruption
+  - dark-pattern-abuse
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - habit-and-retention
+  - first-time-onboarding
+- slug: simulation
+  name: Simulation
+  also_known_as: Computer simulation
+  pattern_type: persuasive_cognitive
+  category: Feedback
+  subcategory: Timing
+  canonical_url: https://ui-patterns.com/patterns/Simulation
+  local_path: patterns/simulation.md
+  category_doc: categories/feedback.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - let-users-test-outcomes-safely
+  - model-realistic-assumptions
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: medium
+  risk_level: low
+  risk_dimensions:
+  - dark-pattern-abuse
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - decision-and-conversion
+  - first-time-onboarding
+  - data-analysis
+- slug: fresh-start-effect
+  name: Fresh Start Effect
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Feedback
+  subcategory: Timing
+  canonical_url: https://ui-patterns.com/patterns/fresh-start-effect
+  local_path: patterns/fresh-start-effect.md
+  category_doc: categories/feedback.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - align-goal-resets-with-landmarks
+  - support-non-punitive-restarts
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - low-risk
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - habit-and-retention
+- slug: authority
+  name: Authority Bias
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Social
+  subcategory: Social biases
+  canonical_url: https://ui-patterns.com/patterns/Authority
+  local_path: patterns/authority.md
+  category_doc: categories/persuasive-social.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - surface-verifiable-expert-credentials
+  - audit-unsubstantiated-authority-claims
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: low
+  risk_level: high
+  risk_dimensions:
+  - dark-pattern-abuse
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - decision-and-conversion
+  - content-browsing
+- slug: liking
+  name: Liking
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Social
+  subcategory: Social biases
+  canonical_url: https://ui-patterns.com/patterns/Liking
+  local_path: patterns/liking.md
+  category_doc: categories/persuasive-social.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - build-authentic-warmth-and-rapport
+  - avoid-manipulative-flattery
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - dark-pattern-abuse
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - first-time-onboarding
+  - decision-and-conversion
+- slug: revenge
+  name: Retaliation
+  also_known_as: Revenge, Negative Reciprocity
+  pattern_type: persuasive_cognitive
+  category: Social
+  subcategory: Social biases
+  canonical_url: https://ui-patterns.com/patterns/revenge
+  local_path: patterns/revenge.md
+  category_doc: categories/persuasive-social.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - prevent-trust-breaches-and-retaliation
+  - remedy-unfair-friction
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: low
+  risk_level: high
+  risk_dimensions:
+  - dark-pattern-abuse
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - account-lifecycle
+  - social-and-community
+  - checkout-and-billing
+- slug: roleplaying
+  name: Role Playing
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Social
+  subcategory: Social biases
+  canonical_url: https://ui-patterns.com/patterns/Roleplaying
+  local_path: patterns/roleplaying.md
+  category_doc: categories/persuasive-social.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - support-constructive-community-roles
+  - clarify-persona-expectations
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: medium
+  risk_level: low
+  risk_dimensions:
+  - privacy-and-security
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - social-and-community
+  - first-time-onboarding
+- slug: self-expression
+  name: Self-Expression
+  also_known_as: Expression, Personal expression
+  pattern_type: persuasive_cognitive
+  category: Social
+  subcategory: Social biases
+  canonical_url: https://ui-patterns.com/patterns/Self-expression
+  local_path: patterns/self-expression.md
+  category_doc: categories/persuasive-social.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - enable-authentic-user-customization
+  - protect-profile-privacy
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: medium
+  risk_level: low
+  risk_dimensions:
+  - privacy-and-security
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - social-and-community
+  - workspace-setup
+- slug: reciprocation
+  name: Reciprocation
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Social
+  subcategory: Social biases
+  canonical_url: https://ui-patterns.com/patterns/Reciprocation
+  local_path: patterns/reciprocation.md
+  category_doc: categories/persuasive-social.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - deliver-upfront-free-value
+  - avoid-guilt-tripping-reciprocity
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: low
+  risk_level: medium
+  risk_dimensions:
+  - dark-pattern-abuse
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - first-time-onboarding
+  - decision-and-conversion
+- slug: social-proof
+  name: Social Proof
+  also_known_as: Social Default Effect,  Informational Social Influence,  Herd Behavior
+  pattern_type: persuasive_cognitive
+  category: Social
+  subcategory: Social biases
+  canonical_url: https://ui-patterns.com/patterns/Social-proof
+  local_path: patterns/social-proof.md
+  category_doc: categories/persuasive-social.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - show-authentic-peer-adoption
+  - audit-fabricated-counts-and-tickers
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: low
+  risk_level: high
+  risk_dimensions:
+  - dark-pattern-abuse
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - decision-and-conversion
+  - social-and-community
+- slug: cognitive-dissonance
+  name: Cognitive Dissonance
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Social
+  subcategory: Social biases
+  canonical_url: https://ui-patterns.com/patterns/cognitive-dissonance
+  local_path: patterns/cognitive-dissonance.md
+  category_doc: categories/persuasive-social.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - align-user-actions-with-stated-goals
+  - avoid-guilt-inducing-dissonance
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: medium
+  risk_level: medium
+  risk_dimensions:
+  - dark-pattern-abuse
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - habit-and-retention
+  - decision-and-conversion
+- slug: positive-mimicry
+  name: Positive Mimicry
+  also_known_as: Mirroring, Chameleon Effect
+  pattern_type: persuasive_cognitive
+  category: Social
+  subcategory: Social biases
+  canonical_url: https://ui-patterns.com/patterns/Positive-mimicry
+  local_path: patterns/positive-mimicry.md
+  category_doc: categories/persuasive-social.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - mirror-constructive-community-norms
+  - model-clear-formatting-examples
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - low-risk
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - social-and-community
+  - first-time-onboarding
+- slug: commitment-consistency
+  name: Commitment & Consistency
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Social
+  subcategory: Social biases
+  canonical_url: https://ui-patterns.com/patterns/Commitment-consistency
+  local_path: patterns/commitment-consistency.md
+  category_doc: categories/persuasive-social.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - build-on-small-voluntary-commitments
+  - honor-easy-opt-out
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: medium
+  risk_level: medium
+  risk_dimensions:
+  - dark-pattern-abuse
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - first-time-onboarding
+  - habit-and-retention
+- slug: reputation
+  name: Reputation
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Social
+  subcategory: Social biases
+  canonical_url: https://ui-patterns.com/patterns/reputation
+  local_path: patterns/reputation.md
+  category_doc: categories/persuasive-social.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - display-verifiable-track-records
+  - prevent-gaming-of-trust-scores
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: medium
+  risk_level: medium
+  risk_dimensions:
+  - privacy-and-security
+  - dark-pattern-abuse
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - social-and-community
+  - decision-and-conversion
+- slug: halo-effect
+  name: Halo Effect
+  also_known_as: Halo Error
+  pattern_type: persuasive_cognitive
+  category: Social
+  subcategory: Social biases
+  canonical_url: https://ui-patterns.com/patterns/halo-effect
+  local_path: patterns/halo-effect.md
+  category_doc: categories/persuasive-social.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - earn-trust-through-coherent-craft
+  - never-mask-broken-ux-with-polish
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - low-risk
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - decision-and-conversion
+  - first-time-onboarding
+- slug: nostalgia-effect
+  name: Nostalgia Effect
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Social
+  subcategory: Social biases
+  canonical_url: https://ui-patterns.com/patterns/nostalgia-effect
+  local_path: patterns/nostalgia-effect.md
+  category_doc: categories/persuasive-social.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - surface-meaningful-user-milestones
+  - respect-privacy-on-memories
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - privacy-and-security
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - habit-and-retention
+  - social-and-community
+- slug: competition
+  name: Competition
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Social
+  subcategory: Social biases
+  canonical_url: https://ui-patterns.com/patterns/Competition
+  local_path: patterns/competition.md
+  category_doc: categories/persuasive-social.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - channel-healthy-peer-challenges
+  - protect-newcomers-from-discouragement
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: medium
+  risk_level: medium
+  risk_dimensions:
+  - dark-pattern-abuse
+  - privacy-and-security
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - social-and-community
+  - habit-and-retention
+- slug: autonomy
+  name: Autonomy
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Social
+  subcategory: Social biases
+  canonical_url: https://ui-patterns.com/patterns/autonomy
+  local_path: patterns/autonomy.md
+  category_doc: categories/persuasive-social.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - preserve-user-control-and-choice
+  - offer-clear-opt-outs-and-undo
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: low
+  risk_level: low
+  risk_dimensions:
+  - low-risk
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - account-lifecycle
+  - first-time-onboarding
+  - workspace-setup
+- slug: status
+  name: Status
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Social
+  subcategory: Social biases
+  canonical_url: https://ui-patterns.com/patterns/Status
+  local_path: patterns/status.md
+  category_doc: categories/persuasive-social.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - recognize-earned-standing-transparently
+  - avoid-toxic-status-anxiety
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: medium
+  risk_level: medium
+  risk_dimensions:
+  - dark-pattern-abuse
+  - privacy-and-security
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - social-and-community
+  - habit-and-retention
+- slug: noble-edge-effect
+  name: Noble Edge Effect
+  also_known_as: null
+  pattern_type: persuasive_cognitive
+  category: Social
+  subcategory: Social biases
+  canonical_url: https://ui-patterns.com/patterns/noble-edge-effect
+  local_path: patterns/noble-edge-effect.md
+  category_doc: categories/persuasive-social.md
+  inventory_status: verified
+  source_completeness: complete
+  research_status: completed
+  user_tasks:
+  - communicate-verifiable-social-impact
+  - avoid-performative-greenwashing
+  interaction_category: behavioral-and-cognitive-principle
+  information_complexity: low
+  risk_level: medium
+  risk_dimensions:
+  - dark-pattern-abuse
+  device_and_input_modes:
+  - desktop
+  - mobile
+  - keyboard
+  - touch
+  - screen-reader
+  workflow_context:
+  - decision-and-conversion

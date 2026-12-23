@@ -1,0 +1,30 @@
+schema_version: "1.0"
+default_conformance_floor: "wcag-2.2-aa"
+default_viewports_px: [320, 375, 430, 768, 1024, 1280, 1440, 1920]
+min_touch_target_dip: 44
+default_backend_scope: "ui-only" # ui-only | frontend-api | full-stack
+
+standards_registry: "config/standards.yaml"
+extensions_registry: "config/extensions.yaml"
+
+specialist_discovery:
+  mode: "auto" # auto | manual | disabled
+  antislop_enforce_dials: false # Contextual quality filter only
+  fail_on_missing_optional_specialist: false # Graceful fallback when optional specialist is absent
+
+knowledge_packs:
+  ui_patterns:
+    enabled: true
+    mode: "auto" # auto | disabled
+    fail_on_missing: false
+    search_paths:
+      - "addons/ui-patterns-knowledge-pack"
+      - ".agents/knowledge-packs/ui-patterns-knowledge-pack"
+      - ".ui-ux-engineering/knowledge-packs/ui-patterns-knowledge-pack"
+      - "<skill-root>/addons/ui-patterns-knowledge-pack"
+      - "~/.agents/knowledge-packs/ui-patterns-knowledge-pack"
+      - "~/.agents/addons/ui-patterns-knowledge-pack"
+
+verification:
+  require_runtime_for_pass: true
+  allow_static_only_with_unverified_tag: true

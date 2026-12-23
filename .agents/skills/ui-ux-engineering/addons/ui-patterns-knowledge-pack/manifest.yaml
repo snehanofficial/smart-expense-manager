@@ -1,0 +1,81 @@
+schema_version: "1.0"
+id: "ui-patterns-knowledge-pack"
+name: "UI-Patterns Companion Knowledge Pack"
+package_type: "optional-knowledge-pack"
+compatible_with_skill: "ui-ux-engineering"
+version: "1.1.0"
+collected_date: "2026-12-01"
+
+source:
+  title: "UI-Patterns.com Pattern Library"
+  canonical_url: "https://ui-patterns.com/patterns"
+  author_publisher: "Anders Toxboe / Learning Loop ApS"
+  copyright: "© 2007-2026 Learning Loop ApS. All rights reserved."
+
+license:
+  name: "Creative Commons Attribution-Noncommercial-Share Alike 2.5 Denmark"
+  short_name: "CC BY-NC-SA 2.5 DK"
+  url: "https://creativecommons.org/licenses/by-nc-sa/2.5/dk/"
+  permissive: false
+  non_commercial: true
+  share_alike: true
+  default_core_bundle: false
+  commercial_distribution_requires: "Separate written permission from Learning Loop ApS, qualified legal clearance, or an independently authored replacement."
+
+counts:
+  total_patterns: 203
+  ui_interaction_patterns: 124
+  persuasive_cognitive_concepts: 79
+  complete_source_patterns: 191
+  incomplete_source_patterns: 12
+  category_guides: 11
+  redirect_aliases: 3
+
+incomplete_source_slugs:
+  - coachmarks
+  - frequently-asked-questions-faq
+  - friend
+  - guided-tour
+  - leaderboard
+  - morphing-controls
+  - notifications
+  - pay-to-promote
+  - settings
+  - storytelling
+  - tailoring
+  - testimonials
+
+entry_points:
+  index: "index.md"
+  catalogue: "catalogue.yaml"
+  categories_dir: "categories/"
+  patterns_dir: "patterns/"
+  license: "LICENSE.md"
+  attribution: "ATTRIBUTION.md"
+  readme: "README.md"
+
+origin_classification:
+  corpus_derived_under_cc_by_nc_sa_2_5_dk:
+    - "patterns/*.md (203 files distinguishing [Source] original research, [External standard] official standards, [Platform convention] platform conventions, [Inferred] adapted guidance, and [Original recommendation] pack recommendations)"
+    - "categories/*.md (11 files: synthesize UI-Patterns.com category/subcategory taxonomy and selection cues)"
+    - "catalogue.yaml (pattern names, taxonomy, canonical URLs, completeness status, and 6-facet discovery metadata)"
+    - "index.md (category overview, 6-facet discovery guide, contextual 8-step selection workflow, and provenance legend)"
+  package_governance_metadata:
+    - "manifest.yaml"
+    - "LICENSE.md"
+    - "ATTRIBUTION.md"
+    - "README.md"
+
+discovery_dimensions:
+  - "user_tasks"
+  - "interaction_category"
+  - "information_complexity"
+  - "risk_level / risk_dimensions"
+  - "device_and_input_modes"
+  - "workflow_context"
+
+excluded_assets:
+  - "UI-Patterns.com screenshots and visual illustrations"
+  - "Learning Loop commercial card decks (shop.learningloop.io)"
+  - "Paid books (e.g., Psychology of Onboarding)"
+  - "Blog articles (/blog/*) and conference talks (/talks/*)"

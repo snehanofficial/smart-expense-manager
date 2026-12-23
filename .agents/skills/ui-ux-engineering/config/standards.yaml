@@ -1,0 +1,251 @@
+schema_version: "1.0"
+# Declarative Standards & Specialist Integration Registry
+# Future standards are added via config/extensions.yaml + references/<domain>/<topic>.md
+# without rewriting SKILL.md.
+
+required_entry_fields:
+  - id
+  - enabled
+  - activation
+  - source_attribution
+  - applicability
+  - version
+  - last_verified
+  - conflicts
+  - verification_methods
+  - reference_path
+
+standards:
+  - id: "wcag-22-aa"
+    enabled: true
+    activation:
+      mode: "core" # core | conditional | reference
+      triggers: ["always"]
+      workflows: ["all"]
+    source_attribution:
+      title: "Web Content Accessibility Guidelines (WCAG) 2.2"
+      author_publisher: "W3C Accessibility Guidelines Working Group"
+      canonical_url: "https://www.w3.org/TR/WCAG22/"
+      license: "W3C Document License (2023)"
+    applicability:
+      platforms: ["web", "cross-platform", "apple-native"]
+      ui_types: ["all"]
+      backend_scope: ["ui-only", "frontend-api", "full-stack"]
+      exclusions: []
+    version: "2.2"
+    last_verified: "2026-12-01"
+    conflicts:
+      authority_tier: "tier_1_normative_standard"
+      overrides: ["tier_3_evidence_based_practice", "tier_4_platform_and_specialist", "tier_5_project_direction"]
+      overridden_by: []
+      resolution_rule: "Non-overridable Level A/AA floor (contrast, 320px reflow, orientation, non-obscured focus, 24x24 target minimum, and pause/stop/hide for auto-moving content > 5s); prefers-reduced-motion (2.3.3), 2.4.13 Focus Appearance, and 44x44 targets (2.5.5) are Level AAA/Tier 3 recommendations unless project-mandated."
+    verification_methods: ["static-inspection", "runtime-browser", "devtools-a11y-tree", "contrast-check"]
+    reference_path: "references/accessibility/wcag-22-requirements.md"
+
+  - id: "wai-aria-apg"
+    enabled: true
+    activation:
+      mode: "conditional"
+      triggers: ["Interactive widgets (dialogs, tabs, menus, comboboxes, grids, accordions, trees)"]
+      workflows: ["design.md", "implementation.md", "component-review.md", "audit.md"]
+    source_attribution:
+      title: "WAI-ARIA 1.2 & Authoring Practices Guide (APG)"
+      author_publisher: "W3C ARIA Working Group / WAI"
+      canonical_url: "https://www.w3.org/WAI/ARIA/apg/"
+      license: "W3C Software and Document License (2023)"
+    applicability:
+      platforms: ["web"]
+      ui_types: ["interactive-widgets", "forms", "navigation"]
+      backend_scope: ["ui-only", "frontend-api", "full-stack"]
+      exclusions: ["Pure static prose without interactive widgets"]
+    version: "1.2"
+    last_verified: "2026-12-01"
+    conflicts:
+      authority_tier: "tier_3_evidence_based_practice"
+      overrides: ["tier_5_project_direction"]
+      overridden_by: ["tier_1_normative_standard", "tier_2_functional_safety"]
+      resolution_rule: "Prefer native host semantics over custom ARIA; document justified deviations."
+    verification_methods: ["static-inspection", "runtime-browser", "keyboard-walkthrough", "devtools-a11y-tree"]
+    reference_path: "references/accessibility/wai-aria-apg-patterns.md"
+
+  - id: "nng-usability-workflows"
+    enabled: true
+    activation:
+      mode: "conditional"
+      triggers: ["Task flows, forms, error handling, system states, UX audits"]
+      workflows: ["discovery.md", "design.md", "implementation.md", "audit.md"]
+    source_attribution:
+      title: "Nielsen Norman Group Usability Heuristics, Forms, and IA"
+      author_publisher: "Nielsen Norman Group"
+      canonical_url: "https://www.nngroup.com/articles/ten-usability-heuristics/"
+      license: "Proprietary (summarized with attribution)"
+    applicability:
+      platforms: ["web", "cross-platform", "apple-native"]
+      ui_types: ["forms", "workflows", "dashboards", "data-tables", "navigation"]
+      backend_scope: ["ui-only", "frontend-api", "full-stack"]
+      exclusions: []
+    version: "2026-08"
+    last_verified: "2026-12-01"
+    conflicts:
+      authority_tier: "tier_3_evidence_based_practice"
+      overrides: []
+      overridden_by: ["tier_1_normative_standard", "tier_2_functional_safety"]
+      resolution_rule: "Default UX baseline; domain-specific overrides allowed via DESIGN.md with rationale."
+    verification_methods: ["static-inspection", "runtime-browser", "heuristic-audit"]
+    reference_path: "references/usability/nng-heuristics-and-workflows.md"
+
+  - id: "responsive-ergonomics"
+    enabled: true
+    activation:
+      mode: "conditional"
+      triggers: ["Layout changes, responsive breakpoints, mobile/touch surfaces, restyling"]
+      workflows: ["design.md", "implementation.md", "restyle.md", "audit.md", "verify-runtime.md"]
+    source_attribution:
+      title: "W3C Media Queries 4/5, CSS Containment 3, and Touch Ergonomics"
+      author_publisher: "W3C CSSWG; Fitts (1954); Dandekar et al. (2003)"
+      canonical_url: "https://www.w3.org/TR/mediaqueries-4/"
+      license: "W3C Document License"
+    applicability:
+      platforms: ["web", "cross-platform"]
+      ui_types: ["all"]
+      backend_scope: ["ui-only", "frontend-api", "full-stack"]
+      exclusions: []
+    version: "2026-12"
+    last_verified: "2026-12-01"
+    conflicts:
+      authority_tier: "tier_3_evidence_based_practice"
+      overrides: []
+      overridden_by: ["tier_1_normative_standard", "tier_2_functional_safety"]
+      resolution_rule: "320px reflow (WCAG 1.4.10) is Tier 1 non-overridable."
+    verification_methods: ["runtime-browser", "viewport-resize"]
+    reference_path: "references/responsive/responsive-ergonomics-and-reflow.md"
+
+  - id: "apple-hig"
+    enabled: true
+    activation:
+      mode: "conditional"
+      triggers: ["Apple-native platform target or transferable visual hierarchy lookup"]
+      workflows: ["design.md", "restyle.md"]
+    source_attribution:
+      title: "Apple Human Interface Guidelines (HIG)"
+      author_publisher: "Apple Inc."
+      canonical_url: "https://developer.apple.com/design/human-interface-guidelines/"
+      license: "Apple Website Terms of Use"
+    applicability:
+      platforms: ["apple-native", "cross-platform"]
+      ui_types: ["all"]
+      backend_scope: ["ui-only", "frontend-api", "full-stack"]
+      exclusions: ["Platform-specific Apple chrome on non-Apple web targets"]
+    version: "2026"
+    last_verified: "2026-12-01"
+    conflicts:
+      authority_tier: "tier_4_platform_and_specialist"
+      overrides: []
+      overridden_by: ["tier_1_normative_standard", "tier_2_functional_safety", "tier_3_evidence_based_practice"]
+      resolution_rule: "Apply [Platform-Specific] rules only on Apple targets; [Transferable] principles elsewhere."
+    verification_methods: ["static-inspection"]
+    reference_path: "references/platforms/apple-hig.md"
+
+  - id: "modern-web-guidance"
+    enabled: true
+    activation:
+      mode: "conditional"
+      triggers: ["Web HTML, CSS layout/animation, DOM/Web APIs, forms, dialogs, CWV"]
+      workflows: ["design.md", "implementation.md", "restyle.md", "pre-merge-review.md"]
+    source_attribution:
+      title: "Google Modern Web Guidance"
+      author_publisher: "Google Chrome, Edge, Firefox, MDN teams"
+      canonical_url: "https://github.com/GoogleChrome/modern-web-guidance"
+      license: "Apache License 2.0"
+    applicability:
+      platforms: ["web"]
+      ui_types: ["all"]
+      backend_scope: ["ui-only", "frontend-api", "full-stack"]
+      exclusions: ["Pure backend, CI/CD/infra, native non-web apps"]
+    version: "2026_11_16-268fb9ea"
+    last_verified: "2026-12-01"
+    conflicts:
+      authority_tier: "tier_4_platform_and_specialist"
+      overrides: []
+      overridden_by: ["tier_1_normative_standard", "tier_2_functional_safety"]
+      resolution_rule: "Verify retrieved web mechanisms against WCAG 2.2 AA and project browser_targets."
+    verification_methods: ["specialist-cli", "runtime-browser"]
+    reference_path: "references/performance/modern-web-guidance-integration.md"
+
+  - id: "antislop"
+    enabled: true
+    activation:
+      mode: "conditional"
+      triggers: ["Visual direction, restyling, component review, copywriting, UX audit, refactor hygiene"]
+      workflows: ["discovery.md", "design.md", "restyle.md", "component-review.md", "audit.md", "refactor.md", "pre-merge-review.md"]
+    source_attribution:
+      title: "Anti-Slop: Rules for AI Coding Agents"
+      author_publisher: "Miqdad Badjuber"
+      canonical_url: "https://github.com/miqdadbadjuber/anti-slop"
+      license: "MIT License"
+    applicability:
+      platforms: ["web", "cross-platform", "apple-native"]
+      ui_types: ["all"]
+      backend_scope: ["ui-only", "frontend-api", "full-stack"]
+      exclusions: ["Pure backend logic without UI or copy"]
+    version: "3.2.25"
+    last_verified: "2026-12-01"
+    conflicts:
+      authority_tier: "tier_4_platform_and_specialist"
+      overrides: []
+      overridden_by: ["tier_1_normative_standard", "tier_2_functional_safety", "tier_5_project_direction"]
+      resolution_rule: "Contextual quality filter only; never force ENERGY/RHYTHM/MOTION dial presets over DESIGN.md."
+    verification_methods: ["specialist-skill", "contrast-check", "runtime-browser"]
+    reference_path: "references/integrations/anti-slop.md"
+
+  - id: "domain-specialists"
+    enabled: true
+    activation:
+      mode: "conditional"
+      triggers: ["Matching specialist skill or runtime tool discovered in environment"]
+      workflows: ["all"]
+    source_attribution:
+      title: "Environment-Discovered Domain & Stack Specialists"
+      author_publisher: "Independently maintained skill authors"
+      canonical_url: "https://agentskills.io/"
+      license: "Per-specialist license"
+    applicability:
+      platforms: ["web", "cross-platform", "apple-native"]
+      ui_types: ["all"]
+      backend_scope: ["ui-only", "frontend-api", "full-stack"]
+      exclusions: ["Stack specialists excluded when matching stack is absent"]
+    version: "1.0"
+    last_verified: "2026-12-01"
+    conflicts:
+      authority_tier: "tier_4_platform_and_specialist"
+      overrides: []
+      overridden_by: ["tier_1_normative_standard", "tier_2_functional_safety"]
+      resolution_rule: "Read specialist SKILL.md first; merge findings into unified Acceptance Report; graceful fallback if absent."
+    verification_methods: ["specialist-skill", "runtime-browser", "unit-test"]
+    reference_path: "references/integrations/specialist-integration-contract.md"
+
+  - id: "ui-patterns-knowledge-pack"
+    enabled: true
+    activation:
+      mode: "conditional"
+      triggers: ["Meaningful interface interactions, onboarding, navigation, multi-step forms, data presentation, or feedback when companion pack is installed"]
+      workflows: ["discovery.md", "design.md", "implementation.md", "audit.md", "component-review.md"]
+    source_attribution:
+      title: "UI-Patterns Companion Knowledge Pack Integration Contract"
+      author_publisher: "ui-ux-engineering integration contract (optional companion pack by Anders Toxboe / Learning Loop ApS under CC BY-NC-SA 2.5 DK)"
+      canonical_url: "https://ui-patterns.com/patterns"
+      license: "Project Original contract; optional companion pack under CC BY-NC-SA 2.5 DK"
+    applicability:
+      platforms: ["web", "cross-platform", "apple-native"]
+      ui_types: ["onboarding", "forms", "navigation", "data-tables", "workflows", "feedback"]
+      backend_scope: ["ui-only", "frontend-api", "full-stack"]
+      exclusions: ["Trivial copy/spacing edits", "Replacing working flows unnecessarily"]
+    version: "1.0"
+    last_verified: "2026-12-01"
+    conflicts:
+      authority_tier: "tier_3_evidence_based_practice"
+      overrides: []
+      overridden_by: ["tier_1_normative_standard", "tier_2_functional_safety"]
+      resolution_rule: "Optional companion pack; evaluate trade-offs against Tier 1/2 and product context; graceful fallback when absent; never bundle CC BY-NC-SA 2.5 DK corpus into default core releases."
+    verification_methods: ["static-inspection", "runtime-browser"]
+    reference_path: "references/integrations/ui-patterns-knowledge-pack.md"

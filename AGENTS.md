@@ -75,12 +75,16 @@ Use installed skills as focused references, not as a replacement for reading pro
 | `better-auth-best-practices` (`better-auth/skills`, `.agents/skills/better-auth-best-practices/`) | Better Auth server/client setup, Prisma adapter, sessions, and configuration (use `.js`/ESM, match installed `1.3.x`) |
 | `better-auth-security-best-practices` (`better-auth/skills`, `.agents/skills/better-auth-security-best-practices/`) | Auth secrets, cookies, CSRF, trusted origins, rate limits, and session hardening |
 | `prisma-orm-setup` (`prisma/skills`, `.agents/skills/prisma-orm-setup/`) | Prisma ORM version-aware setup/connection guidance (project runs **Prisma 6.19.3**; do not copy v7/v8 adapter examples; `prisma-cli` and `prisma-client-api` skipped as v7-only) |
+| `prisma-upgrade-v7` (`prisma/skills`, `.agents/skills/prisma-upgrade-v7/`) | Prisma ORM v6 → v7 migration guide (reference only if upgrading from **Prisma 6.19.3**; do not apply v7 patterns while on v6) |
+| `prisma-postgres` (`prisma/skills`, `.agents/skills/prisma-postgres/`) | Deprecated compatibility stub pointing to `prisma-postgres-setup` (contains no setup recipes) |
 | `find-skills` (`vercel-labs/skills`, `.agents/skills/find-skills/`) | Discover and vet installable agent skills via `npx skills` and `skills.sh` before recommending or installing them |
+| `agent-browser` (`vercel-labs/agent-browser`, `.agents/skills/agent-browser/`) | Browser automation CLI stub for UI testing, QA, and screenshots (run `agent-browser skills get core` before using CLI commands) |
+| `ui-ux-engineering` (manual, `.agents/skills/ui-ux-engineering/`) | End-to-end UI/UX engineering, IA, interaction selection, WCAG 2.2 AA, and task-based usability verification (follow as the final UI/UX check) |
 | TanStack Query guidance | Installed `@tanstack/react-query` (`^5.90.2`) does not ship TanStack Intent skills; do not enable transitive `@reduxjs/toolkit` Intent skills (Redux is forbidden) |
 
 When relevant, read the skill's linked references and scripts before executing them. Prefer official maintainer skills and version-matched library guidance. Do not install every skill in a repository, use deprecated skills, or trust a skill merely because it exists in the registry. Do not bypass skill security audits. Do not run a skill's destructive or networked scripts without understanding their effects.
 
-If a skill conflicts with this file, the approved design spec, the installed package's official documentation, or the user's explicit decisions, follow the project source of truth and report the conflict. Do not load several overlapping design skills for the same change: choose `impeccable` for directed design work, `unslop` for cleanup of visibly generic UI, and `web-design-guidelines` for the final independent audit.
+If a skill conflicts with this file, the approved design spec, the installed package's official documentation, or the user's explicit decisions, follow the project source of truth and report the conflict. Do not load several overlapping design skills for the same change: choose `impeccable` for directed design work, `unslop` for cleanup of visibly generic UI, and `web-design-guidelines` for the final independent audit; run `ui-ux-engineering` last for end-to-end UI/UX and task-based usability verification when requested.
 
 ## 8. Workflow and delivery
 

@@ -1,0 +1,33 @@
+schema_version: "1.0"
+# Conditional & Future Standards Extension Registry
+# Add new standards or domain packs here instead of editing SKILL.md.
+# Every enabled entry must provide all fields matching config/standards.yaml
+# and point to a valid file under references/ logged in references/source-registry.yaml.
+
+extensions: []
+# Example extension entry (uncomment and customize to add a new standard):
+# - id: "data-visualization"
+#   enabled: true
+#   activation:
+#     mode: "conditional" # core | conditional | reference
+#     triggers: ["Charts, graphs, or analytical visualizations"]
+#     workflows: ["design.md", "audit.md"]
+#   source_attribution:
+#     title: "Accessible Data Visualization Guidelines"
+#     author_publisher: "Author / Standards Body"
+#     canonical_url: "https://example.org/dataviz"
+#     license: "CC BY 4.0"
+#   applicability:
+#     platforms: ["web", "cross-platform"]
+#     ui_types: ["dashboards", "data-visualization"]
+#     backend_scope: ["ui-only", "frontend-api", "full-stack"]
+#     exclusions: []
+#   version: "1.0"
+#   last_verified: "2026-12-01"
+#   conflicts:
+#     authority_tier: "tier_3_evidence_based_practice"
+#     overrides: []
+#     overridden_by: ["tier_1_normative_standard", "tier_2_functional_safety"]
+#     resolution_rule: "Non-color encodings and keyboard-accessible data tables remain mandatory under Tier 1."
+#   verification_methods: ["static-inspection", "runtime-browser", "contrast-check"]
+#   reference_path: "references/visual-design/data-visualization.md"
