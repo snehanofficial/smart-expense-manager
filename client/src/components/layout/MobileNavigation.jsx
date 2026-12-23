@@ -23,9 +23,9 @@ export function MobileNavigationDrawer() {
       </SheetTrigger>
       <SheetContent side="left" className="p-0">
         <SheetHeader className="border-b border-border-subtle px-5 py-4">
-          <SheetTitle className="flex items-center gap-2.5 text-base font-semibold">
+          <SheetTitle className="flex items-center gap-2.5 type-headline-sm">
             <span
-              className="flex size-7 items-center justify-center rounded-sm bg-primary text-xs font-semibold text-on-primary"
+              className="flex size-7 items-center justify-center rounded-sm bg-primary type-label-md font-semibold text-on-primary"
               aria-hidden="true"
             >
               L
@@ -39,9 +39,7 @@ export function MobileNavigationDrawer() {
         >
           {NAVIGATION_GROUPS.map((group) => (
             <div key={group.id} className="space-y-1">
-              <p className="px-3 pb-1 text-[11px] font-medium text-on-surface-muted">
-                {group.label}
-              </p>
+              <p className="px-3 pb-1 type-label-sm text-on-surface-muted">{group.label}</p>
               <ul className="space-y-1">
                 {group.items.map((item) => {
                   const Icon = item.icon;
@@ -52,15 +50,31 @@ export function MobileNavigationDrawer() {
                         onClick={() => setOpen(false)}
                         className={({ isActive }) =>
                           cn(
-                            'flex min-h-11 items-center gap-2.5 rounded-sm border border-transparent px-3 text-sm transition-colors',
+                            'flex min-h-11 items-center gap-2 rounded-sm border px-3 type-body-md transition-colors duration-[var(--motion-state-change-duration)] ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus',
                             isActive
                               ? 'border-primary bg-surface-selected font-medium text-on-surface'
-                              : 'text-on-surface-secondary hover:bg-surface-hover hover:text-on-surface'
+                              : 'border-transparent text-on-surface-secondary hover:bg-surface-hover hover:text-on-surface'
                           )
                         }
                       >
-                        <Icon className="size-[18px] shrink-0" aria-hidden="true" />
-                        <span>{item.label}</span>
+                        {({ isActive }) => (
+                          <>
+                            {isActive ? (
+                              <span
+                                className="h-4 w-[3px] shrink-0 rounded-full bg-primary"
+                                aria-hidden="true"
+                              />
+                            ) : null}
+                            <Icon
+                              className={cn(
+                                'size-[18px] shrink-0',
+                                isActive ? 'text-primary' : 'text-on-surface-secondary'
+                              )}
+                              aria-hidden="true"
+                            />
+                            <span>{item.label}</span>
+                          </>
+                        )}
                       </NavLink>
                     </li>
                   );
@@ -88,7 +102,7 @@ export function MobileBottomNavigation() {
             to={item.to}
             className={({ isActive }) =>
               cn(
-                'flex min-h-14 flex-col items-center justify-center gap-1 px-1 py-2 text-[11px] font-medium transition-colors',
+                'flex min-h-14 flex-col items-center justify-center gap-1 px-1 py-2 type-label-sm transition-colors duration-[var(--motion-state-change-duration)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-border-focus',
                 isActive ? 'text-on-surface' : 'text-on-surface-muted hover:text-on-surface'
               )
             }
@@ -96,7 +110,7 @@ export function MobileBottomNavigation() {
             {({ isActive }) => (
               <>
                 <Icon
-                  className={cn('size-5', isActive ? 'text-primary' : 'text-on-surface-muted')}
+                  className={cn('size-6', isActive ? 'text-primary' : 'text-on-surface-muted')}
                   aria-hidden="true"
                 />
                 <span className="truncate">{item.label}</span>

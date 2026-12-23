@@ -28,7 +28,11 @@ export function ConfirmDialog({
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel disabled={isPending}>{cancelLabel}</AlertDialogCancel>
-          <AlertDialogAction onClick={onConfirm} disabled={isPending}>
+          <AlertDialogAction
+            onClick={onConfirm}
+            disabled={isPending}
+            aria-busy={isPending || undefined}
+          >
             {isPending ? 'Working…' : confirmLabel}
           </AlertDialogAction>
         </AlertDialogFooter>

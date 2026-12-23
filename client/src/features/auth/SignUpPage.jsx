@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { AlertCircle, Eye, EyeOff, Loader2 } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
+import { InlineAlert } from '@/components/common/InlineAlert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -61,7 +62,7 @@ export function SignUpPage() {
   return (
     <Card>
       <CardHeader className="p-6 pb-2">
-        <CardTitle className="text-2xl">Create account</CardTitle>
+        <CardTitle className="type-headline-lg">Create account</CardTitle>
         <CardDescription>
           Start tracking your income, expenses, and monthly budgets.
         </CardDescription>
@@ -70,13 +71,7 @@ export function SignUpPage() {
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" noValidate>
             {form.formState.errors.root ? (
-              <div
-                role="alert"
-                className="flex items-start gap-2 rounded-sm border border-danger bg-danger-container px-3 py-2.5 text-sm text-danger"
-              >
-                <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                <span>{form.formState.errors.root.message}</span>
-              </div>
+              <InlineAlert variant="error">{form.formState.errors.root.message}</InlineAlert>
             ) : null}
 
             <FormField
@@ -167,15 +162,8 @@ export function SignUpPage() {
               )}
             />
 
-            <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
-              {form.formState.isSubmitting ? (
-                <>
-                  <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                  <span>Creating account…</span>
-                </>
-              ) : (
-                'Create account'
-              )}
+            <Button type="submit" className="w-full" loading={form.formState.isSubmitting}>
+              Create account
             </Button>
           </form>
         </Form>

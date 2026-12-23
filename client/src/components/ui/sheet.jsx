@@ -12,14 +12,14 @@ const SheetPortal = SheetPrimitive.Portal;
 const SheetOverlay = React.forwardRef(({ className, ...props }, ref) => (
   <SheetPrimitive.Overlay
     ref={ref}
-    className={cn('fixed inset-0 z-50 bg-[#000000b8]', className)}
+    className={cn('ll-overlay-motion fixed inset-0 z-50 bg-scrim', className)}
     {...props}
   />
 ));
 SheetOverlay.displayName = SheetPrimitive.Overlay.displayName;
 
 const sheetVariants = cva(
-  'fixed z-50 flex flex-col gap-4 border-border-default bg-surface p-6 text-on-surface shadow-dialog',
+  'll-surface-motion fixed z-50 flex flex-col gap-4 border-border-default bg-surface p-6 text-on-surface shadow-dialog',
   {
     variants: {
       side: {
@@ -42,7 +42,7 @@ const SheetContent = React.forwardRef(({ side = 'left', className, children, ...
       {children}
       <SheetPrimitive.Close
         aria-label="Close navigation"
-        className="absolute right-4 top-4 rounded-sm p-1 text-on-surface-muted transition-colors hover:bg-surface-hover hover:text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus"
+        className="absolute right-3 top-3 flex size-10 items-center justify-center rounded-sm text-on-surface-muted transition-colors duration-[var(--motion-state-change-duration)] hover:bg-surface-hover hover:text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus pointer-coarse:size-11"
       >
         <X className="size-4" aria-hidden="true" />
       </SheetPrimitive.Close>

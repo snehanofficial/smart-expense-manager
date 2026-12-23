@@ -1,7 +1,7 @@
 import { EmptyState } from '@/components/common/EmptyState';
 import { PageContainer } from '@/components/common/PageContainer';
 import { PageHeader } from '@/components/common/PageHeader';
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/common/StatusBadge';
 
 export function AnalyticsPage() {
   return (
@@ -9,7 +9,7 @@ export function AnalyticsPage() {
       <PageHeader
         title="Analytics"
         description="Weekly and monthly spending trends with category breakdowns."
-        actions={<Badge variant="info">Ready for Dev-A</Badge>}
+        actions={<StatusBadge variant="info" label="Ready for Dev-A" />}
       />
       <EmptyState
         title="Analytics workspace ready"

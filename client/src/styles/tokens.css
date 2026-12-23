@@ -114,12 +114,33 @@
   --shadow-dialog: 0 16px 48px rgba(0, 0, 0, 0.32);
 
   /* Motion */
-  --motion-state-change: 120ms ease-out;
-  --motion-control-press: 80ms ease-out;
-  --motion-surface-enter: 220ms cubic-bezier(0.2, 0, 0, 1);
-  --motion-surface-exit: 160ms cubic-bezier(0.3, 0, 1, 1);
-  --motion-dialog-enter: 180ms cubic-bezier(0.2, 0, 0, 1);
-  --motion-dialog-exit: 120ms ease-in;
-  --motion-progress-update: 400ms ease-in-out;
-  --motion-toast-enter: 180ms ease-out;
+  --motion-state-change-duration: 120ms;
+  --motion-state-change: var(--motion-state-change-duration) ease-out;
+  --motion-control-press-duration: 80ms;
+  --motion-control-press: var(--motion-control-press-duration) ease-out;
+  --motion-surface-enter-duration: 220ms;
+  --motion-surface-enter: var(--motion-surface-enter-duration) cubic-bezier(0.2, 0, 0, 1);
+  --motion-surface-exit-duration: 160ms;
+  --motion-surface-exit: var(--motion-surface-exit-duration) cubic-bezier(0.3, 0, 1, 1);
+  --motion-dialog-enter-duration: 180ms;
+  --motion-dialog-enter: var(--motion-dialog-enter-duration) cubic-bezier(0.2, 0, 0, 1);
+  --motion-dialog-exit-duration: 120ms;
+  --motion-dialog-exit: var(--motion-dialog-exit-duration) ease-in;
+  --motion-progress-update-duration: 400ms;
+  --motion-progress-update: var(--motion-progress-update-duration) ease-in-out;
+  --motion-toast-enter-duration: 180ms;
+  --motion-toast-enter: var(--motion-toast-enter-duration) ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-state-change-duration: 0ms;
+    --motion-control-press-duration: 0ms;
+    --motion-surface-enter-duration: 0ms;
+    --motion-surface-exit-duration: 0ms;
+    --motion-dialog-enter-duration: 0ms;
+    --motion-dialog-exit-duration: 0ms;
+    --motion-progress-update-duration: 0ms;
+    --motion-toast-enter-duration: 0ms;
+  }
 }

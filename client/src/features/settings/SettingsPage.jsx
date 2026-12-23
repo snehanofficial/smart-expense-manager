@@ -1,14 +1,15 @@
 import { useEffect } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
-import { AlertCircle, Info, Loader2, LogOut } from 'lucide-react';
+import { LogOut } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
+import { InlineAlert } from '@/components/common/InlineAlert';
 import { PageContainer } from '@/components/common/PageContainer';
 import { PageHeader } from '@/components/common/PageHeader';
+import { StatusBadge } from '@/components/common/StatusBadge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -153,9 +154,10 @@ export function SettingsPage() {
               <div className="flex items-center justify-between gap-4">
                 <dt className="text-on-surface-muted">Email status</dt>
                 <dd>
-                  <Badge variant={profile?.emailVerified ? 'success' : 'warning'}>
-                    {profile?.emailVerified ? 'Verified' : 'Unverified'}
-                  </Badge>
+                  <StatusBadge
+                    variant={profile?.emailVerified ? 'success' : 'warning'}
+                    label={profile?.emailVerified ? 'Verified' : 'Unverified'}
+                  />
                 </dd>
               </div>
               <div className="flex items-center justify-between gap-4">
@@ -196,28 +198,16 @@ export function SettingsPage() {
           </CardHeader>
           <CardContent className="space-y-4">
             {apiUnavailable ? (
-              <div
-                role="status"
-                className="flex items-start gap-2 rounded-sm border border-info bg-info-container px-3 py-2.5 text-sm text-info"
-              >
-                <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                <span>
-                  Preferences editing will become available once the account route is mounted on the
-                  server. Showing current session details.
-                </span>
-              </div>
+              <InlineAlert variant="info">
+                Preferences editing will become available once the account route is mounted on the
+                server. Showing current session details.
+              </InlineAlert>
             ) : null}
 
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" noValidate>
                 {form.formState.errors.root ? (
-                  <div
-                    role="alert"
-                    className="flex items-start gap-2 rounded-sm border border-danger bg-danger-container px-3 py-2.5 text-sm text-danger"
-                  >
-                    <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                    <span>{form.formState.errors.root.message}</span>
-                  </div>
+                  <InlineAlert variant="error">{form.formState.errors.root.message}</InlineAlert>
                 ) : null}
 
                 <FormField
@@ -303,18 +293,10 @@ export function SettingsPage() {
                 <div className="flex justify-end pt-2">
                   <Button
                     type="submit"
-                    disabled={
-                      apiUnavailable || !form.formState.isDirty || updatePreferences.isPending
-                    }
+                    loading={updatePreferences.isPending}
+                    disabled={apiUnavailable || !form.formState.isDirty}
                   >
-                    {updatePreferences.isPending ? (
-                      <>
-                        <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                        <span>Saving…</span>
-                      </>
-                    ) : (
-                      'Save changes'
-                    )}
+                    Save changes
                   </Button>
                 </div>
               </form>
