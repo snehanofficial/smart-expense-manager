@@ -256,7 +256,7 @@ export function SavingsGoalsPage() {
                     Clear filters
                   </Button>
                 ) : (
-                  <Button type="button" onClick={() => setCreateOpen(true)}>
+                  <Button type="button" variant="secondary" onClick={() => setCreateOpen(true)}>
                     <Plus className="size-4" aria-hidden="true" />
                     <span>Create your first goal</span>
                   </Button>
