@@ -57,7 +57,7 @@ export function useSavingsGoals(filters = {}) {
       try {
         const remote = await listSavingsGoals(filters);
         await reconcileSavingsGoalsFromServer(activeUserId, remote.items ?? []);
-        return await listSavingsGoalsLocal(activeUserId, filters);
+        return remote;
       } catch (error) {
         if (local.items.length > 0 || error?.status === 0) return local;
         throw error;
@@ -115,7 +115,7 @@ export function useSavingsContributions({ goalId, page = 1, limit = 10 }) {
       try {
         const remote = await listSavingsContributions({ goalId, page, limit });
         await reconcileSavingsContributionsFromServer(activeUserId, goalId, remote.items ?? []);
-        return await listSavingsContributionsLocal(activeUserId, goalId, { page, limit });
+        return remote;
       } catch (error) {
         if (local.items.length > 0 || error?.status === 0) return local;
         throw error;

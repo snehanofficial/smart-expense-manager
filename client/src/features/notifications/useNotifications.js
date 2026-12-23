@@ -33,7 +33,7 @@ export function useNotifications({ page = 1, limit = 20, unreadOnly = false } = 
       try {
         const remote = await fetchNotifications({ page, limit, unreadOnly });
         await reconcileNotificationsFromServer(activeUserId, remote.items ?? []);
-        return await listNotificationsLocal(activeUserId, { page, limit, unreadOnly });
+        return remote;
       } catch (error) {
         if (local.items.length > 0 || error?.status === 0) return local;
         throw error;

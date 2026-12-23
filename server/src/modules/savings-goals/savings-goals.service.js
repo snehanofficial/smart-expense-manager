@@ -4,6 +4,7 @@ import {
   ERROR_CODES,
   NOTIFICATION_SCOPES,
   NOTIFICATION_TYPES,
+  PAGINATION_DEFAULTS,
   SAVINGS_GOAL_STATUSES,
 } from '@smart-expense-manager/contracts';
 import { AppError } from '../../utils/app-error.js';
@@ -305,6 +306,8 @@ export function createSavingsGoalsService({
       userId,
       status,
       category,
+      page = PAGINATION_DEFAULTS.page,
+      limit = PAGINATION_DEFAULTS.limit,
       currency = DEFAULT_CURRENCY,
       timezone = DEFAULT_TIMEZONE,
       now = new Date(),
@@ -329,23 +332,42 @@ export function createSavingsGoalsService({
       const aggregate = computeActiveGoalsAggregate(viewModels);
       const filtered = status ? viewModels.filter((goal) => goal.status === status) : viewModels;
 
+      const safePage = Math.max(1, Number(page) || PAGINATION_DEFAULTS.page);
+      const safeLimit = Math.min(
+        PAGINATION_DEFAULTS.maxLimit,
+        Math.max(1, Number(limit) || PAGINATION_DEFAULTS.limit)
+      );
+      const total = filtered.length;
+      const totalPages = total === 0 ? 0 : Math.ceil(total / safeLimit);
+      const start = (safePage - 1) * safeLimit;
+      const pagedItems = filtered.slice(start, start + safeLimit).map(stripInternalMetrics);
+
       const upcomingTargets = aggregate.activeGoals
         .filter((goal) => goal.status !== SAVINGS_GOAL_STATUSES.OVERDUE)
         .toSorted((a, b) => a.targetDate.localeCompare(b.targetDate))
         .slice(0, 5)
         .map(stripInternalMetrics);
 
+      const summary = {
+        activeCount: aggregate.activeCount,
+        completedCount: aggregate.completedCount,
+        totalCount: aggregate.totalCount,
+        combinedTargetAmount: aggregate.combinedTargetAmount,
+        combinedSavedAmount: aggregate.combinedSavedAmount,
+        combinedRemainingAmount: aggregate.combinedRemainingAmount,
+        overallProgressPercent: aggregate.overallProgressPercent,
+        upcomingTargets,
+      };
+
       return {
-        items: filtered.map(stripInternalMetrics),
-        summary: {
-          activeCount: aggregate.activeCount,
-          completedCount: aggregate.completedCount,
-          totalCount: aggregate.totalCount,
-          combinedTargetAmount: aggregate.combinedTargetAmount,
-          combinedSavedAmount: aggregate.combinedSavedAmount,
-          combinedRemainingAmount: aggregate.combinedRemainingAmount,
-          overallProgressPercent: aggregate.overallProgressPercent,
-          upcomingTargets,
+        items: pagedItems,
+        summary,
+        meta: {
+          page: safePage,
+          limit: safeLimit,
+          total,
+          totalPages,
+          summary,
         },
       };
     },

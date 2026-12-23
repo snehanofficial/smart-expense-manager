@@ -80,7 +80,7 @@ export function useExpenses(filters = {}, options = {}) {
       try {
         const remote = await fetchExpenses(filters);
         await reconcileTransactionsFromServer(activeUserId, 'expense', remote.items);
-        return await listTransactionsLocal(activeUserId, 'expense', filters);
+        return remote;
       } catch (error) {
         if (local.items.length > 0 || error?.status === 0) return local;
         throw error;
@@ -208,7 +208,7 @@ export function useIncome(filters = {}, options = {}) {
       try {
         const remote = await fetchIncome(filters);
         await reconcileTransactionsFromServer(activeUserId, 'income', remote.items);
-        return await listTransactionsLocal(activeUserId, 'income', filters);
+        return remote;
       } catch (error) {
         if (local.items.length > 0 || error?.status === 0) return local;
         throw error;

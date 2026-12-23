@@ -115,6 +115,30 @@ describe('Ledgerline design system components', () => {
     expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
   });
 
+  it('scrolls the list target into view when Pagination changes page', async () => {
+    const user = userEvent.setup();
+    const onPageChange = vi.fn();
+    const scrollIntoView = vi.fn();
+    const targetRef = { current: { scrollIntoView } };
+
+    render(
+      <Pagination
+        page={2}
+        totalPages={3}
+        scrollTargetRef={targetRef}
+        onPageChange={onPageChange}
+      />
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Next page' }));
+    expect(onPageChange).toHaveBeenCalledWith(3);
+    expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
+
+    await user.click(screen.getByRole('button', { name: 'Previous page' }));
+    expect(onPageChange).toHaveBeenCalledWith(1);
+    expect(scrollIntoView).toHaveBeenCalledTimes(2);
+  });
+
   it('forwards DOM/ARIA props on DatePicker, renders PeriodNavigator, and formats money safely', async () => {
     const user = userEvent.setup();
     const onPrevious = vi.fn();

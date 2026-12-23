@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Calendar, Plus, Target } from 'lucide-react';
 import { toast } from 'sonner';
@@ -14,6 +14,7 @@ import { FilterChip } from '@/components/common/FilterChip';
 import { LoadingState } from '@/components/common/LoadingState';
 import { PageContainer } from '@/components/common/PageContainer';
 import { PageHeader } from '@/components/common/PageHeader';
+import { Pagination } from '@/components/common/Pagination';
 import { SectionHeading } from '@/components/common/SectionHeading';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { SummaryMetricCard } from '@/components/common/SummaryMetricCard';
@@ -39,6 +40,7 @@ import {
 import { useCreateSavingsGoal, useSavingsGoals } from './use-savings-goals';
 
 const ACTIVE_STATUS_SET = new Set(ACTIVE_SAVINGS_GOAL_STATUSES);
+const GOALS_PAGE_SIZE = 20;
 
 function GoalOverviewCard({ goal, currency }) {
   const statusMeta = getGoalStatusMeta(goal.status);
@@ -113,17 +115,27 @@ export function SavingsGoalsPage() {
   const { data: session } = useSession();
   const currency = session?.user?.currency ?? 'INR';
 
+  const listTopRef = useRef(null);
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [categoryFilter, setCategoryFilter] = useState('ALL');
+  const [page, setPage] = useState(1);
   const [createOpen, setCreateOpen] = useState(false);
 
   const goalsQuery = useSavingsGoals({
     status: statusFilter,
     category: categoryFilter,
+    page,
+    limit: GOALS_PAGE_SIZE,
   });
   const createMutation = useCreateSavingsGoal();
 
   const items = goalsQuery.data?.items ?? [];
+  const meta = goalsQuery.data?.meta ?? {
+    page: 1,
+    limit: GOALS_PAGE_SIZE,
+    total: 0,
+    totalPages: 0,
+  };
   const summary = goalsQuery.data?.summary ?? {
     activeCount: 0,
     completedCount: 0,
@@ -203,14 +215,23 @@ export function SavingsGoalsPage() {
 
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
-              <FilterChip selected={statusFilter === 'ALL'} onClick={() => setStatusFilter('ALL')}>
+              <FilterChip
+                selected={statusFilter === 'ALL'}
+                onClick={() => {
+                  setStatusFilter('ALL');
+                  setPage(1);
+                }}
+              >
                 All statuses
               </FilterChip>
               {SAVINGS_GOAL_STATUS_VALUES.map((status) => (
                 <FilterChip
                   key={status}
                   selected={statusFilter === status}
-                  onClick={() => setStatusFilter(status)}
+                  onClick={() => {
+                    setStatusFilter(status);
+                    setPage(1);
+                  }}
                 >
                   {getGoalStatusMeta(status).label}
                 </FilterChip>
@@ -218,7 +239,13 @@ export function SavingsGoalsPage() {
             </div>
 
             <div className="w-full sm:w-[190px]">
-              <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+              <Select
+                value={categoryFilter}
+                onValueChange={(nextCategory) => {
+                  setCategoryFilter(nextCategory);
+                  setPage(1);
+                }}
+              >
                 <SelectTrigger aria-label="Filter by category">
                   <SelectValue placeholder="All categories" />
                 </SelectTrigger>
@@ -251,6 +278,7 @@ export function SavingsGoalsPage() {
                     onClick={() => {
                       setStatusFilter('ALL');
                       setCategoryFilter('ALL');
+                      setPage(1);
                     }}
                   >
                     Clear filters
@@ -264,7 +292,7 @@ export function SavingsGoalsPage() {
               }
             />
           ) : (
-            <div className="flex flex-col gap-8">
+            <div ref={listTopRef} className="flex scroll-mt-20 flex-col gap-8">
               {activeGoals.length > 0 ? (
                 <section className="flex flex-col gap-4" aria-label="Active savings goals">
                   <SectionHeading
@@ -342,6 +370,15 @@ export function SavingsGoalsPage() {
                     ))}
                   </div>
                 </section>
+              ) : null}
+              {meta.totalPages > 1 ? (
+                <Pagination
+                  page={meta.page}
+                  totalPages={meta.totalPages}
+                  loading={goalsQuery.isFetching}
+                  scrollTargetRef={listTopRef}
+                  onPageChange={setPage}
+                />
               ) : null}
             </div>
           )}

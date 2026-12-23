@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Ban, Calendar, Pause, Pencil, Play, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -50,6 +50,7 @@ export function SavingsGoalDetailPage() {
   const { data: session } = useSession();
   const currency = session?.user?.currency ?? 'INR';
 
+  const contributionsTopRef = useRef(null);
   const [contribPage, setContribPage] = useState(1);
   const [editGoalOpen, setEditGoalOpen] = useState(false);
   const [deleteGoalOpen, setDeleteGoalOpen] = useState(false);
@@ -375,7 +376,7 @@ export function SavingsGoalDetailPage() {
         </CardContent>
       </Card>
 
-      <Card>
+      <Card ref={contributionsTopRef} className="scroll-mt-20">
         <CardHeader className="flex flex-row items-center justify-between gap-4">
           <div>
             <CardTitle>Contribution History</CardTitle>
@@ -482,6 +483,7 @@ export function SavingsGoalDetailPage() {
                   page={contribMeta.page}
                   totalPages={contribMeta.totalPages}
                   loading={contributionsQuery.isFetching}
+                  scrollTargetRef={contributionsTopRef}
                   onPageChange={setContribPage}
                 />
               ) : null}

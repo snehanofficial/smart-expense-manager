@@ -385,4 +385,60 @@ describe('savings-goals.service', () => {
     });
     expect(deleted.goal.savedAmount).toBe('3000.00');
   });
+
+  it('paginates listGoals while keeping summary aggregates across all goals', async () => {
+    const repo = createInMemoryRepository();
+    const notifRepo = createFakeNotificationRepo();
+    const service = createSavingsGoalsService({ repository: repo, notificationRepo: notifRepo });
+
+    await service.createGoal({
+      userId: 'user_a',
+      payload: {
+        name: 'Goal 1',
+        category: SAVINGS_GOAL_CATEGORIES.ELECTRONICS,
+        targetAmount: '10000.00',
+        initialSavedAmount: '2000.00',
+        startDate: '2026-12-23',
+        targetDate: '2027-01-23',
+      },
+      now: fixedNow,
+    });
+    await service.createGoal({
+      userId: 'user_a',
+      payload: {
+        name: 'Goal 2',
+        category: SAVINGS_GOAL_CATEGORIES.TRAVEL,
+        targetAmount: '20000.00',
+        initialSavedAmount: '5000.00',
+        startDate: '2026-12-23',
+        targetDate: '2027-02-23',
+      },
+      now: fixedNow,
+    });
+    await service.createGoal({
+      userId: 'user_a',
+      payload: {
+        name: 'Goal 3',
+        category: SAVINGS_GOAL_CATEGORIES.EMERGENCY,
+        targetAmount: '30000.00',
+        startDate: '2026-12-23',
+        targetDate: '2027-03-23',
+      },
+      now: fixedNow,
+    });
+
+    const page1 = await service.listGoals({ userId: 'user_a', page: 1, limit: 2, now: fixedNow });
+    expect(page1.items).toHaveLength(2);
+    expect(page1.meta.page).toBe(1);
+    expect(page1.meta.limit).toBe(2);
+    expect(page1.meta.total).toBe(3);
+    expect(page1.meta.totalPages).toBe(2);
+    expect(page1.summary.totalCount).toBe(3);
+    expect(page1.summary.combinedTargetAmount).toBe('60000.00');
+    expect(page1.summary.combinedSavedAmount).toBe('7000.00');
+
+    const page2 = await service.listGoals({ userId: 'user_a', page: 2, limit: 2, now: fixedNow });
+    expect(page2.items).toHaveLength(1);
+    expect(page2.items[0].name).toBe('Goal 3');
+  });
 });

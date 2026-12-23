@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Download, Loader2, Plus, ScanText } from 'lucide-react';
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
@@ -58,6 +58,7 @@ export function TransactionsPageView({ kind = 'expense' }) {
   const [sortOrder, setSortOrder] = useState('desc');
   const [page, setPage] = useState(1);
 
+  const listTopRef = useRef(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [captureOpen, setCaptureOpen] = useState(false);
   const [editingTransaction, setEditingTransaction] = useState(null);
@@ -315,7 +316,7 @@ export function TransactionsPageView({ kind = 'expense' }) {
           />
         )
       ) : (
-        <div className="flex flex-col gap-4">
+        <div ref={listTopRef} className="flex scroll-mt-20 flex-col gap-4">
           <div className="flex items-center justify-between px-1 type-body-sm text-on-surface-muted">
             <span className="tabular-nums">
               {meta.total} {meta.total === 1 ? 'record' : 'records'}
@@ -337,6 +338,7 @@ export function TransactionsPageView({ kind = 'expense' }) {
               page={meta.page}
               totalPages={meta.totalPages}
               loading={listQuery.isFetching}
+              scrollTargetRef={listTopRef}
               onPageChange={setPage}
             />
           ) : null}

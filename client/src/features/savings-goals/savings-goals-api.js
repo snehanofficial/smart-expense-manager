@@ -8,10 +8,23 @@ export async function listSavingsGoals(filters = {}) {
   if (filters.category && filters.category !== 'ALL') {
     params.category = filters.category;
   }
+  if (filters.page !== undefined) {
+    params.page = filters.page;
+  }
+  if (filters.limit !== undefined) {
+    params.limit = filters.limit;
+  }
   const response = await apiClient.get('/savings-goals', { params });
+  const items = response.data?.data ?? [];
+  const meta = response.data?.meta ?? {};
+  const page = meta.page ?? filters.page ?? 1;
+  const limit = meta.limit ?? filters.limit ?? 20;
+  const total = meta.total ?? items.length;
+  const totalPages = meta.totalPages ?? (total === 0 ? 0 : Math.ceil(total / limit));
   return {
-    items: response.data?.data ?? [],
-    summary: response.data?.meta?.summary ?? null,
+    items,
+    summary: meta.summary ?? null,
+    meta: { page, limit, total, totalPages },
   };
 }
 

@@ -78,8 +78,14 @@ function buildGoalsSummary(goals) {
 }
 
 export async function listSavingsGoalsLocal(userId, filters = {}) {
+  const page = Math.max(1, Number(filters.page) || 1);
+  const limit = Math.max(1, Number(filters.limit) || 20);
   if (!userId) {
-    return { items: [], summary: buildGoalsSummary([]) };
+    return {
+      items: [],
+      summary: buildGoalsSummary([]),
+      meta: { page, limit, total: 0, totalPages: 0 },
+    };
   }
   const db = await getOfflineDb();
   const [rawGoals, rawContribs] = await Promise.all([
@@ -99,17 +105,22 @@ export async function listSavingsGoalsLocal(userId, filters = {}) {
     .map((g) => computeGoalDerived(g, contribByGoal.get(g.id) ?? []))
     .toSorted((a, b) => String(a.targetDate ?? '').localeCompare(String(b.targetDate ?? '')));
 
-  let items = allGoals;
+  let filtered = allGoals;
   if (filters.status && filters.status !== 'ALL') {
-    items = items.filter((g) => g.status === filters.status);
+    filtered = filtered.filter((g) => g.status === filters.status);
   }
   if (filters.category && filters.category !== 'ALL') {
-    items = items.filter((g) => g.category === filters.category);
+    filtered = filtered.filter((g) => g.category === filters.category);
   }
 
+  const total = filtered.length;
+  const totalPages = total === 0 ? 0 : Math.ceil(total / limit);
+  const start = (page - 1) * limit;
+
   return {
-    items,
+    items: filtered.slice(start, start + limit),
     summary: buildGoalsSummary(allGoals),
+    meta: { page, limit, total, totalPages },
   };
 }
 

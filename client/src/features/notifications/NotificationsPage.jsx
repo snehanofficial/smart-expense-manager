@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { formatInTimeZone } from 'date-fns-tz';
 import { AlertOctagon, AlertTriangle, Bell, Check, CheckCheck, Info } from 'lucide-react';
 import {
@@ -61,6 +61,7 @@ function formatTimestamp(isoString, timezone = DEFAULT_TIMEZONE) {
 }
 
 export function NotificationsPage() {
+  const listTopRef = useRef(null);
   const [filter, setFilter] = useState('all');
   const [page, setPage] = useState(1);
   const unreadOnly = filter === 'unread';
@@ -159,7 +160,8 @@ export function NotificationsPage() {
 
       {!isPending && data && items.length > 0 ? (
         <div
-          className={`flex flex-col gap-4 transition-opacity duration-150 ${isFetching ? 'opacity-80' : 'opacity-100'}`}
+          ref={listTopRef}
+          className={`flex scroll-mt-20 flex-col gap-4 transition-opacity duration-150 ${isFetching ? 'opacity-80' : 'opacity-100'}`}
           aria-busy={isFetching || undefined}
         >
           <ul className="flex flex-col gap-3" aria-label="Budget threshold notifications">
@@ -240,6 +242,7 @@ export function NotificationsPage() {
               page={meta.page}
               totalPages={meta.totalPages}
               loading={isFetching}
+              scrollTargetRef={listTopRef}
               onPageChange={setPage}
             />
           ) : null}

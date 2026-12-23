@@ -18,10 +18,12 @@ export function createSavingsGoalsController({ savingsGoalsService }) {
           ...ctx,
           status: query.status,
           category: query.category,
+          page: query.page,
+          limit: query.limit,
         });
         res.json({
           data: result.items,
-          meta: { summary: result.summary },
+          meta: result.meta,
         });
       } catch (err) {
         next(err);

@@ -102,7 +102,7 @@ export const updateSavingsGoalStatusSchema = z.object({
   action: z.enum(['pause', 'resume', 'cancel']),
 });
 
-export const listSavingsGoalsQuerySchema = z.object({
+export const listSavingsGoalsQuerySchema = paginationQuerySchema.extend({
   status: savingsGoalStatusSchema.optional(),
   category: savingsGoalCategorySchema.optional(),
 });

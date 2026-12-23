@@ -146,6 +146,10 @@ describe('SavingsGoalsPage', () => {
       data: {
         data: [SAMPLE_GOAL],
         meta: {
+          page: 1,
+          limit: 20,
+          total: 1,
+          totalPages: 1,
           summary: {
             activeCount: 1,
             completedCount: 0,
@@ -164,6 +168,42 @@ describe('SavingsGoalsPage', () => {
     expect(await screen.findByText('Unable to load savings goals')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect((await screen.findAllByText('Buy a laptop')).length).toBeGreaterThan(0);
+  });
+
+  it('requests next page and renders pagination when totalPages > 1', async () => {
+    const user = userEvent.setup();
+    apiClient.get.mockImplementation((_url, config) => {
+      const page = config?.params?.page ?? 1;
+      return Promise.resolve({
+        data: {
+          data: [{ ...SAMPLE_GOAL, id: `goal-${page}`, name: `Goal page ${page}` }],
+          meta: {
+            page,
+            limit: 20,
+            total: 25,
+            totalPages: 2,
+            summary: {
+              activeCount: 25,
+              completedCount: 0,
+              totalCount: 25,
+              combinedTargetAmount: '30000.00',
+              combinedSavedAmount: '6000.00',
+              combinedRemainingAmount: '24000.00',
+              overallProgressPercent: '20.00',
+              upcomingTargets: [SAMPLE_GOAL],
+            },
+          },
+        },
+      });
+    });
+
+    renderWithProviders(<SavingsGoalsPage />);
+    expect((await screen.findAllByText('Goal page 1')).length).toBeGreaterThan(0);
+    expect(screen.getByText('Page 1 of 2')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Next page' }));
+    expect((await screen.findAllByText('Goal page 2')).length).toBeGreaterThan(0);
+    expect(screen.getByText('Page 2 of 2')).toBeInTheDocument();
   });
 });
 
