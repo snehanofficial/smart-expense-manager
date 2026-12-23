@@ -1,0 +1,12 @@
+node_modules
+dist
+build
+coverage
+pnpm-lock.yaml
+playwright-report
+test-results
+server/prisma/migrations
+server/prisma/generated
+docs
+DESIGN.md
+temp
