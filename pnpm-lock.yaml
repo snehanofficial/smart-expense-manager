@@ -344,6 +344,9 @@ importers:
       helmet:
         specifier: ^8.1.0
         version: 8.3.1
+      nodemailer:
+        specifier: ^10.6.10
+        version: 10.6.10
       pg:
         specifier: 8.23.1
         version: 8.23.1
@@ -3098,6 +3101,10 @@ packages:
   node-releases@2.0.70:
     resolution: {integrity: sha512-y/7KPRPlbPTIQqq+nXYiP3FPcnKP/9jGrMDENgjy72T2S6XhtnSjry0wbQhi7h/CR5BuR5Q4gN7zURnq9BEWIA==}
     engines: {node: '>=18'}
+
+  nodemailer@10.6.10:
+    resolution: {integrity: sha512-/KBL4vgOhNpd+PHMs/OgZlRE/wcuMi1yQGqL4vewNNqmDxmnHF4QIx7fTdNEOsTpF/HWQPFVvuekno2YQNfA2Q==}
+    engines: {node: '>=20.0.0'}
 
   nypm@0.6.12:
     resolution: {integrity: sha512-4AhWntz+ds/P5kz1rN25yGegTPYsO5ffOy+8S0TeuXKZrgjlmgcEBLA1xubzcP/dWX4zYfNybv4TQERlL9Z0LQ==}
@@ -6311,6 +6318,8 @@ snapshots:
   node-fetch-native@1.6.7: {}
 
   node-releases@2.0.70: {}
+
+  nodemailer@10.6.10: {}
 
   nypm@0.6.12:
     dependencies:

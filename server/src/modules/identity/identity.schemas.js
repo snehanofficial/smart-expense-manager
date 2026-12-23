@@ -43,13 +43,15 @@ export const accountPreferencesUpdateSchema = z
       .max(64, 'Timezone identifier is too long.')
       .refine(isValidIanaTimezone, 'Provide a valid IANA timezone identifier.')
       .optional(),
+    emailNotificationsEnabled: z.boolean().optional(),
   })
   .strict()
   .refine(
     (payload) =>
       payload.name !== undefined ||
       payload.currency !== undefined ||
-      payload.timezone !== undefined,
+      payload.timezone !== undefined ||
+      payload.emailNotificationsEnabled !== undefined,
     {
       message: 'Provide at least one field to update.',
     }
@@ -63,6 +65,7 @@ export const accountProfileSchema = z.object({
   image: z.string().nullable(),
   currency: z.string().length(3),
   timezone: z.string().min(1),
+  emailNotificationsEnabled: z.boolean(),
   createdAt: z.string().datetime(),
   updatedAt: z.string().datetime(),
 });

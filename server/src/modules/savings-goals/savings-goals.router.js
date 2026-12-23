@@ -13,6 +13,7 @@ import {
 import { prisma } from '../../lib/prisma.js';
 import { requireSession } from '../../middleware/require-session.js';
 import { validate } from '../../middleware/validate.js';
+import { defaultEmailDeliveryService } from '../notifications/email/index.js';
 import { createPrismaNotificationRepository } from '../notifications/notifications.repository.js';
 import { createSavingsGoalsController } from './savings-goals.controller.js';
 import { createPrismaSavingsGoalsRepository } from './savings-goals.repository.js';
@@ -24,6 +25,7 @@ export function createSavingsGoalsRouter({ savingsGoalsService } = {}) {
     createSavingsGoalsService({
       repository: createPrismaSavingsGoalsRepository(prisma),
       notificationRepo: createPrismaNotificationRepository(prisma),
+      emailDeliveryService: defaultEmailDeliveryService,
     });
 
   const controller = createSavingsGoalsController({ savingsGoalsService: service });
@@ -105,6 +107,7 @@ export function createSavingsGoalsRouter({ savingsGoalsService } = {}) {
 export const defaultSavingsGoalsService = createSavingsGoalsService({
   repository: createPrismaSavingsGoalsRepository(prisma),
   notificationRepo: createPrismaNotificationRepository(prisma),
+  emailDeliveryService: defaultEmailDeliveryService,
 });
 
 export const savingsGoalsRouter = createSavingsGoalsRouter({

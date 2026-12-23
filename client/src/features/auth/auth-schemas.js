@@ -49,4 +49,5 @@ export const accountPreferencesSchema = z.object({
     .max(80, 'Name must be at most 80 characters.'),
   currency: z.enum(['INR', 'USD', 'EUR', 'GBP']),
   timezone: z.string().trim().min(1, 'Select a timezone.'),
+  emailNotificationsEnabled: z.boolean(),
 });

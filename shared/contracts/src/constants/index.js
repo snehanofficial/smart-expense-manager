@@ -48,6 +48,78 @@ export const NOTIFICATION_SCOPES = {
 
 export const NOTIFICATION_SCOPE_VALUES = Object.values(NOTIFICATION_SCOPES);
 
+export const NOTIFICATION_PRIORITIES = {
+  CRITICAL: 'CRITICAL',
+  IMPORTANT: 'IMPORTANT',
+  INFORMATIONAL: 'INFORMATIONAL',
+};
+
+export const NOTIFICATION_PRIORITY_VALUES = Object.values(NOTIFICATION_PRIORITIES);
+
+/**
+ * Authoritative notification classification controlling email delivery eligibility.
+ * CRITICAL and IMPORTANT alerts trigger both in-app and email delivery (subject to user preference).
+ * INFORMATIONAL notifications remain in-app only by default.
+ */
+export const NOTIFICATION_EMAIL_POLICY = {
+  [NOTIFICATION_TYPES.BUDGET_EXCEEDED]: {
+    priority: NOTIFICATION_PRIORITIES.CRITICAL,
+    emailEligible: true,
+  },
+  [NOTIFICATION_TYPES.BUDGET_90]: {
+    priority: NOTIFICATION_PRIORITIES.IMPORTANT,
+    emailEligible: true,
+  },
+  [NOTIFICATION_TYPES.BUDGET_80]: {
+    priority: NOTIFICATION_PRIORITIES.IMPORTANT,
+    emailEligible: true,
+  },
+  [NOTIFICATION_TYPES.GOAL_PROGRESS_100]: {
+    priority: NOTIFICATION_PRIORITIES.CRITICAL,
+    emailEligible: true,
+  },
+  [NOTIFICATION_TYPES.GOAL_OVERDUE]: {
+    priority: NOTIFICATION_PRIORITIES.CRITICAL,
+    emailEligible: true,
+  },
+  [NOTIFICATION_TYPES.GOAL_PROGRESS_75]: {
+    priority: NOTIFICATION_PRIORITIES.IMPORTANT,
+    emailEligible: true,
+  },
+  [NOTIFICATION_TYPES.GOAL_PROGRESS_50]: {
+    priority: NOTIFICATION_PRIORITIES.IMPORTANT,
+    emailEligible: true,
+  },
+  [NOTIFICATION_TYPES.GOAL_PROGRESS_25]: {
+    priority: NOTIFICATION_PRIORITIES.IMPORTANT,
+    emailEligible: true,
+  },
+  [NOTIFICATION_TYPES.GOAL_UPCOMING_TARGET]: {
+    priority: NOTIFICATION_PRIORITIES.IMPORTANT,
+    emailEligible: true,
+  },
+  [NOTIFICATION_TYPES.GOAL_CREATED]: {
+    priority: NOTIFICATION_PRIORITIES.INFORMATIONAL,
+    emailEligible: false,
+  },
+  [NOTIFICATION_TYPES.GOAL_CONTRIBUTION_RECORDED]: {
+    priority: NOTIFICATION_PRIORITIES.INFORMATIONAL,
+    emailEligible: false,
+  },
+};
+
+export const EMAIL_DELIVERY_STATUSES = {
+  PENDING: 'PENDING',
+  PROCESSING: 'PROCESSING',
+  ACCEPTED: 'ACCEPTED',
+  SENT: 'SENT',
+  DELIVERED: 'DELIVERED',
+  FAILED: 'FAILED',
+  SKIPPED: 'SKIPPED',
+};
+
+export const EMAIL_DELIVERY_STATUS_VALUES = Object.values(EMAIL_DELIVERY_STATUSES);
+
 export const SAVINGS_GOAL_CATEGORIES = {
   EDUCATION: 'EDUCATION',
   ELECTRONICS: 'ELECTRONICS',

@@ -8,6 +8,7 @@ const ACCOUNT_PROFILE_SELECT = {
   image: true,
   currency: true,
   timezone: true,
+  emailNotificationsEnabled: true,
   createdAt: true,
   updatedAt: true,
 };

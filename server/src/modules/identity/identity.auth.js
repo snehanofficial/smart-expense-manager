@@ -50,6 +50,12 @@ export function createAuthConfig(overrides = {}) {
           defaultValue: env.APP_TIMEZONE,
           input: false,
         },
+        emailNotificationsEnabled: {
+          type: 'boolean',
+          required: false,
+          defaultValue: true,
+          input: false,
+        },
       },
     },
     advanced: {

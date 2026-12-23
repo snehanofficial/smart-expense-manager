@@ -83,7 +83,11 @@ function serializeNotification(record) {
   };
 }
 
-export function createNotificationsService({ notificationRepo, budgetSnapshotReader }) {
+export function createNotificationsService({
+  notificationRepo,
+  budgetSnapshotReader,
+  emailDeliveryService = null,
+}) {
   if (!notificationRepo || !budgetSnapshotReader) {
     throw new Error(
       'createNotificationsService requires notificationRepo and budgetSnapshotReader.'
@@ -192,35 +196,49 @@ export function createNotificationsService({ notificationRepo, budgetSnapshotRea
           });
 
           const desiredAlerts = [];
+          const emailPayloadsByDedupeKey = new Map();
 
           if (snapshot.overallLimit !== null) {
             const limitPaise = parseMoneyToPaise(snapshot.overallLimit);
             const spentPaise = parseMoneyToPaise(snapshot.totalSpent);
             const crossed = evaluateCrossedThresholds(spentPaise, limitPaise);
+            const spentFormatted = formatPaiseToMoney(spentPaise);
+            const limitFormatted = formatPaiseToMoney(limitPaise);
 
             for (const type of crossed) {
+              const dedupeKey = buildNotificationDedupeKey({
+                userId,
+                budgetPeriod: month,
+                scope: NOTIFICATION_SCOPES.OVERALL,
+                categoryId: null,
+                type,
+              });
+              const message = buildNotificationMessage({
+                scope: NOTIFICATION_SCOPES.OVERALL,
+                categoryName: null,
+                budgetPeriod: month,
+                type,
+                spent: spentFormatted,
+                limit: limitFormatted,
+                currency: snapshot.currency,
+              });
               desiredAlerts.push({
                 userId,
                 type,
                 scope: NOTIFICATION_SCOPES.OVERALL,
                 budgetPeriod: month,
                 categoryId: null,
-                dedupeKey: buildNotificationDedupeKey({
-                  userId,
-                  budgetPeriod: month,
-                  scope: NOTIFICATION_SCOPES.OVERALL,
-                  categoryId: null,
-                  type,
-                }),
-                message: buildNotificationMessage({
-                  scope: NOTIFICATION_SCOPES.OVERALL,
-                  categoryName: null,
-                  budgetPeriod: month,
-                  type,
-                  spent: formatPaiseToMoney(spentPaise),
-                  limit: formatPaiseToMoney(limitPaise),
-                  currency: snapshot.currency,
-                }),
+                dedupeKey,
+                message,
+              });
+              emailPayloadsByDedupeKey.set(dedupeKey, {
+                scope: NOTIFICATION_SCOPES.OVERALL,
+                categoryName: null,
+                budgetPeriod: month,
+                spent: spentFormatted,
+                limit: limitFormatted,
+                currency: snapshot.currency,
+                message,
               });
             }
           }
@@ -229,30 +247,43 @@ export function createNotificationsService({ notificationRepo, budgetSnapshotRea
             const limitPaise = parseMoneyToPaise(cat.limit);
             const spentPaise = parseMoneyToPaise(cat.spent);
             const crossed = evaluateCrossedThresholds(spentPaise, limitPaise);
+            const spentFormatted = formatPaiseToMoney(spentPaise);
+            const limitFormatted = formatPaiseToMoney(limitPaise);
 
             for (const type of crossed) {
+              const dedupeKey = buildNotificationDedupeKey({
+                userId,
+                budgetPeriod: month,
+                scope: NOTIFICATION_SCOPES.CATEGORY,
+                categoryId: cat.categoryId,
+                type,
+              });
+              const message = buildNotificationMessage({
+                scope: NOTIFICATION_SCOPES.CATEGORY,
+                categoryName: cat.categoryName,
+                budgetPeriod: month,
+                type,
+                spent: spentFormatted,
+                limit: limitFormatted,
+                currency: snapshot.currency,
+              });
               desiredAlerts.push({
                 userId,
                 type,
                 scope: NOTIFICATION_SCOPES.CATEGORY,
                 budgetPeriod: month,
                 categoryId: cat.categoryId,
-                dedupeKey: buildNotificationDedupeKey({
-                  userId,
-                  budgetPeriod: month,
-                  scope: NOTIFICATION_SCOPES.CATEGORY,
-                  categoryId: cat.categoryId,
-                  type,
-                }),
-                message: buildNotificationMessage({
-                  scope: NOTIFICATION_SCOPES.CATEGORY,
-                  categoryName: cat.categoryName,
-                  budgetPeriod: month,
-                  type,
-                  spent: formatPaiseToMoney(spentPaise),
-                  limit: formatPaiseToMoney(limitPaise),
-                  currency: snapshot.currency,
-                }),
+                dedupeKey,
+                message,
+              });
+              emailPayloadsByDedupeKey.set(dedupeKey, {
+                scope: NOTIFICATION_SCOPES.CATEGORY,
+                categoryName: cat.categoryName,
+                budgetPeriod: month,
+                spent: spentFormatted,
+                limit: limitFormatted,
+                currency: snapshot.currency,
+                message,
               });
             }
           }
@@ -269,6 +300,26 @@ export function createNotificationsService({ notificationRepo, budgetSnapshotRea
             desiredAlerts.length > 0
               ? await notificationRepo.createManyIgnoreDuplicates(desiredAlerts)
               : 0;
+
+          if (
+            created > 0 &&
+            emailDeliveryService &&
+            typeof notificationRepo.findByDedupeKeys === 'function'
+          ) {
+            try {
+              const persisted = await notificationRepo.findByDedupeKeys(desiredKeys);
+              const entries = persisted.map((row) => ({
+                notificationId: row.id,
+                userId: row.userId,
+                type: row.type,
+                dedupeKey: row.dedupeKey,
+                payload: emailPayloadsByDedupeKey.get(row.dedupeKey) ?? {},
+              }));
+              await emailDeliveryService.enqueueForNotifications(entries);
+            } catch {
+              // Email enqueue failure must never break budget notification creation.
+            }
+          }
 
           return { created, removed };
         });

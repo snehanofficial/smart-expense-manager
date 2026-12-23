@@ -202,6 +202,7 @@ describe('identity module (backend)', () => {
       image: null,
       currency: 'INR',
       timezone: 'Asia/Kolkata',
+      emailNotificationsEnabled: true,
       createdAt: now.toISOString(),
       updatedAt: now.toISOString(),
     });
@@ -214,20 +215,35 @@ describe('identity module (backend)', () => {
       user: userA,
     });
 
-    const res = await request(app)
-      .patch('/api/v1/account')
-      .send({ name: 'Asha K. Rao', currency: 'EUR', timezone: 'Europe/Berlin' });
+    const res = await request(app).patch('/api/v1/account').send({
+      name: 'Asha K. Rao',
+      currency: 'EUR',
+      timezone: 'Europe/Berlin',
+      emailNotificationsEnabled: false,
+    });
 
     expect(res.status).toBe(200);
     expect(res.body.data.id).toBe(userA.id);
     expect(res.body.data.name).toBe('Asha K. Rao');
     expect(res.body.data.currency).toBe('EUR');
     expect(res.body.data.timezone).toBe('Europe/Berlin');
+    expect(res.body.data.emailNotificationsEnabled).toBe(false);
 
     // Verify user B is completely untouched
     const otherProfile = await db.user.findUnique({ where: { id: userB.id } });
     expect(otherProfile.currency).toBe('USD');
     expect(otherProfile.timezone).toBe('America/New_York');
+    expect(otherProfile.emailNotificationsEnabled).toBeUndefined();
+  });
+
+  it('rejects unauthenticated requests to update email notification preferences', async () => {
+    const res = await request(app)
+      .patch('/api/v1/account')
+      .send({ emailNotificationsEnabled: false });
+
+    expect(res.status).toBe(401);
+    expect(res.body.error.code).toBe(ERROR_CODES.UNAUTHORIZED);
+    expect(db.user.update).not.toHaveBeenCalled();
   });
 
   it('rejects mass-assignment attempts (e.g. userId, email, emailVerified)', async () => {

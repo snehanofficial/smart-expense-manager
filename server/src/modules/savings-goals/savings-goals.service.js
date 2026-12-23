@@ -131,19 +131,46 @@ function buildGoalNotification({
   };
 }
 
-export function createSavingsGoalsService({ repository, notificationRepo = null }) {
+export function createSavingsGoalsService({
+  repository,
+  notificationRepo = null,
+  emailDeliveryService = null,
+}) {
   if (!repository) {
     throw new Error('createSavingsGoalsService requires repository.');
   }
 
-  async function emitNotificationsSafe(records) {
+  async function emitNotificationsSafe(records, emailPayloadsByDedupeKey = new Map()) {
     if (!notificationRepo || records.length === 0) {
       return;
     }
+    let createdCount = 0;
     try {
-      await notificationRepo.createManyIgnoreDuplicates(records);
+      createdCount = await notificationRepo.createManyIgnoreDuplicates(records);
     } catch {
       // Notification emission must not roll back an already committed savings goal mutation.
+      return;
+    }
+
+    if (
+      createdCount > 0 &&
+      emailDeliveryService &&
+      typeof notificationRepo.findByDedupeKeys === 'function'
+    ) {
+      try {
+        const dedupeKeys = records.map((item) => item.dedupeKey);
+        const persisted = await notificationRepo.findByDedupeKeys(dedupeKeys);
+        const entries = persisted.map((row) => ({
+          notificationId: row.id,
+          userId: row.userId,
+          type: row.type,
+          dedupeKey: row.dedupeKey,
+          payload: emailPayloadsByDedupeKey.get(row.dedupeKey) ?? {},
+        }));
+        await emailDeliveryService.enqueueForNotifications(entries);
+      } catch {
+        // Email enqueue failure must never break savings goal mutations or in-app alerts.
+      }
     }
   }
 
@@ -154,11 +181,13 @@ export function createSavingsGoalsService({ repository, notificationRepo = null 
     includeMilestones = true,
   }) {
     const notifications = [];
+    const emailPayloadsByDedupeKey = new Map();
     const periodMonth = metrics.todayDateOnly.slice(0, 7);
 
     if (includeMilestones) {
       const reached = evaluateReachedMilestones(metrics.savedPaise, metrics.targetPaise);
       for (const milestone of reached) {
+        const dedupeKey = `goal:${goal.id}:milestone:${milestone.percent}`;
         const message =
           milestone.percent === 100
             ? `Congratulations! You reached 100% of your savings goal "${goal.name}" (${currency} ${metrics.targetAmount}).`
@@ -169,11 +198,23 @@ export function createSavingsGoalsService({ repository, notificationRepo = null 
             userId: goal.userId,
             savingsGoalId: goal.id,
             type: milestone.type,
-            dedupeKey: `goal:${goal.id}:milestone:${milestone.percent}`,
+            dedupeKey,
             message,
             budgetPeriod: periodMonth,
           })
         );
+        emailPayloadsByDedupeKey.set(dedupeKey, {
+          scope: NOTIFICATION_SCOPES.SAVINGS_GOAL,
+          goalId: goal.id,
+          goalName: goal.name,
+          percent: milestone.percent,
+          targetAmount: metrics.targetAmount,
+          savedAmount: metrics.savedAmount,
+          remainingAmount: metrics.remainingAmount,
+          targetDate: metrics.targetDate,
+          currency,
+          message,
+        });
       }
     }
 
@@ -184,30 +225,58 @@ export function createSavingsGoalsService({ repository, notificationRepo = null 
         targetDate: metrics.targetDate,
       })
     ) {
+      const dedupeKey = `goal:${goal.id}:upcoming:${metrics.targetDate}`;
+      const message = `Upcoming target: "${goal.name}" is due on ${metrics.targetDate} (${metrics.daysRemaining} ${metrics.daysRemaining === 1 ? 'day' : 'days'} remaining, ${currency} ${metrics.remainingAmount} left).`;
       notifications.push(
         buildGoalNotification({
           userId: goal.userId,
           savingsGoalId: goal.id,
           type: NOTIFICATION_TYPES.GOAL_UPCOMING_TARGET,
-          dedupeKey: `goal:${goal.id}:upcoming:${metrics.targetDate}`,
-          message: `Upcoming target: "${goal.name}" is due on ${metrics.targetDate} (${metrics.daysRemaining} ${metrics.daysRemaining === 1 ? 'day' : 'days'} remaining, ${currency} ${metrics.remainingAmount} left).`,
+          dedupeKey,
+          message,
           budgetPeriod: periodMonth,
         })
       );
+      emailPayloadsByDedupeKey.set(dedupeKey, {
+        scope: NOTIFICATION_SCOPES.SAVINGS_GOAL,
+        goalId: goal.id,
+        goalName: goal.name,
+        targetAmount: metrics.targetAmount,
+        savedAmount: metrics.savedAmount,
+        remainingAmount: metrics.remainingAmount,
+        targetDate: metrics.targetDate,
+        daysRemaining: metrics.daysRemaining,
+        currency,
+        message,
+      });
     } else if (metrics.status === SAVINGS_GOAL_STATUSES.OVERDUE) {
+      const dedupeKey = `goal:${goal.id}:overdue:${metrics.targetDate}`;
+      const message = `Savings goal "${goal.name}" passed its target date (${metrics.targetDate}) with ${currency} ${metrics.remainingAmount} remaining.`;
       notifications.push(
         buildGoalNotification({
           userId: goal.userId,
           savingsGoalId: goal.id,
           type: NOTIFICATION_TYPES.GOAL_OVERDUE,
-          dedupeKey: `goal:${goal.id}:overdue:${metrics.targetDate}`,
-          message: `Savings goal "${goal.name}" passed its target date (${metrics.targetDate}) with ${currency} ${metrics.remainingAmount} remaining.`,
+          dedupeKey,
+          message,
           budgetPeriod: periodMonth,
         })
       );
+      emailPayloadsByDedupeKey.set(dedupeKey, {
+        scope: NOTIFICATION_SCOPES.SAVINGS_GOAL,
+        goalId: goal.id,
+        goalName: goal.name,
+        targetAmount: metrics.targetAmount,
+        savedAmount: metrics.savedAmount,
+        remainingAmount: metrics.remainingAmount,
+        targetDate: metrics.targetDate,
+        daysRemaining: metrics.daysRemaining,
+        currency,
+        message,
+      });
     }
 
-    await emitNotificationsSafe(notifications);
+    await emitNotificationsSafe(notifications, emailPayloadsByDedupeKey);
   }
 
   async function syncPersistedStatusIfNeeded(goalRecord, derivedStatus) {

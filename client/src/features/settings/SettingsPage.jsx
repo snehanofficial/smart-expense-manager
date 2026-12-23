@@ -31,6 +31,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
+import { Switch } from '@/components/ui/switch';
 import { signOut, useSession } from '@/lib/auth-client';
 import { getInitials } from '@/lib/format';
 import {
@@ -76,6 +77,7 @@ export function SettingsPage() {
       name: profile?.name ?? '',
       currency: profile?.currency ?? 'INR',
       timezone: profile?.timezone ?? 'Asia/Kolkata',
+      emailNotificationsEnabled: profile?.emailNotificationsEnabled ?? true,
     },
   });
 
@@ -85,6 +87,7 @@ export function SettingsPage() {
         name: profile.name ?? '',
         currency: profile.currency ?? 'INR',
         timezone: profile.timezone ?? 'Asia/Kolkata',
+        emailNotificationsEnabled: profile.emailNotificationsEnabled ?? true,
       });
     }
   }, [profile, form]);
@@ -291,6 +294,35 @@ export function SettingsPage() {
                     )}
                   />
                 </div>
+
+                <Separator />
+
+                <FormField
+                  control={form.control}
+                  name="emailNotificationsEnabled"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row items-start justify-between gap-4 rounded-lg border border-border-subtle bg-surface-raised p-4">
+                      <div className="flex flex-col gap-1">
+                        <FormLabel className="text-sm font-medium text-on-surface">
+                          Financial alert emails
+                        </FormLabel>
+                        <FormDescription className="text-xs leading-relaxed text-on-surface-secondary">
+                          Send email alerts to your registered address for budget thresholds (80%,
+                          90%, exceeded) and savings goal milestones or deadlines. Disabling this
+                          does not turn off in-app notifications.
+                        </FormDescription>
+                      </div>
+                      <FormControl>
+                        <Switch
+                          aria-label="Financial alert emails"
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                          disabled={apiUnavailable || updatePreferences.isPending}
+                        />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
 
                 <div className="flex justify-end pt-2">
                   <Button

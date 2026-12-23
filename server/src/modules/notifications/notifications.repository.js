@@ -75,6 +75,21 @@ export function createPrismaNotificationRepository(prismaClient) {
       return result.count;
     },
 
+    async findByDedupeKeys(dedupeKeys) {
+      if (!dedupeKeys || dedupeKeys.length === 0) {
+        return [];
+      }
+      return prismaClient.notification.findMany({
+        where: { dedupeKey: { in: dedupeKeys } },
+        select: {
+          id: true,
+          userId: true,
+          type: true,
+          dedupeKey: true,
+        },
+      });
+    },
+
     async deleteStaleForMonth({ userId, budgetPeriod, keepDedupeKeys }) {
       const result = await prismaClient.notification.deleteMany({
         where: {

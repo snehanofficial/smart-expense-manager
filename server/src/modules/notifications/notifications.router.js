@@ -7,6 +7,7 @@ import { prisma } from '../../lib/prisma.js';
 import { requireSession } from '../../middleware/require-session.js';
 import { validate } from '../../middleware/validate.js';
 import { createPrismaBudgetSnapshotReader } from './budget-snapshot-reader.js';
+import { defaultEmailDeliveryService } from './email/index.js';
 import { createNotificationsController } from './notifications.controller.js';
 import { createPrismaNotificationRepository } from './notifications.repository.js';
 import { createNotificationsService } from './notifications.service.js';
@@ -17,6 +18,7 @@ export function createNotificationsRouter({ notificationsService } = {}) {
     createNotificationsService({
       notificationRepo: createPrismaNotificationRepository(prisma),
       budgetSnapshotReader: createPrismaBudgetSnapshotReader(prisma),
+      emailDeliveryService: defaultEmailDeliveryService,
     });
 
   const controller = createNotificationsController({ notificationsService: service });
@@ -44,6 +46,7 @@ export function createNotificationsRouter({ notificationsService } = {}) {
 const defaultNotificationsService = createNotificationsService({
   notificationRepo: createPrismaNotificationRepository(prisma),
   budgetSnapshotReader: createPrismaBudgetSnapshotReader(prisma),
+  emailDeliveryService: defaultEmailDeliveryService,
 });
 
 export const recalculateForFinancialChange =

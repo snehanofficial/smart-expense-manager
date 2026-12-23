@@ -11,6 +11,7 @@ function serializeAccountProfile(user) {
     image: user.image ?? null,
     currency: user.currency ?? 'INR',
     timezone: user.timezone ?? 'Asia/Kolkata',
+    emailNotificationsEnabled: user.emailNotificationsEnabled ?? true,
     createdAt: user.createdAt instanceof Date ? user.createdAt.toISOString() : user.createdAt,
     updatedAt: user.updatedAt instanceof Date ? user.updatedAt.toISOString() : user.updatedAt,
   };
@@ -54,6 +55,9 @@ export function createIdentityService(repository = defaultRepository) {
       }
       if (input.timezone !== undefined) {
         allowedUpdates.timezone = input.timezone;
+      }
+      if (input.emailNotificationsEnabled !== undefined) {
+        allowedUpdates.emailNotificationsEnabled = input.emailNotificationsEnabled;
       }
 
       if (Object.keys(allowedUpdates).length === 0) {
