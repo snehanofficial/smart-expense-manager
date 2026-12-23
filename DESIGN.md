@@ -19,7 +19,7 @@ colors:
   on-warning: '#211A0B'
   danger: '#EF8E88'
   on-danger: '#261010'
-  info: '#8EB8EE'
+  info: '#A6C8F5'
   on-info: '#101C2A'
   dark:
     background: '#0B0E0C'
@@ -41,7 +41,7 @@ colors:
     success-container: '#18382B'
     warning-container: '#3B301B'
     danger-container: '#3F2424'
-    info-container: '#1C2D40'
+    info-container: '#16263A'
     chart-grid: '#343B35'
     chart-neutral: '#858D82'
     scrim: '#000000B8'
@@ -492,7 +492,7 @@ The interface uses a near-black application canvas, charcoal content surfaces, p
 - **Success (`colors.success`, `#61D6A7`):** Success status, completed actions, and positive confirmations. Pair with the success container where a status needs a background.
 - **Warning (`colors.warning`, `#F0C779`):** Approaching budget limit, pending review, upcoming due date, and non-blocking attention. Never use warning to represent a successful state.
 - **Danger (`colors.danger`, `#EF8E88`):** Overspending, failed actions, destructive actions, invalid fields, and negative financial changes. Do not use red as decoration.
-- **Info (`colors.info`, `#8EB8EE`):** Informational notices and neutral system guidance. Do not use it for success or primary actions.
+- **Info (`colors.info`, `#A6C8F5`):** Informational notices and neutral system guidance. Do not use it for success or primary actions.
 - **Dark background (`colors.dark.background`, `#0B0E0C`):** Root application canvas and page background.
 - **Dark surface (`colors.dark.surface`, `#1D211E`):** Standard cards, navigation rail, dropdown panels, and grouped content.
 - **Dark surface raised (`colors.dark.surface-raised`, `#252A26`):** Dialogs, popovers, menus, and surfaces that sit above cards.
@@ -505,7 +505,7 @@ The interface uses a near-black application canvas, charcoal content surfaces, p
 - **On-surface muted (`colors.dark.on-surface-muted`, `#AAB2A5`):** Timestamps, helper copy, chart annotations, and tertiary metadata. Do not use for essential small text if contrast is insufficient.
 - **On-surface disabled (`colors.dark.on-surface-disabled`, `#858D80`):** Disabled text and icons only. Disabled controls must also have a non-color indication of their state.
 - **Borders:** Use `border-subtle` (`#3B433C`) for default card boundaries and dividers, `border-default` (`#4A544B`) for input outlines and standard control boundaries, `border-strong` (`#657064`) for hover emphasis, and `border-focus` (`#C8DD8A`) for keyboard focus.
-- **Status containers:** Use the corresponding `success-container` (`#18382B`), `warning-container` (`#3B301B`), `danger-container` (`#3F2424`), or `info-container` (`#1C2D40`) only behind the matching semantic status.
+- **Status containers:** Use the corresponding `success-container` (`#18382B`), `warning-container` (`#3B301B`), `danger-container` (`#3F2424`), or `info-container` (`#16263A`) only behind the matching semantic status.
 - **Overlays:** Use `overlay` (`#000000A6`) for non-modal menus when a backdrop is required and `scrim` (`#000000B8`) for blocking dialogs. Do not invent opacity values.
 
 All text must meet WCAG 2.2 AA contrast: 4.5:1 for normal text and 3:1 for large text and meaningful non-text controls. Never communicate income, expense, budget status, or transaction type by color alone; include a label, icon, sign, or accessible text equivalent. Charts must use `chart-grid` (`#343B35`) for grid lines and `chart-neutral` (`#858D82`) for neutral series; semantic series use the success, warning, danger, and info tokens.

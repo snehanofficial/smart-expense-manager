@@ -90,7 +90,7 @@ export function DashboardPage() {
             variant="default"
             className="gap-1.5 border-border-default bg-surface text-on-surface"
           >
-            <Calendar className="size-3.5 text-primary" aria-hidden="true" />
+            <Calendar className="text-primary" aria-hidden="true" />
             <span className="tabular-nums">
               {data.range.from} to {data.range.to}
             </span>

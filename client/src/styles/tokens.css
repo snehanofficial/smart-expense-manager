@@ -20,7 +20,7 @@
   --danger-hover: #f5a19b;
   --danger-pressed: #d97873;
   --danger-disabled: #80504d;
-  --info: #8eb8ee;
+  --info: #a6c8f5;
   --on-info: #101c2a;
 
   /* Dark surface hierarchy */
@@ -50,7 +50,7 @@
   --success-container: #18382b;
   --warning-container: #3b301b;
   --danger-container: #3f2424;
-  --info-container: #1c2d40;
+  --info-container: #16263a;
 
   /* Charts */
   --chart-grid: #343b35;
