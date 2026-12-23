@@ -1,10 +1,9 @@
 import { Link } from 'react-router-dom';
-import { AlertTriangle, Info, ShieldAlert } from 'lucide-react';
 import { toast } from 'sonner';
 import { EmptyState } from '@/components/common/EmptyState';
 import { ErrorState } from '@/components/common/ErrorState';
 import { LoadingState } from '@/components/common/LoadingState';
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/common/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -14,9 +13,9 @@ import {
 } from './useForesight';
 
 const SEVERITY_META = {
-  critical: { label: 'High priority', icon: ShieldAlert },
-  warning: { label: 'Attention', icon: AlertTriangle },
-  info: { label: 'Observation', icon: Info },
+  critical: { label: 'High priority', variant: 'danger' },
+  warning: { label: 'Attention', variant: 'warning' },
+  info: { label: 'Observation', variant: 'info' },
 };
 
 export function RiskRadarPanel() {
@@ -51,7 +50,7 @@ export function RiskRadarPanel() {
       },
       {
         onSuccess: () => {
-          toast.success(`Confirmed ${payload.merchant} as a recurring obligation.`);
+          toast.success('Confirmed recurring obligation.');
           updateStateMutation.mutate({
             insightKey: insight.insightKey,
             status: 'dismissed',
@@ -64,14 +63,14 @@ export function RiskRadarPanel() {
   }
 
   if (isPending) {
-    return <LoadingState label="Analyzing spending patterns…" />;
+    return <LoadingState showMetrics={false} label="Analyzing spending patterns…" />;
   }
 
   if (isError) {
     return (
       <ErrorState
         title="Unable to load Risk Radar"
-        description={error?.message || 'Please try again.'}
+        description={error?.message || 'Your saved data has not been changed. Try again.'}
         onRetry={() => refetch()}
       />
     );
@@ -100,28 +99,24 @@ export function RiskRadarPanel() {
   return (
     <div className="flex flex-col gap-4">
       {data?.localSource ? (
-        <Badge variant="default" className="self-start">
-          Computed offline from cached transactions
-        </Badge>
+        <StatusBadge
+          variant="info"
+          label="Computed offline from cached transactions"
+          className="self-start"
+        />
       ) : null}
 
       {insights.map((insight) => {
         const meta = SEVERITY_META[insight.severity] ?? SEVERITY_META.info;
-        const Icon = meta.icon;
 
         return (
           <Card key={insight.insightKey}>
-            <CardHeader className="pb-3">
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div className="flex items-start gap-2.5">
-                  <Icon className="mt-0.5 size-4 shrink-0 text-on-surface-secondary" aria-hidden="true" />
-                  <div>
-                    <CardTitle className="type-title-sm">{insight.title}</CardTitle>
-                    <CardDescription className="mt-1">{insight.explanation}</CardDescription>
-                  </div>
-                </div>
-                <Badge variant="default">{meta.label}</Badge>
+            <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+              <div className="flex min-w-0 flex-col gap-1">
+                <CardTitle>{insight.title}</CardTitle>
+                <CardDescription>{insight.explanation}</CardDescription>
               </div>
+              <StatusBadge variant={meta.variant} label={meta.label} className="shrink-0" />
             </CardHeader>
             <CardContent className="flex flex-wrap items-center justify-between gap-3 pt-0">
               <div className="flex flex-wrap items-center gap-2 type-body-sm text-on-surface-muted">

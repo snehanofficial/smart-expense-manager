@@ -1,15 +1,18 @@
 import { useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { FileSpreadsheet, FileText, Sparkles, Upload } from 'lucide-react';
+import { FileSpreadsheet, FileText, ScanText, Upload } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   parseNaturalLanguageTransaction,
   parseReceiptOcrText,
   suggestMerchantAndCategory,
 } from '@smart-expense-manager/contracts';
+import { AmountInput } from '@/components/common/AmountInput';
+import { DatePicker } from '@/components/common/DatePicker';
 import { InlineAlert } from '@/components/common/InlineAlert';
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/common/StatusBadge';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   Dialog,
   DialogContent,
@@ -22,15 +25,28 @@ import { Label } from '@/components/ui/label';
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
-import { formatMoneyString, getTodayDateOnly } from '@/lib/format';
+import {
+  dateOnlyToLocalDate,
+  dateToDateOnly,
+  formatMoneyString,
+  getTodayDateOnly,
+} from '@/lib/format';
 import { checkDuplicates, commitImportBatch } from './capture.api';
-import { startLocalReceiptOcr } from './receipt-ocr';
 import {
   autoDetectColumns,
   computeBatchFingerprint,
@@ -38,9 +54,16 @@ import {
   parseCsvDateToDateOnly,
   parseCsvInWorker,
 } from './csv-utils';
+import { startLocalReceiptOcr } from './receipt-ocr';
 
 const ALLOWED_IMAGE_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
+
+function confidenceVariant(level) {
+  if (level === 'high') return 'success';
+  if (level === 'medium') return 'warning';
+  return 'info';
+}
 
 export function SmartCaptureDialog({
   open,
@@ -336,9 +359,7 @@ export function SmartCaptureDialog({
 
     try {
       const outcome = await promise;
-      if (outcome.cancelled) {
-        return;
-      }
+      if (outcome.cancelled) return;
       if (!outcome.text.trim()) {
         setReceiptError('No readable text detected in the image. Try a clearer photo or enter details manually.');
         return;
@@ -422,6 +443,7 @@ export function SmartCaptureDialog({
       });
       if (receiptPreviewUrl) URL.revokeObjectURL(receiptPreviewUrl);
       setReceiptPreviewUrl(null);
+      setReceiptFile(null);
       setReceiptFileName('');
       setReceiptRawText('');
       setReceiptParsed(null);
@@ -441,7 +463,7 @@ export function SmartCaptureDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-[680px]">
+      <DialogContent className="sm:max-w-[680px]">
         <DialogHeader>
           <DialogTitle>Smart transaction capture</DialogTitle>
           <DialogDescription>
@@ -449,24 +471,23 @@ export function SmartCaptureDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-3">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="flex flex-col gap-4">
+          <TabsList className="w-full justify-start">
             <TabsTrigger value="nlp" className="gap-1.5">
-              <Sparkles className="size-3.5" aria-hidden="true" />
-              Quick entry
+              <ScanText className="size-4" aria-hidden="true" />
+              <span>Quick entry</span>
             </TabsTrigger>
             <TabsTrigger value="csv" className="gap-1.5">
-              <FileSpreadsheet className="size-3.5" aria-hidden="true" />
-              CSV import
+              <FileSpreadsheet className="size-4" aria-hidden="true" />
+              <span>CSV import</span>
             </TabsTrigger>
             <TabsTrigger value="receipt" className="gap-1.5">
-              <FileText className="size-3.5" aria-hidden="true" />
-              Receipt
+              <FileText className="size-4" aria-hidden="true" />
+              <span>Receipt</span>
             </TabsTrigger>
           </TabsList>
 
-          {/* --- NLP Tab --- */}
-          <TabsContent value="nlp" className="flex flex-col gap-4 pt-3">
+          <TabsContent value="nlp" className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
               <Label htmlFor="nlp-sentence">Describe your transaction</Label>
               <Textarea
@@ -484,10 +505,13 @@ export function SmartCaptureDialog({
             {nlpError ? <InlineAlert variant="error" message={nlpError} /> : null}
 
             {nlpPreview ? (
-              <div className="flex flex-col gap-3 rounded-lg border border-border-default bg-surface-sunken p-4">
+              <div className="flex flex-col gap-3 rounded-sm border border-border-subtle bg-surface-sunken p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="type-label-md text-on-surface">Review parsed preview</span>
-                  <Badge variant="default">Confidence: {nlpPreview.confidence}</Badge>
+                  <StatusBadge
+                    variant={confidenceVariant(nlpPreview.confidence)}
+                    label={`Confidence: ${nlpPreview.confidence}`}
+                  />
                 </div>
 
                 {nlpPreview.currencyWarning ? (
@@ -501,27 +525,29 @@ export function SmartCaptureDialog({
                 ) : null}
 
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="flex flex-col gap-1">
+                  <div className="flex flex-col gap-1.5">
                     <Label htmlFor="nlp-amount">Amount ({currency})</Label>
-                    <Input
+                    <AmountInput
                       id="nlp-amount"
+                      currency={currency}
                       value={nlpPreview.amount ?? ''}
                       onChange={(e) => setNlpPreview((p) => ({ ...p, amount: e.target.value }))}
                       placeholder="0.00"
                     />
                   </div>
-                  <div className="flex flex-col gap-1">
+                  <div className="flex flex-col gap-1.5">
                     <Label htmlFor="nlp-date">Date</Label>
-                    <Input
+                    <DatePicker
                       id="nlp-date"
-                      type="date"
-                      value={nlpPreview.transactionDate}
-                      onChange={(e) =>
-                        setNlpPreview((p) => ({ ...p, transactionDate: e.target.value }))
-                      }
+                      value={dateOnlyToLocalDate(nlpPreview.transactionDate)}
+                      onChange={(date) => {
+                        const next = dateToDateOnly(date);
+                        if (next) setNlpPreview((p) => ({ ...p, transactionDate: next }));
+                      }}
+                      ariaLabel="Transaction date"
                     />
                   </div>
-                  <div className="flex flex-col gap-1">
+                  <div className="flex flex-col gap-1.5">
                     <Label htmlFor="nlp-cat">Category</Label>
                     <Select
                       value={nlpPreview.categoryId || ''}
@@ -531,15 +557,17 @@ export function SmartCaptureDialog({
                         <SelectValue placeholder="Select category" />
                       </SelectTrigger>
                       <SelectContent>
-                        {allCategories.map((cat) => (
-                          <SelectItem key={cat.id} value={cat.id}>
-                            {cat.name}
-                          </SelectItem>
-                        ))}
+                        <SelectGroup>
+                          {allCategories.map((cat) => (
+                            <SelectItem key={cat.id} value={cat.id}>
+                              {cat.name}
+                            </SelectItem>
+                          ))}
+                        </SelectGroup>
                       </SelectContent>
                     </Select>
                   </div>
-                  <div className="flex flex-col gap-1">
+                  <div className="flex flex-col gap-1.5">
                     <Label htmlFor="nlp-desc">Description</Label>
                     <Input
                       id="nlp-desc"
@@ -563,8 +591,7 @@ export function SmartCaptureDialog({
             ) : null}
           </TabsContent>
 
-          {/* --- CSV Tab --- */}
-          <TabsContent value="csv" className="flex flex-col gap-4 pt-3">
+          <TabsContent value="csv" className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
               <Label htmlFor="csv-file">Upload bank statement CSV</Label>
               <Input
@@ -574,20 +601,22 @@ export function SmartCaptureDialog({
                 onChange={handleCsvFileChange}
               />
               {isParsingCsv ? (
-                <span className="type-body-sm text-on-surface-muted">Parsing CSV in background worker…</span>
+                <span className="type-body-sm text-on-surface-muted">
+                  Parsing CSV in background worker…
+                </span>
               ) : null}
             </div>
 
             {csvError ? <InlineAlert variant="error" message={csvError} /> : null}
 
             {csvHeaders.length > 0 ? (
-              <div className="flex flex-col gap-3 rounded-lg border border-border-default bg-surface-sunken p-4">
+              <div className="flex flex-col gap-3 rounded-sm border border-border-subtle bg-surface-sunken p-4">
                 <span className="type-label-md text-on-surface">
                   Map columns ({csvRawRows.length} rows detected in {csvFileName})
                 </span>
                 <div className="grid gap-3 sm:grid-cols-3">
                   {['date', 'description', 'amount', 'debit', 'credit'].map((field) => (
-                    <div key={field} className="flex flex-col gap-1">
+                    <div key={field} className="flex flex-col gap-1.5">
                       <Label className="capitalize">{field}</Label>
                       <Select
                         value={csvMapping[field] || '__none__'}
@@ -602,18 +631,25 @@ export function SmartCaptureDialog({
                           <SelectValue placeholder="Unmapped" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="__none__">Unmapped</SelectItem>
-                          {csvHeaders.map((h) => (
-                            <SelectItem key={h} value={h}>
-                              {h}
-                            </SelectItem>
-                          ))}
+                          <SelectGroup>
+                            <SelectItem value="__none__">Unmapped</SelectItem>
+                            {csvHeaders.map((h) => (
+                              <SelectItem key={h} value={h}>
+                                {h}
+                              </SelectItem>
+                            ))}
+                          </SelectGroup>
                         </SelectContent>
                       </Select>
                     </div>
                   ))}
                 </div>
-                <Button type="button" variant="secondary" className="self-start" onClick={handleBuildCsvPreview}>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  className="self-start"
+                  onClick={handleBuildCsvPreview}
+                >
                   Preview & check duplicates
                 </Button>
               </div>
@@ -621,60 +657,68 @@ export function SmartCaptureDialog({
 
             {csvPreviewRows.length > 0 ? (
               <div className="flex flex-col gap-3">
-                <div className="flex flex-wrap gap-2 type-body-sm">
-                  <Badge variant="default">Total: {csvSummary.total}</Badge>
-                  <Badge variant="default">Valid: {csvSummary.valid}</Badge>
-                  <Badge variant="default">Duplicates: {csvSummary.duplicates}</Badge>
-                  <Badge variant="default">Invalid: {csvSummary.invalid}</Badge>
-                  <Badge variant="default">Ready: {csvSummary.ready}</Badge>
+                <div className="flex flex-wrap gap-2">
+                  <StatusBadge variant="info" label={`Total: ${csvSummary.total}`} />
+                  <StatusBadge variant="success" label={`Valid: ${csvSummary.valid}`} />
+                  {csvSummary.duplicates > 0 ? (
+                    <StatusBadge variant="warning" label={`Duplicates: ${csvSummary.duplicates}`} />
+                  ) : null}
+                  {csvSummary.invalid > 0 ? (
+                    <StatusBadge variant="danger" label={`Invalid: ${csvSummary.invalid}`} />
+                  ) : null}
+                  <StatusBadge variant="info" label={`Ready: ${csvSummary.ready}`} />
                 </div>
 
-                <div className="max-h-60 overflow-y-auto rounded-lg border border-border-default">
-                  <table className="w-full text-left type-body-sm">
-                    <thead className="sticky top-0 bg-surface text-on-surface-secondary">
-                      <tr>
-                        <th className="p-2">Import</th>
-                        <th className="p-2">Date</th>
-                        <th className="p-2">Description</th>
-                        <th className="p-2 text-right">Amount</th>
-                        <th className="p-2">Status</th>
-                      </tr>
-                    </thead>
-                    <tbody>
+                <div className="max-h-60 overflow-y-auto rounded-sm border border-border-subtle">
+                  <Table containerLabel="CSV import preview">
+                    <TableHeader>
+                      <TableRow className="hover:bg-transparent">
+                        <TableHead scope="col">Import</TableHead>
+                        <TableHead scope="col">Date</TableHead>
+                        <TableHead scope="col">Description</TableHead>
+                        <TableHead scope="col" className="text-right">
+                          Amount
+                        </TableHead>
+                        <TableHead scope="col">Status</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
                       {csvPreviewRows.map((row) => (
-                        <tr key={row.clientRowId} className="border-t border-border-subtle">
-                          <td className="p-2">
-                            <input
-                              type="checkbox"
+                        <TableRow key={row.clientRowId}>
+                          <TableCell>
+                            <Checkbox
                               checked={row.include}
                               disabled={!row.isValid}
-                              onChange={(e) =>
+                              aria-label={`Import row ${row.rowIndex}`}
+                              onCheckedChange={(checked) =>
                                 setCsvPreviewRows((list) =>
                                   list.map((item) =>
                                     item.clientRowId === row.clientRowId
-                                      ? { ...item, include: e.target.checked }
+                                      ? { ...item, include: Boolean(checked) }
                                       : item
                                   )
                                 )
                               }
                             />
-                          </td>
-                          <td className="p-2 tabular-nums">{row.date || '—'}</td>
-                          <td className="p-2 max-w-[180px] truncate">{row.description || '—'}</td>
-                          <td className="p-2 text-right tabular-nums">
+                          </TableCell>
+                          <TableCell className="tabular-nums">{row.date || '—'}</TableCell>
+                          <TableCell className="max-w-[180px] truncate">
+                            {row.description || '—'}
+                          </TableCell>
+                          <TableCell className="text-right tabular-nums">
                             {row.amount ? formatMoneyString(row.amount, currency) : '—'}
-                          </td>
-                          <td className="p-2">
+                          </TableCell>
+                          <TableCell>
                             {!row.isValid
                               ? 'Invalid'
                               : row.isPossibleDuplicate
                                 ? 'Possible duplicate'
                                 : 'Ready'}
-                          </td>
-                        </tr>
+                          </TableCell>
+                        </TableRow>
                       ))}
-                    </tbody>
-                  </table>
+                    </TableBody>
+                  </Table>
                 </div>
 
                 <div className="flex justify-end gap-2">
@@ -693,8 +737,7 @@ export function SmartCaptureDialog({
             ) : null}
           </TabsContent>
 
-          {/* --- Receipt OCR Tab --- */}
-          <TabsContent value="receipt" className="flex flex-col gap-4 pt-3">
+          <TabsContent value="receipt" className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
               <Label htmlFor="receipt-file">Select receipt image (local preview only)</Label>
               <Input
@@ -709,11 +752,13 @@ export function SmartCaptureDialog({
             {receiptError ? <InlineAlert variant="error" message={receiptError} /> : null}
 
             {receiptPreviewUrl ? (
-              <div className="flex items-center gap-3 rounded-lg border border-border-default bg-surface-sunken p-2">
+              <div className="flex items-center gap-3 rounded-sm border border-border-subtle bg-surface-sunken p-3">
                 <img
                   src={receiptPreviewUrl}
                   alt="Local receipt preview"
-                  className="h-24 w-24 rounded object-cover"
+                  width={96}
+                  height={96}
+                  className="size-24 shrink-0 rounded-sm object-cover"
                 />
                 <div className="flex flex-col gap-2">
                   <span className="type-label-md text-on-surface">{receiptFileName}</span>
@@ -747,7 +792,7 @@ export function SmartCaptureDialog({
                     </Button>
                   </div>
                   {isRunningOcr && ocrProgress ? (
-                    <span className="type-body-sm text-on-surface-muted tabular-nums">
+                    <span className="type-body-sm tabular-nums text-on-surface-muted">
                       {ocrProgress.status} ({ocrProgress.progress}%)
                     </span>
                   ) : null}
@@ -764,22 +809,27 @@ export function SmartCaptureDialog({
                 value={receiptRawText}
                 onChange={(e) => setReceiptRawText(e.target.value)}
               />
-              <Button type="button" variant="secondary" className="self-start gap-1.5" onClick={handleParseReceiptText}>
-                <Upload className="size-3.5" aria-hidden="true" />
-                Extract fields
+              <Button
+                type="button"
+                variant="secondary"
+                className="self-start"
+                onClick={handleParseReceiptText}
+              >
+                <Upload className="size-4" aria-hidden="true" />
+                <span>Extract fields</span>
               </Button>
             </div>
 
             {receiptParsed ? (
-              <div className="flex flex-col gap-3 rounded-lg border border-border-default bg-surface-sunken p-4">
+              <div className="flex flex-col gap-3 rounded-sm border border-border-subtle bg-surface-sunken p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="type-label-md text-on-surface">Review extracted receipt</span>
                   {receiptParsed.requiresReview ? (
-                    <Badge variant="default">Review required</Badge>
+                    <StatusBadge variant="warning" label="Review required" />
                   ) : null}
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="flex flex-col gap-1">
+                  <div className="flex flex-col gap-1.5">
                     <Label htmlFor="rcpt-merchant">Merchant</Label>
                     <Input
                       id="rcpt-merchant"
@@ -789,24 +839,28 @@ export function SmartCaptureDialog({
                       }
                     />
                   </div>
-                  <div className="flex flex-col gap-1">
+                  <div className="flex flex-col gap-1.5">
                     <Label htmlFor="rcpt-total">Total amount ({currency})</Label>
-                    <Input
+                    <AmountInput
                       id="rcpt-total"
+                      currency={currency}
                       value={receiptParsed.amount}
                       onChange={(e) => setReceiptParsed((p) => ({ ...p, amount: e.target.value }))}
                     />
                   </div>
-                  <div className="flex flex-col gap-1">
+                  <div className="flex flex-col gap-1.5">
                     <Label htmlFor="rcpt-date">Date</Label>
-                    <Input
+                    <DatePicker
                       id="rcpt-date"
-                      type="date"
-                      value={receiptParsed.date}
-                      onChange={(e) => setReceiptParsed((p) => ({ ...p, date: e.target.value }))}
+                      value={dateOnlyToLocalDate(receiptParsed.date)}
+                      onChange={(date) => {
+                        const next = dateToDateOnly(date);
+                        if (next) setReceiptParsed((p) => ({ ...p, date: next }));
+                      }}
+                      ariaLabel="Receipt date"
                     />
                   </div>
-                  <div className="flex flex-col gap-1">
+                  <div className="flex flex-col gap-1.5">
                     <Label htmlFor="rcpt-cat">Category</Label>
                     <Select
                       value={receiptParsed.categoryId || ''}
@@ -816,18 +870,21 @@ export function SmartCaptureDialog({
                         <SelectValue placeholder="Select category" />
                       </SelectTrigger>
                       <SelectContent>
-                        {allCategories.map((cat) => (
-                          <SelectItem key={cat.id} value={cat.id}>
-                            {cat.name}
-                          </SelectItem>
-                        ))}
+                        <SelectGroup>
+                          {allCategories.map((cat) => (
+                            <SelectItem key={cat.id} value={cat.id}>
+                              {cat.name}
+                            </SelectItem>
+                          ))}
+                        </SelectGroup>
                       </SelectContent>
                     </Select>
                   </div>
                 </div>
-                {(receiptParsed.subtotal || receiptParsed.tax || receiptParsed.discount) ? (
-                  <p className="type-body-sm text-on-surface-muted tabular-nums">
-                    Detected breakdown — Subtotal: {receiptParsed.subtotal ?? '—'} · Tax: {receiptParsed.tax ?? '—'} · Discount: {receiptParsed.discount ?? '—'}
+                {receiptParsed.subtotal || receiptParsed.tax || receiptParsed.discount ? (
+                  <p className="type-body-sm tabular-nums text-on-surface-muted">
+                    Detected breakdown: Subtotal {receiptParsed.subtotal ?? '—'} · Tax{' '}
+                    {receiptParsed.tax ?? '—'} · Discount {receiptParsed.discount ?? '—'}
                   </p>
                 ) : null}
                 <div className="flex justify-end gap-2 pt-2">

@@ -10,8 +10,12 @@ import {
   YAxis,
 } from 'recharts';
 import { RotateCcw } from 'lucide-react';
+import { AmountInput } from '@/components/common/AmountInput';
+import { ChartPanel } from '@/components/common/ChartPanel';
+import { DatePicker } from '@/components/common/DatePicker';
 import { InlineAlert } from '@/components/common/InlineAlert';
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/common/StatusBadge';
+import { SummaryMetricCard } from '@/components/common/SummaryMetricCard';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -19,11 +23,26 @@ import { Label } from '@/components/ui/label';
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { formatDateOnly, formatMoneyString, getTodayDateOnly } from '@/lib/format';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import {
+  dateOnlyToLocalDate,
+  dateToDateOnly,
+  formatDateOnly,
+  formatMoneyString,
+  getTodayDateOnly,
+} from '@/lib/format';
 import { useSimulateScenario } from './useForesight';
 
 const INITIAL_FORM = () => ({
@@ -123,9 +142,11 @@ export function ScenarioSimulatorPanel({ currency = 'INR' }) {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="purchase">Hypothetical purchase</SelectItem>
-                    <SelectItem value="savings_adjustment">Spending reduction</SelectItem>
-                    <SelectItem value="budget_adjustment">Budget adjustment</SelectItem>
+                    <SelectGroup>
+                      <SelectItem value="purchase">Hypothetical purchase</SelectItem>
+                      <SelectItem value="savings_adjustment">Spending reduction</SelectItem>
+                      <SelectItem value="budget_adjustment">Budget adjustment</SelectItem>
+                    </SelectGroup>
                   </SelectContent>
                 </Select>
               </div>
@@ -150,9 +171,11 @@ export function ScenarioSimulatorPanel({ currency = 'INR' }) {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="14">14 days</SelectItem>
-                    <SelectItem value="30">30 days</SelectItem>
-                    <SelectItem value="60">60 days</SelectItem>
+                    <SelectGroup>
+                      <SelectItem value="14">14 days</SelectItem>
+                      <SelectItem value="30">30 days</SelectItem>
+                      <SelectItem value="60">60 days</SelectItem>
+                    </SelectGroup>
                   </SelectContent>
                 </Select>
               </div>
@@ -162,9 +185,9 @@ export function ScenarioSimulatorPanel({ currency = 'INR' }) {
               <div className="grid gap-4 sm:grid-cols-3">
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="sim-amount">Amount ({currency})</Label>
-                  <Input
+                  <AmountInput
                     id="sim-amount"
-                    inputMode="decimal"
+                    currency={currency}
                     placeholder="4500.00"
                     value={form.amount}
                     onChange={(e) => setForm((f) => ({ ...f, amount: e.target.value }))}
@@ -172,11 +195,14 @@ export function ScenarioSimulatorPanel({ currency = 'INR' }) {
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="sim-date">Purchase date</Label>
-                  <Input
+                  <DatePicker
                     id="sim-date"
-                    type="date"
-                    value={form.effectiveDate}
-                    onChange={(e) => setForm((f) => ({ ...f, effectiveDate: e.target.value }))}
+                    value={dateOnlyToLocalDate(form.effectiveDate)}
+                    onChange={(date) => {
+                      const next = dateToDateOnly(date);
+                      if (next) setForm((f) => ({ ...f, effectiveDate: next }));
+                    }}
+                    ariaLabel="Purchase date"
                   />
                 </div>
                 <div className="flex flex-col gap-1.5">
@@ -189,11 +215,13 @@ export function ScenarioSimulatorPanel({ currency = 'INR' }) {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="none">One-time</SelectItem>
-                      <SelectItem value="weekly">Weekly</SelectItem>
-                      <SelectItem value="fortnightly">Fortnightly</SelectItem>
-                      <SelectItem value="monthly">Monthly</SelectItem>
-                      <SelectItem value="quarterly">Quarterly</SelectItem>
+                      <SelectGroup>
+                        <SelectItem value="none">One-time</SelectItem>
+                        <SelectItem value="weekly">Weekly</SelectItem>
+                        <SelectItem value="fortnightly">Fortnightly</SelectItem>
+                        <SelectItem value="monthly">Monthly</SelectItem>
+                        <SelectItem value="quarterly">Quarterly</SelectItem>
+                      </SelectGroup>
                     </SelectContent>
                   </Select>
                 </div>
@@ -219,9 +247,9 @@ export function ScenarioSimulatorPanel({ currency = 'INR' }) {
             {form.type === 'budget_adjustment' ? (
               <div className="flex max-w-xs flex-col gap-1.5">
                 <Label htmlFor="sim-adj">Budget limit adjustment ({currency})</Label>
-                <Input
+                <AmountInput
                   id="sim-adj"
-                  inputMode="decimal"
+                  currency={currency}
                   placeholder="-500.00 or 1000.00"
                   value={form.budgetLimitAdjustment}
                   onChange={(e) =>
@@ -243,9 +271,9 @@ export function ScenarioSimulatorPanel({ currency = 'INR' }) {
               <Button type="submit" disabled={simulateMutation.isPending}>
                 {simulateMutation.isPending ? 'Simulating…' : 'Simulate scenario'}
               </Button>
-              <Button type="button" variant="outline" onClick={handleReset} className="gap-1.5">
-                <RotateCcw className="size-3.5" aria-hidden="true" />
-                Reset
+              <Button type="button" variant="outline" onClick={handleReset}>
+                <RotateCcw className="size-4" aria-hidden="true" />
+                <span>Reset</span>
               </Button>
             </div>
           </form>
@@ -261,85 +289,88 @@ export function ScenarioSimulatorPanel({ currency = 'INR' }) {
           />
 
           <div className="grid gap-4 sm:grid-cols-3">
-            <Card>
-              <CardHeader className="pb-2">
-                <CardDescription>
-                  {result.hasOpeningBalance ? 'Baseline projected balance' : 'Baseline net cash flow'}
-                </CardDescription>
-                <CardTitle className="tabular-nums">
-                  {formatMoneyString(
-                    result.hasOpeningBalance
-                      ? result.baseline.projectedBalance
-                      : result.baseline.projectedNetCashFlow,
-                    result.currency
-                  )}
-                </CardTitle>
-              </CardHeader>
-            </Card>
-            <Card>
-              <CardHeader className="pb-2">
-                <CardDescription>
-                  {result.hasOpeningBalance ? 'With scenario' : 'Scenario net cash flow'}
-                </CardDescription>
-                <CardTitle className="tabular-nums">
-                  {formatMoneyString(
-                    result.hasOpeningBalance
-                      ? result.scenario.projectedBalance
-                      : result.scenario.projectedNetCashFlow,
-                    result.currency
-                  )}
-                </CardTitle>
-              </CardHeader>
-            </Card>
-            <Card>
-              <CardHeader className="pb-2">
-                <CardDescription>Impact difference</CardDescription>
-                <CardTitle className="tabular-nums">
-                  {formatMoneyString(result.impact.balanceDifference, result.currency)}
-                </CardTitle>
-              </CardHeader>
-            </Card>
+            <SummaryMetricCard
+              label={result.hasOpeningBalance ? 'Baseline projected balance' : 'Baseline net cash flow'}
+              value={formatMoneyString(
+                result.hasOpeningBalance
+                  ? result.baseline.projectedBalance
+                  : result.baseline.projectedNetCashFlow,
+                result.currency
+              )}
+            />
+            <SummaryMetricCard
+              label={result.hasOpeningBalance ? 'With scenario' : 'Scenario net cash flow'}
+              value={formatMoneyString(
+                result.hasOpeningBalance
+                  ? result.scenario.projectedBalance
+                  : result.scenario.projectedNetCashFlow,
+                result.currency
+              )}
+            />
+            <SummaryMetricCard
+              label="Impact difference"
+              value={formatMoneyString(result.impact.balanceDifference, result.currency)}
+              valueClassName={
+                String(result.impact.balanceDifference).startsWith('-')
+                  ? 'text-danger'
+                  : 'text-success'
+              }
+            />
           </div>
 
           {result.localSource ? (
-            <Badge variant="default" className="self-start">
-              Calculated offline from cached financial data
-            </Badge>
+            <StatusBadge
+              variant="info"
+              label="Calculated offline from cached financial data"
+              className="self-start"
+            />
           ) : null}
 
-          {chartData.length > 0 ? (
-            <Card>
-              <CardHeader>
-                <CardTitle>Projected path comparison</CardTitle>
-              </CardHeader>
-              <CardContent className="h-[260px]">
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={chartData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
-                    <XAxis dataKey="date" tick={{ fill: '#9aa59e', fontSize: 12 }} />
-                    <YAxis tick={{ fill: '#9aa59e', fontSize: 12 }} />
-                    <Tooltip />
-                    <Legend />
-                    <Line
-                      type="monotone"
-                      dataKey="Baseline"
-                      stroke="#6ee7b7"
-                      strokeWidth={2}
-                      dot={false}
-                    />
-                    <Line
-                      type="monotone"
-                      dataKey="Scenario"
-                      stroke="#f59e0b"
-                      strokeWidth={2}
-                      strokeDasharray="5 5"
-                      dot={false}
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
-              </CardContent>
-            </Card>
-          ) : null}
+          <ChartPanel
+            title="Projected path comparison"
+            description="Baseline trajectory versus hypothetical scenario."
+            empty={chartData.length === 0}
+          >
+            <div className="h-[260px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={chartData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border-subtle)" />
+                  <XAxis
+                    dataKey="date"
+                    tick={{ fill: 'var(--color-on-surface-muted)', fontSize: 12 }}
+                    stroke="var(--color-border-subtle)"
+                  />
+                  <YAxis
+                    tick={{ fill: 'var(--color-on-surface-muted)', fontSize: 12 }}
+                    stroke="var(--color-border-subtle)"
+                  />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: 'var(--color-surface-raised)',
+                      borderColor: 'var(--color-border-default)',
+                      color: 'var(--color-on-surface)',
+                    }}
+                  />
+                  <Legend />
+                  <Line
+                    type="monotone"
+                    dataKey="Baseline"
+                    stroke="var(--color-secondary)"
+                    strokeWidth={2}
+                    dot={false}
+                  />
+                  <Line
+                    type="monotone"
+                    dataKey="Scenario"
+                    stroke="var(--color-warning)"
+                    strokeWidth={2}
+                    strokeDasharray="5 5"
+                    dot={false}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </ChartPanel>
 
           {Array.isArray(result.delayedComparisons) && result.delayedComparisons.length > 0 ? (
             <Card>
@@ -349,47 +380,51 @@ export function ScenarioSimulatorPanel({ currency = 'INR' }) {
                   Compare buying on your selected date vs delaying by 7 or 15 days.
                 </CardDescription>
               </CardHeader>
-              <CardContent className="overflow-x-auto">
-                <table className="w-full text-left type-body-sm">
-                  <thead className="text-on-surface-secondary">
-                    <tr>
-                      <th className="py-2 pr-4">Timing</th>
-                      <th className="py-2 pr-4">Date</th>
-                      <th className="py-2 pr-4 text-right">Projected end</th>
-                      <th className="py-2">Outcome</th>
-                    </tr>
-                  </thead>
-                  <tbody>
+              <CardContent className="pt-0">
+                <Table containerLabel="Delay purchase comparison">
+                  <TableHeader>
+                    <TableRow className="hover:bg-transparent">
+                      <TableHead scope="col">Timing</TableHead>
+                      <TableHead scope="col">Date</TableHead>
+                      <TableHead scope="col" className="text-right">
+                        Projected end
+                      </TableHead>
+                      <TableHead scope="col">Outcome</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
                     {result.delayedComparisons.map((opt) => (
-                      <tr key={opt.delayDays} className="border-t border-border-subtle">
-                        <td className="py-2 pr-4">
+                      <TableRow key={opt.delayDays}>
+                        <TableCell>
                           {opt.delayDays === 0 ? 'Selected date' : `Delay ${opt.delayDays} days`}
-                        </td>
-                        <td className="py-2 pr-4 tabular-nums">{formatDateOnly(opt.effectiveDate)}</td>
-                        <td className="py-2 pr-4 text-right tabular-nums">
+                        </TableCell>
+                        <TableCell className="tabular-nums">
+                          {formatDateOnly(opt.effectiveDate)}
+                        </TableCell>
+                        <TableCell className="text-right tabular-nums">
                           {formatMoneyString(
                             result.hasOpeningBalance
                               ? opt.projectedBalance
                               : opt.projectedNetCashFlow,
                             result.currency
                           )}
-                        </td>
-                        <td className="py-2">{opt.outcome.label}</td>
-                      </tr>
+                        </TableCell>
+                        <TableCell>{opt.outcome.label}</TableCell>
+                      </TableRow>
                     ))}
-                  </tbody>
-                </table>
+                  </TableBody>
+                </Table>
               </CardContent>
             </Card>
           ) : null}
 
           {result.assumptions?.length > 0 ? (
             <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="type-title-sm">Assumptions</CardTitle>
+              <CardHeader>
+                <CardTitle>Assumptions</CardTitle>
               </CardHeader>
-              <CardContent>
-                <ul className="list-disc space-y-1 pl-5 type-body-sm text-on-surface-secondary">
+              <CardContent className="pt-0">
+                <ul className="flex list-disc flex-col gap-1 pl-5 type-body-sm text-on-surface-secondary">
                   {result.assumptions.map((line) => (
                     <li key={line}>{line}</li>
                   ))}

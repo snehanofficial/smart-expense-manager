@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Download, Loader2, Plus, Sparkles } from 'lucide-react';
+import { Download, Loader2, Plus, ScanText } from 'lucide-react';
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { EmptyState } from '@/components/common/EmptyState';
@@ -207,8 +207,8 @@ export function TransactionsPageView({ kind = 'expense' }) {
               <StatusBadge variant="info" label="Updating…" icon={Loader2} />
             ) : null}
             <Button type="button" variant="outline" onClick={() => setCaptureOpen(true)}>
-              <Sparkles className="size-4" aria-hidden="true" />
-              Smart capture
+              <ScanText className="size-4" aria-hidden="true" />
+              <span>Smart capture</span>
             </Button>
             <Button type="button" variant="outline" onClick={handleExportCsv}>
               <Download className="size-4" aria-hidden="true" />

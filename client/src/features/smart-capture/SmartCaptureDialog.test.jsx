@@ -77,6 +77,6 @@ describe('SmartCaptureDialog', () => {
 
     expect(await screen.findByText('Review extracted receipt')).toBeInTheDocument();
     expect(screen.getByLabelText(/Total amount \(INR\)/i)).toHaveValue('450.00');
-    expect(screen.getByText(/Subtotal: 400.00/i)).toBeInTheDocument();
+    expect(screen.getByText(/Detected breakdown: Subtotal 400.00/i)).toBeInTheDocument();
   });
 });

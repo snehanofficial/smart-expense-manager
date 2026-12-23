@@ -8,16 +8,23 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { Plus, Settings2, Trash2 } from 'lucide-react';
+import { CalendarClock, Plus, Settings2, Trash2, TrendingUp, Wallet } from 'lucide-react';
 import { toast } from 'sonner';
+import { AmountInput } from '@/components/common/AmountInput';
+import { ChartPanel } from '@/components/common/ChartPanel';
+import { ConfirmDialog } from '@/components/common/ConfirmDialog';
+import { DatePicker } from '@/components/common/DatePicker';
+import { EmptyState } from '@/components/common/EmptyState';
 import { ErrorState } from '@/components/common/ErrorState';
 import { InlineAlert } from '@/components/common/InlineAlert';
 import { LoadingState } from '@/components/common/LoadingState';
 import { PageContainer } from '@/components/common/PageContainer';
 import { PageHeader } from '@/components/common/PageHeader';
-import { Badge } from '@/components/ui/badge';
+import { SectionHeading } from '@/components/common/SectionHeading';
+import { StatusBadge } from '@/components/common/StatusBadge';
+import { SummaryMetricCard } from '@/components/common/SummaryMetricCard';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Dialog,
   DialogContent,
@@ -31,12 +38,27 @@ import { Label } from '@/components/ui/label';
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { formatDateOnly, formatMoneyString, getTodayDateOnly } from '@/lib/format';
+import {
+  dateOnlyToLocalDate,
+  dateToDateOnly,
+  formatDateOnly,
+  formatMoneyString,
+  getTodayDateOnly,
+} from '@/lib/format';
 import { RiskRadarPanel } from './RiskRadarPanel';
 import { ScenarioSimulatorPanel } from './ScenarioSimulatorPanel';
 import {
@@ -47,10 +69,18 @@ import {
   useUpdateForesightSettings,
 } from './useForesight';
 
+function confidenceVariant(level) {
+  if (level === 'strong') return 'success';
+  if (level === 'reasonable') return 'info';
+  if (level === 'preliminary') return 'warning';
+  return 'info';
+}
+
 export function OutlookPage() {
   const [horizonDays, setHorizonDays] = useState(30);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [obDialogOpen, setObDialogOpen] = useState(false);
+  const [deletingObligation, setDeletingObligation] = useState(null);
 
   const projectionQuery = useProjection({ horizonDays });
   const obligationsQuery = useObligations();
@@ -128,6 +158,17 @@ export function OutlookPage() {
     );
   }
 
+  function handleConfirmDeleteObligation() {
+    if (!deletingObligation) return;
+    deleteObligation.mutate(deletingObligation.id, {
+      onSuccess: () => {
+        toast.success('Obligation removed.');
+        setDeletingObligation(null);
+      },
+      onError: (err) => toast.error(err?.message || 'Could not remove obligation.'),
+    });
+  }
+
   const chartData = (data?.dailyProjections ?? []).map((day) => ({
     date: day.date.slice(5),
     value: Number(
@@ -136,6 +177,8 @@ export function OutlookPage() {
         : day.projectedCumulativeNetCashFlow
     ),
   }));
+
+  const obligations = obligationsQuery.data ?? [];
 
   return (
     <PageContainer className="flex flex-col gap-6">
@@ -150,14 +193,16 @@ export function OutlookPage() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="14">14 days</SelectItem>
-                <SelectItem value="30">30 days</SelectItem>
-                <SelectItem value="60">60 days</SelectItem>
+                <SelectGroup>
+                  <SelectItem value="14">14 days</SelectItem>
+                  <SelectItem value="30">30 days</SelectItem>
+                  <SelectItem value="60">60 days</SelectItem>
+                </SelectGroup>
               </SelectContent>
             </Select>
-            <Button variant="outline" onClick={openSettings} className="gap-1.5">
+            <Button variant="outline" onClick={openSettings}>
               <Settings2 className="size-4" aria-hidden="true" />
-              Balance & reserve
+              <span>Balance & reserve</span>
             </Button>
           </div>
         }
@@ -168,7 +213,7 @@ export function OutlookPage() {
       ) : projectionQuery.isError ? (
         <ErrorState
           title="Unable to load financial outlook"
-          description={projectionQuery.error?.message || 'Please try again.'}
+          description={projectionQuery.error?.message || 'Your saved data has not been changed. Try again.'}
           onRetry={() => projectionQuery.refetch()}
         />
       ) : data ? (
@@ -182,9 +227,11 @@ export function OutlookPage() {
 
           <TabsContent value="overview" className="flex flex-col gap-6">
             {data.localSource ? (
-              <Badge variant="default" className="self-start">
-                Showing offline projection from cached data
-              </Badge>
+              <StatusBadge
+                variant="info"
+                label="Showing offline projection from cached data"
+                className="self-start"
+              />
             ) : null}
 
             {!data.openingBalance.reliable ? (
@@ -196,136 +243,148 @@ export function OutlookPage() {
             ) : null}
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <Card>
-                <CardHeader className="pb-2">
-                  <CardDescription>
-                    {data.openingBalance.reliable
-                      ? `Projected balance (${horizonDays}d)`
-                      : `Projected net cash flow (${horizonDays}d)`}
-                  </CardDescription>
-                  <CardTitle className="tabular-nums">
-                    {formatMoneyString(
-                      data.openingBalance.reliable
-                        ? data.summary.projectedClosingBalance
-                        : data.summary.projectedNetCashFlow,
-                      currency
-                    )}
-                  </CardTitle>
-                </CardHeader>
-              </Card>
-              <Card>
-                <CardHeader className="pb-2">
-                  <CardDescription>Confirmed obligations</CardDescription>
-                  <CardTitle className="tabular-nums">
-                    {formatMoneyString(data.summary.totalConfirmedObligations, currency)}
-                  </CardTitle>
-                </CardHeader>
-              </Card>
-              <Card>
-                <CardHeader className="pb-2">
-                  <CardDescription>Estimated variable spend</CardDescription>
-                  <CardTitle className="tabular-nums">
-                    {formatMoneyString(data.summary.totalEstimatedVariableExpenses, currency)}
-                  </CardTitle>
-                </CardHeader>
-              </Card>
-              <Card>
-                <CardHeader className="pb-2">
-                  <CardDescription>Financial runway</CardDescription>
-                  <CardTitle className="tabular-nums">
-                    {data.runway.days !== null
-                      ? `${data.runway.days} days`
-                      : data.runway.basis === 'positive_or_neutral_cash_flow'
-                        ? 'Stable'
-                        : 'Set balance'}
-                  </CardTitle>
-                </CardHeader>
-              </Card>
+              <SummaryMetricCard
+                label={
+                  data.openingBalance.reliable
+                    ? `Projected balance (${horizonDays}d)`
+                    : `Projected net cash flow (${horizonDays}d)`
+                }
+                value={formatMoneyString(
+                  data.openingBalance.reliable
+                    ? data.summary.projectedClosingBalance
+                    : data.summary.projectedNetCashFlow,
+                  currency
+                )}
+                icon={Wallet}
+              />
+              <SummaryMetricCard
+                label="Confirmed obligations"
+                value={formatMoneyString(data.summary.totalConfirmedObligations, currency)}
+                icon={CalendarClock}
+              />
+              <SummaryMetricCard
+                label="Estimated variable spend"
+                value={formatMoneyString(data.summary.totalEstimatedVariableExpenses, currency)}
+                icon={TrendingUp}
+              />
+              <SummaryMetricCard
+                label="Financial runway"
+                value={
+                  data.runway.days !== null
+                    ? `${data.runway.days} days`
+                    : data.runway.basis === 'positive_or_neutral_cash_flow'
+                      ? 'Stable'
+                      : 'Set balance'
+                }
+              />
             </div>
 
-            <Card>
-              <CardHeader>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <CardTitle>Projected {horizonDays}-day trajectory</CardTitle>
-                    <CardDescription>
-                      Values shown here are forecasts based on historical patterns and confirmed obligations.
-                    </CardDescription>
-                  </div>
-                  <Badge variant="default">Confidence: {data.confidence.level}</Badge>
-                </div>
-              </CardHeader>
-              <CardContent className="h-[260px]">
+            <ChartPanel
+              title={`Projected ${horizonDays}-day trajectory`}
+              description="Forecasted from your recent spending patterns and confirmed obligations."
+              periodControl={
+                <StatusBadge
+                  variant={confidenceVariant(data.confidence.level)}
+                  label={`Confidence: ${data.confidence.level}`}
+                />
+              }
+              empty={chartData.length === 0}
+            >
+              <div className="h-[260px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={chartData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
-                    <XAxis dataKey="date" tick={{ fill: '#9aa59e', fontSize: 12 }} />
-                    <YAxis tick={{ fill: '#9aa59e', fontSize: 12 }} />
-                    <Tooltip />
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border-subtle)" />
+                    <XAxis
+                      dataKey="date"
+                      tick={{ fill: 'var(--color-on-surface-muted)', fontSize: 12 }}
+                      stroke="var(--color-border-subtle)"
+                    />
+                    <YAxis
+                      tick={{ fill: 'var(--color-on-surface-muted)', fontSize: 12 }}
+                      stroke="var(--color-border-subtle)"
+                    />
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: 'var(--color-surface-raised)',
+                        borderColor: 'var(--color-border-default)',
+                        color: 'var(--color-on-surface)',
+                      }}
+                    />
                     <Area
                       type="monotone"
                       dataKey="value"
-                      stroke="#6ee7b7"
-                      fill="rgba(110, 231, 183, 0.14)"
+                      stroke="var(--color-secondary)"
+                      fill="var(--color-success-container)"
                       strokeWidth={2}
                     />
                   </AreaChart>
                 </ResponsiveContainer>
-              </CardContent>
-            </Card>
+              </div>
+            </ChartPanel>
 
             {data.budgetForecasts?.length > 0 ? (
               <Card>
                 <CardHeader>
                   <CardTitle>Budget exhaustion forecasts</CardTitle>
                 </CardHeader>
-                <CardContent className="overflow-x-auto">
-                  <table className="w-full text-left type-body-sm">
-                    <thead className="text-on-surface-secondary">
-                      <tr>
-                        <th className="py-2 pr-4">Category</th>
-                        <th className="py-2 pr-4 text-right">Limit</th>
-                        <th className="py-2 pr-4 text-right">Actual</th>
-                        <th className="py-2 pr-4 text-right">Projected final</th>
-                        <th className="py-2 pr-4">Est. exhaustion</th>
-                        <th className="py-2">Confidence</th>
-                      </tr>
-                    </thead>
-                    <tbody>
+                <CardContent className="pt-0">
+                  <Table containerLabel="Budget exhaustion forecasts">
+                    <TableHeader>
+                      <TableRow className="hover:bg-transparent">
+                        <TableHead scope="col">Category</TableHead>
+                        <TableHead scope="col" className="text-right">
+                          Limit
+                        </TableHead>
+                        <TableHead scope="col" className="text-right">
+                          Actual
+                        </TableHead>
+                        <TableHead scope="col" className="text-right">
+                          Projected final
+                        </TableHead>
+                        <TableHead scope="col">Est. exhaustion</TableHead>
+                        <TableHead scope="col">Confidence</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
                       {data.budgetForecasts.map((bf) => (
-                        <tr key={bf.categoryId} className="border-t border-border-subtle">
-                          <td className="py-2 pr-4">{bf.categoryName}</td>
-                          <td className="py-2 pr-4 text-right tabular-nums">
+                        <TableRow key={bf.categoryId}>
+                          <TableCell>{bf.categoryName}</TableCell>
+                          <TableCell className="text-right tabular-nums">
                             {formatMoneyString(bf.limit, currency)}
-                          </td>
-                          <td className="py-2 pr-4 text-right tabular-nums">
+                          </TableCell>
+                          <TableCell className="text-right tabular-nums">
                             {formatMoneyString(bf.actualSpent, currency)}
-                          </td>
-                          <td className="py-2 pr-4 text-right tabular-nums">
+                          </TableCell>
+                          <TableCell className="text-right tabular-nums">
                             {formatMoneyString(bf.projectedFinalSpend, currency)}
-                          </td>
-                          <td className="py-2 pr-4 tabular-nums">
+                          </TableCell>
+                          <TableCell className="tabular-nums">
                             {bf.estimatedExhaustionDate
                               ? formatDateOnly(bf.estimatedExhaustionDate)
                               : bf.status === 'exceeded'
                                 ? 'Exceeded'
                                 : 'On track'}
-                          </td>
-                          <td className="py-2 capitalize">{bf.confidence}</td>
-                        </tr>
+                          </TableCell>
+                          <TableCell>
+                            <StatusBadge
+                              variant={confidenceVariant(bf.confidence)}
+                              label={bf.confidence}
+                            />
+                          </TableCell>
+                        </TableRow>
                       ))}
-                    </tbody>
-                  </table>
+                    </TableBody>
+                  </Table>
                 </CardContent>
               </Card>
             ) : null}
 
             <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="type-title-sm">Forecast assumptions</CardTitle>
+              <CardHeader>
+                <CardTitle>Forecast assumptions</CardTitle>
               </CardHeader>
-              <CardContent>
-                <ul className="list-disc space-y-1 pl-5 type-body-sm text-on-surface-secondary">
+              <CardContent className="pt-0">
+                <ul className="flex list-disc flex-col gap-1 pl-5 type-body-sm text-on-surface-secondary">
                   {data.confidence.assumptions.map((line) => (
                     <li key={line}>{line}</li>
                   ))}
@@ -343,72 +402,79 @@ export function OutlookPage() {
           </TabsContent>
 
           <TabsContent value="obligations" className="flex flex-col gap-4">
-            <div className="flex items-center justify-between">
-              <p className="type-body-sm text-on-surface-secondary">
-                Only confirmed obligations are included as guaranteed commitments in projections.
-              </p>
-              <Button size="sm" onClick={() => setObDialogOpen(true)} className="gap-1.5">
-                <Plus className="size-4" aria-hidden="true" />
-                Add obligation
-              </Button>
-            </div>
+            <SectionHeading
+              title="Confirmed obligations"
+              description="Only confirmed obligations are included as guaranteed commitments in projections."
+              actions={
+                <Button size="sm" onClick={() => setObDialogOpen(true)}>
+                  <Plus className="size-4" aria-hidden="true" />
+                  <span>Add obligation</span>
+                </Button>
+              }
+            />
 
-            <Card>
-              <CardContent className="p-0 overflow-x-auto">
-                <table className="w-full text-left type-body-sm">
-                  <thead className="bg-surface-sunken text-on-surface-secondary">
-                    <tr>
-                      <th className="p-3">Merchant / Name</th>
-                      <th className="p-3">Type</th>
-                      <th className="p-3">Frequency</th>
-                      <th className="p-3">Next due</th>
-                      <th className="p-3 text-right">Amount</th>
-                      <th className="p-3 text-right">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {(obligationsQuery.data ?? []).length === 0 ? (
-                      <tr>
-                        <td colSpan={6} className="p-6 text-center text-on-surface-muted">
-                          No confirmed obligations added yet.
-                        </td>
-                      </tr>
-                    ) : (
-                      (obligationsQuery.data ?? []).map((ob) => (
-                        <tr key={ob.id} className="border-t border-border-subtle">
-                          <td className="p-3">{ob.merchant}</td>
-                          <td className="p-3">{ob.type}</td>
-                          <td className="p-3">{ob.frequency}</td>
-                          <td className="p-3 tabular-nums">{formatDateOnly(ob.nextDueDate)}</td>
-                          <td className="p-3 text-right tabular-nums">
+            {obligations.length === 0 ? (
+              <EmptyState
+                title="No confirmed obligations added yet"
+                description="Add a recurring bill, subscription, or expected income to improve your 30-day projection accuracy."
+                action={
+                  <Button size="sm" variant="secondary" onClick={() => setObDialogOpen(true)}>
+                    Add obligation
+                  </Button>
+                }
+              />
+            ) : (
+              <Card>
+                <CardContent className="p-0">
+                  <Table containerLabel="Confirmed obligations">
+                    <TableHeader>
+                      <TableRow className="hover:bg-transparent">
+                        <TableHead scope="col">Merchant / Name</TableHead>
+                        <TableHead scope="col">Type</TableHead>
+                        <TableHead scope="col">Frequency</TableHead>
+                        <TableHead scope="col">Next due</TableHead>
+                        <TableHead scope="col" className="text-right">
+                          Amount
+                        </TableHead>
+                        <TableHead scope="col" className="text-right">
+                          Action
+                        </TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {obligations.map((ob) => (
+                        <TableRow key={ob.id}>
+                          <TableCell>{ob.merchant}</TableCell>
+                          <TableCell>{ob.type}</TableCell>
+                          <TableCell>{ob.frequency}</TableCell>
+                          <TableCell className="tabular-nums">
+                            {formatDateOnly(ob.nextDueDate)}
+                          </TableCell>
+                          <TableCell className="text-right tabular-nums">
                             {formatMoneyString(ob.amount, ob.currency || currency)}
-                          </td>
-                          <td className="p-3 text-right">
+                          </TableCell>
+                          <TableCell className="text-right">
                             <Button
+                              type="button"
                               variant="ghost"
                               size="icon"
                               aria-label={`Delete ${ob.merchant}`}
-                              onClick={() =>
-                                deleteObligation.mutate(ob.id, {
-                                  onSuccess: () => toast.success('Obligation removed.'),
-                                })
-                              }
+                              onClick={() => setDeletingObligation(ob)}
                             >
                               <Trash2 className="size-4" aria-hidden="true" />
                             </Button>
-                          </td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </CardContent>
-            </Card>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </CardContent>
+              </Card>
+            )}
           </TabsContent>
         </Tabs>
       ) : null}
 
-      {/* Settings Dialog */}
       <Dialog open={settingsOpen} onOpenChange={setSettingsOpen}>
         <DialogContent className="sm:max-w-[420px]">
           <DialogHeader>
@@ -420,20 +486,20 @@ export function OutlookPage() {
           <form onSubmit={handleSaveSettings} className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="set-opening">Opening balance ({currency})</Label>
-              <Input
+              <AmountInput
                 id="set-opening"
-                inputMode="decimal"
-                placeholder="e.g. 18000.00"
+                currency={currency}
+                placeholder="18000.00"
                 value={openingBalance}
                 onChange={(e) => setOpeningBalance(e.target.value)}
               />
             </div>
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="set-reserve">Minimum reserve ({currency})</Label>
-              <Input
+              <AmountInput
                 id="set-reserve"
-                inputMode="decimal"
-                placeholder="e.g. 5000.00"
+                currency={currency}
+                placeholder="5000.00"
                 value={minimumReserve}
                 onChange={(e) => setMinimumReserve(e.target.value)}
               />
@@ -450,7 +516,6 @@ export function OutlookPage() {
         </DialogContent>
       </Dialog>
 
-      {/* Add Obligation Dialog */}
       <Dialog open={obDialogOpen} onOpenChange={setObDialogOpen}>
         <DialogContent className="sm:max-w-[440px]">
           <DialogHeader>
@@ -480,16 +545,18 @@ export function OutlookPage() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="EXPENSE">Expense</SelectItem>
-                    <SelectItem value="INCOME">Expected income</SelectItem>
+                    <SelectGroup>
+                      <SelectItem value="EXPENSE">Expense</SelectItem>
+                      <SelectItem value="INCOME">Expected income</SelectItem>
+                    </SelectGroup>
                   </SelectContent>
                 </Select>
               </div>
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="ob-amount">Amount ({currency})</Label>
-                <Input
+                <AmountInput
                   id="ob-amount"
-                  inputMode="decimal"
+                  currency={currency}
                   placeholder="0.00"
                   value={obForm.amount}
                   onChange={(e) => setObForm((f) => ({ ...f, amount: e.target.value }))}
@@ -505,22 +572,27 @@ export function OutlookPage() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="ONCE">One-time</SelectItem>
-                    <SelectItem value="WEEKLY">Weekly</SelectItem>
-                    <SelectItem value="FORTNIGHTLY">Fortnightly</SelectItem>
-                    <SelectItem value="MONTHLY">Monthly</SelectItem>
-                    <SelectItem value="QUARTERLY">Quarterly</SelectItem>
-                    <SelectItem value="ANNUALLY">Annually</SelectItem>
+                    <SelectGroup>
+                      <SelectItem value="ONCE">One-time</SelectItem>
+                      <SelectItem value="WEEKLY">Weekly</SelectItem>
+                      <SelectItem value="FORTNIGHTLY">Fortnightly</SelectItem>
+                      <SelectItem value="MONTHLY">Monthly</SelectItem>
+                      <SelectItem value="QUARTERLY">Quarterly</SelectItem>
+                      <SelectItem value="ANNUALLY">Annually</SelectItem>
+                    </SelectGroup>
                   </SelectContent>
                 </Select>
               </div>
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="ob-date">Next due date</Label>
-                <Input
+                <DatePicker
                   id="ob-date"
-                  type="date"
-                  value={obForm.nextDueDate}
-                  onChange={(e) => setObForm((f) => ({ ...f, nextDueDate: e.target.value }))}
+                  value={dateOnlyToLocalDate(obForm.nextDueDate)}
+                  onChange={(date) => {
+                    const next = dateToDateOnly(date);
+                    if (next) setObForm((f) => ({ ...f, nextDueDate: next }));
+                  }}
+                  ariaLabel="Next due date"
                 />
               </div>
             </div>
@@ -535,6 +607,24 @@ export function OutlookPage() {
           </form>
         </DialogContent>
       </Dialog>
+
+      <ConfirmDialog
+        open={Boolean(deletingObligation)}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen && !deleteObligation.isPending) {
+            setDeletingObligation(null);
+          }
+        }}
+        title="Delete obligation?"
+        description={
+          deletingObligation
+            ? `This will remove "${deletingObligation.merchant}" (${formatMoneyString(deletingObligation.amount, deletingObligation.currency || currency)}) from future projections.`
+            : undefined
+        }
+        confirmLabel="Delete obligation"
+        isPending={deleteObligation.isPending}
+        onConfirm={handleConfirmDeleteObligation}
+      />
     </PageContainer>
   );
 }
