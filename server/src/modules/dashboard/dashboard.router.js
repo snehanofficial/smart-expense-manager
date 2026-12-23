@@ -8,6 +8,7 @@ import { createPrismaTransactionReader } from '../analytics/transaction-reader.j
 import { createPrismaBudgetSnapshotReader } from '../notifications/budget-snapshot-reader.js';
 import { createPrismaNotificationRepository } from '../notifications/notifications.repository.js';
 import { createNotificationsService } from '../notifications/notifications.service.js';
+import { defaultSavingsGoalsService } from '../savings-goals/index.js';
 import { createPrismaDashboardTransactionReader } from './dashboard-transaction-reader.js';
 import { createDashboardController } from './dashboard.controller.js';
 import { createDashboardService } from './dashboard.service.js';
@@ -28,6 +29,7 @@ export function createDashboardRouter({ dashboardService } = {}) {
       budgetSnapshotReader: createPrismaBudgetSnapshotReader(prisma),
       analyticsService,
       notificationsService,
+      savingsGoalsService: defaultSavingsGoalsService,
     });
 
   const controller = createDashboardController({ dashboardService: service });

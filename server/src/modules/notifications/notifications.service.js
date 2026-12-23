@@ -71,9 +71,11 @@ function serializeNotification(record) {
     userId: record.userId,
     type: record.type,
     scope: record.scope,
-    budgetPeriod: record.budgetPeriod,
+    budgetPeriod: record.budgetPeriod ?? null,
     categoryId: record.categoryId ?? null,
     categoryName: record.category?.name ?? record.categoryName ?? null,
+    savingsGoalId: record.savingsGoalId ?? null,
+    savingsGoalName: record.savingsGoal?.name ?? record.savingsGoalName ?? null,
     message: record.message,
     isRead: record.isRead,
     createdAt:

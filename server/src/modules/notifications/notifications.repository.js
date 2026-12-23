@@ -16,6 +16,9 @@ export function createPrismaNotificationRepository(prismaClient) {
             category: {
               select: { name: true },
             },
+            savingsGoal: {
+              select: { name: true },
+            },
           },
         }),
         prismaClient.notification.count({ where }),
@@ -34,6 +37,9 @@ export function createPrismaNotificationRepository(prismaClient) {
           category: {
             select: { name: true },
           },
+          savingsGoal: {
+            select: { name: true },
+          },
         },
       });
     },
@@ -44,6 +50,9 @@ export function createPrismaNotificationRepository(prismaClient) {
         data: { isRead: true },
         include: {
           category: {
+            select: { name: true },
+          },
+          savingsGoal: {
             select: { name: true },
           },
         },
@@ -71,6 +80,8 @@ export function createPrismaNotificationRepository(prismaClient) {
         where: {
           userId,
           budgetPeriod,
+          savingsGoalId: null,
+          scope: { in: ['OVERALL', 'CATEGORY'] },
           ...(keepDedupeKeys.length > 0 ? { dedupeKey: { notIn: keepDedupeKeys } } : {}),
         },
       });

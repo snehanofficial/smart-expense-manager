@@ -88,6 +88,7 @@ export function createDashboardService({
   budgetSnapshotReader,
   analyticsService,
   notificationsService,
+  savingsGoalsService = null,
 }) {
   if (
     !dashboardTransactionReader ||
@@ -124,7 +125,7 @@ export function createDashboardService({
       const balancePaise = incomePaise - expensePaise;
       const savingsPaise = balancePaise;
 
-      const [recentResult, budgetResult, analyticsResult, notificationsResult] =
+      const [recentResult, budgetResult, analyticsResult, notificationsResult, savingsGoalsResult] =
         await Promise.allSettled([
           dashboardTransactionReader.getRecentTransactions({
             userId,
@@ -150,6 +151,14 @@ export function createDashboardService({
             limit: LATEST_NOTIFICATIONS_LIMIT,
             unreadOnly: false,
           }),
+          savingsGoalsService
+            ? savingsGoalsService.getDashboardSummary({
+                userId,
+                currency: effectiveCurrency,
+                timezone: effectiveTimezone,
+                now,
+              })
+            : Promise.resolve(null),
         ]);
 
       const degradedModules = [];
@@ -191,6 +200,13 @@ export function createDashboardService({
         degradedModules.push('notifications');
       }
 
+      let savingsGoals = null;
+      if (savingsGoalsResult.status === 'fulfilled') {
+        savingsGoals = savingsGoalsResult.value;
+      } else {
+        degradedModules.push('savingsGoals');
+      }
+
       return {
         month: resolved.month,
         range: {
@@ -214,6 +230,7 @@ export function createDashboardService({
           unreadCount: unreadNotificationCount,
           latest: latestNotifications,
         },
+        savingsGoals,
         degradedModules,
       };
     },

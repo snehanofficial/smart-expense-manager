@@ -8,6 +8,7 @@ import {
   notificationsRouter,
   recalculateForFinancialChange,
 } from '../modules/notifications/notifications.router.js';
+import { savingsGoalsRouter } from '../modules/savings-goals/index.js';
 import {
   createTransactionsRouters,
   createTransactionsService,
@@ -51,3 +52,4 @@ apiV1Router.use('/budgets', budgetsRouter);
 apiV1Router.use('/analytics', analyticsRouter);
 apiV1Router.use('/dashboard', dashboardRouter);
 apiV1Router.use('/notifications', notificationsRouter);
+apiV1Router.use('/savings-goals', savingsGoalsRouter);
