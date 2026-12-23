@@ -28,6 +28,7 @@ model User {
   monthlyBudgets MonthlyBudget[]
   categoryBudgets CategoryBudget[]
   notifications  Notification[]
+  savingsGoals   SavingsGoal[]
 
   @@map("user")
 }
@@ -90,11 +91,38 @@ enum NotificationType {
   BUDGET_80
   BUDGET_90
   BUDGET_EXCEEDED
+  GOAL_CREATED
+  GOAL_CONTRIBUTION_RECORDED
+  GOAL_PROGRESS_25
+  GOAL_PROGRESS_50
+  GOAL_PROGRESS_75
+  GOAL_PROGRESS_100
+  GOAL_UPCOMING_TARGET
+  GOAL_OVERDUE
 }
 
 enum NotificationScope {
   OVERALL
   CATEGORY
+  SAVINGS_GOAL
+}
+
+enum SavingsGoalCategory {
+  EDUCATION
+  ELECTRONICS
+  TRAVEL
+  EMERGENCY
+  PERSONAL
+  OTHER
+}
+
+enum SavingsGoalStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
+  OVERDUE
+  PAUSED
+  CANCELLED
 }
 
 model Category {
@@ -184,20 +212,60 @@ model CategoryBudget {
 }
 
 model Notification {
-  id           String            @id @default(uuid()) @db.Uuid
-  userId       String
-  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
-  type         NotificationType
-  scope        NotificationScope
-  budgetPeriod String            @db.VarChar(7)
-  categoryId   String?           @db.Uuid
-  category     Category?         @relation(fields: [categoryId], references: [id], onDelete: SetNull)
-  dedupeKey    String            @unique @db.VarChar(180)
-  message      String            @db.VarChar(500)
-  isRead       Boolean           @default(false)
-  createdAt    DateTime          @default(now())
+  id            String            @id @default(uuid()) @db.Uuid
+  userId        String
+  user          User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type          NotificationType
+  scope         NotificationScope
+  budgetPeriod  String?           @db.VarChar(7)
+  categoryId    String?           @db.Uuid
+  category      Category?         @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  savingsGoalId String?           @db.Uuid
+  savingsGoal   SavingsGoal?      @relation(fields: [savingsGoalId], references: [id], onDelete: SetNull)
+  dedupeKey     String            @unique @db.VarChar(180)
+  message       String            @db.VarChar(500)
+  isRead        Boolean           @default(false)
+  createdAt     DateTime          @default(now())
 
   @@index([userId, isRead, createdAt])
   @@index([userId, budgetPeriod])
+  @@index([userId, savingsGoalId])
   @@map("notification")
+}
+
+model SavingsGoal {
+  id           String              @id @default(uuid()) @db.Uuid
+  userId       String
+  user         User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name         String              @db.VarChar(120)
+  description  String              @default("") @db.VarChar(500)
+  category     SavingsGoalCategory
+  targetAmount Decimal             @db.Decimal(14, 2)
+  startDate    DateTime            @db.Date
+  targetDate   DateTime            @db.Date
+  status       SavingsGoalStatus   @default(NOT_STARTED)
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+
+  contributions SavingsContribution[]
+  notifications Notification[]
+
+  @@index([userId, status])
+  @@index([userId, category])
+  @@index([userId, targetDate])
+  @@map("savings_goal")
+}
+
+model SavingsContribution {
+  id               String      @id @default(uuid()) @db.Uuid
+  savingsGoalId    String      @db.Uuid
+  savingsGoal      SavingsGoal @relation(fields: [savingsGoalId], references: [id], onDelete: Cascade)
+  amount           Decimal     @db.Decimal(14, 2)
+  contributionDate DateTime    @db.Date
+  note             String      @default("") @db.VarChar(280)
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  @@index([savingsGoalId, contributionDate])
+  @@map("savings_contribution")
 }
