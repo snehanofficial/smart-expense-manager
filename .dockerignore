@@ -1,0 +1,47 @@
+# Version control
+.git
+.gitignore
+
+# Secrets and local environment files
+.env
+.env.*
+!.env.example
+!.env.docker.example
+*.pem
+*.key
+
+# Dependencies and stores (installed cleanly inside container)
+**/node_modules
+.pnpm-store
+
+# Build outputs and caches
+**/dist
+**/build
+**/coverage
+**/.vite
+server/prisma/generated
+
+# Logs and test artifacts
+logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+playwright-report
+test-results
+
+# Docs, agents, and IDE files
+.agents
+.vscode
+.idea
+.DS_Store
+Thumbs.db
+docs
+*.md
+
+# Docker config files (avoid self-invalidation of build cache)
+Dockerfile*
+compose*.yaml
+compose*.yml
+docker-compose*.yaml
+docker-compose*.yml
+.dockerignore
