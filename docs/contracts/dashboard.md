@@ -1,6 +1,6 @@
 # Dashboard Module Contract
 
-Status: **Implemented (Dev-B Phase 3)**  
+Status: **Integration-Ready (Dev-B Phase 4)**  
 Owner: **Dev-B**  
 Shared Zod Schemas: `@smart-expense-manager/contracts` (`dashboardQuerySchema`, `dashboardSummarySchema`)
 
@@ -170,8 +170,9 @@ Success envelope (`200 OK`):
 
 ## 8. Integration Dependencies (Phase 4)
 
-- `server/src/modules/dashboard/dashboard-transaction-reader.js` is a temporary Prisma-backed adapter implementing `getMonthlyTotals` and `getRecentTransactions`. Replace with Dev-A's published `transactions` read service in Phase 4.
-- `budgetSnapshotReader` uses `server/src/modules/notifications/budget-snapshot-reader.js`. Replace with Dev-A's published `budgets` snapshot service in Phase 4.
+- `server/src/modules/dashboard/dashboard-transaction-reader.js` is a temporary Prisma-backed adapter implementing `getMonthlyTotals` and `getRecentTransactions`. Replace with Dev-A's published `transactions` read service once merged.
+- `budgetSnapshotReader` uses `server/src/modules/notifications/budget-snapshot-reader.js`. Replace with Dev-A's published `budgets` snapshot service once merged.
+- Dev-A's frontend mutation hooks (expenses, income, budgets) should invalidate `['dashboard']`, `['analytics']`, and `['notifications']` query keys after successful mutations.
 
 ---
 
@@ -181,3 +182,39 @@ Success envelope (`200 OK`):
 - Route export: `dashboardRoutes` in `client/src/features/dashboard/dashboard.routes.jsx`
 - Page component: `DashboardPage` in `client/src/features/dashboard/DashboardPage.jsx`
 - Query key: `['dashboard', 'summary', { month }]` (invalidated automatically when notifications are marked as read via `['dashboard']` prefix).
+
+---
+
+## 10. Backend Platform Operations, Environment, Migrations & Testing
+
+### Environment Setup
+
+Validated at startup via `server/src/config/env.js`:
+- `NODE_ENV` (`development` | `test` | `production`), `PORT` (default `4000`), `LOG_LEVEL` (default `info`)
+- `APP_TIMEZONE` (default `Asia/Kolkata`), `DEFAULT_CURRENCY` (default `INR`)
+- `DATABASE_URL` (`postgresql://...`)
+- `BETTER_AUTH_SECRET` (minimum 32 characters), `BETTER_AUTH_URL`
+- `CLIENT_ORIGIN` and `TRUSTED_ORIGINS` (comma-separated `http(s)://` URLs)
+
+### Database Migration Procedure
+
+- Validate schema: `pnpm db:validate`
+- Generate Prisma client: `pnpm db:generate`
+- Apply serialized migrations on integration branch: `pnpm db:migrate`
+- Seed default categories/data: `pnpm db:seed`
+- Note: Do not generate parallel migrations from diverged feature branches; migration sequencing is serialized on the integration branch.
+
+### Testing & Quality Commands
+
+- All workspace tests: `pnpm test` (`contracts`, `server`, `client`)
+- Server tests only: `pnpm test:server`
+- Client tests only: `pnpm test:client`
+- Linter: `pnpm lint`
+- Formatter check on owned files: `pnpm exec prettier --check "server/src/modules/**/*.js" "server/tests/**/*.js" "client/src/features/{analytics,notifications,dashboard}/**/*.{js,jsx}" "docs/contracts/*.md"`
+- Production client build: `pnpm build`
+
+### Deployment Requirements
+
+- Run with `NODE_ENV=production` behind a single reverse proxy (`trust proxy = 1`).
+- Better Auth handler (`/api/auth/*splat`) must remain mounted before `express.json()` in `server/src/app.js`.
+- Enforce explicit `CLIENT_ORIGIN` and `TRUSTED_ORIGINS` allowlists, Helmet security headers, rate limiting (`apiRateLimiter` / `authRateLimiter`), and Pino redaction (`REDACT_PATHS`).

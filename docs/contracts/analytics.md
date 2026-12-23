@@ -1,6 +1,6 @@
 # Analytics & Reporting Module Contract
 
-Status: **Implemented (Dev-B Phase 1)**  
+Status: **Integration-Ready (Dev-B Phase 4)**  
 Owner: **Dev-B**  
 Shared Zod Schemas: `@smart-expense-manager/contracts` (`analyticsQuerySchema`, `expenseAnalyticsSchema`)
 
@@ -115,11 +115,17 @@ Uses the standard API error envelope:
 - `getExpenseAggregatesForRange({ userId, from, to })` → `{ totalPaise, byCategory: [{ categoryId, categoryName, totalPaise, transactionCount }], byDate: [{ date, totalPaise }] }`
 - `getExpenseTotalForRange({ userId, from, to })` → `BigInt` (`totalPaise`)
 
-### Temporary Dependency Status
+### Temporary Dependency Status (Phase 4)
 
 - Dev-A's `server/src/modules/transactions/` read service is not yet merged on `dev-b/implementation`.
 - `server/src/modules/analytics/transaction-reader.js` provides a temporary Prisma-backed adapter (`createPrismaTransactionReader`) using `prisma.expense.groupBy`, `prisma.expense.aggregate`, and `prisma.category.findMany` scoped by `userId`.
-- Unit and API integration tests use synthetic in-memory fixtures matching the `transactionReader` contract; live PostgreSQL integration against Dev-A's published `transactions` service remains to be verified in Phase 4 integration.
+- Unit, API, and cross-module integration tests (`server/tests/analytics.test.js`, `server/tests/integration.test.js`) verify compatibility against the agreed `transactionReader` contract using synthetic fixtures; live PostgreSQL integration against Dev-A's published `transactions` service remains an external integration dependency once Dev-A's branch is merged.
+
+### Public Service Interface
+
+Exported from `server/src/modules/analytics/analytics.service.js`:
+
+- `createAnalyticsService({ transactionReader })` → `{ getExpenseAnalytics({ userId, currency, timezone, period, month, weekStart, now }) }`
 
 ---
 

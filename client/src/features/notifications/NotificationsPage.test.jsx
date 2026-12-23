@@ -45,7 +45,10 @@ function renderWithQuery(ui) {
       queries: { retry: false },
     },
   });
-  return render(<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>);
+  return {
+    queryClient,
+    ...render(<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>),
+  };
 }
 
 beforeEach(() => {
@@ -109,7 +112,8 @@ describe('NotificationsPage', () => {
       data: { data: { updatedCount: 1 } },
     });
 
-    renderWithQuery(<NotificationsPage />);
+    const { queryClient } = renderWithQuery(<NotificationsPage />);
+    const invalidateSpy = vi.spyOn(queryClient, 'invalidateQueries');
 
     expect(await screen.findByText('Exceeded (>100%)')).toBeInTheDocument();
     expect(screen.getByText('Overall Budget')).toBeInTheDocument();
@@ -120,12 +124,17 @@ describe('NotificationsPage', () => {
     await user.click(screen.getByRole('button', { name: /mark as read/i }));
     await waitFor(() => {
       expect(apiClient.patch).toHaveBeenCalledWith(`/notifications/${NOTIF_UNREAD.id}/read`);
+      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['notifications'] });
+      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['dashboard'] });
     });
 
     // Mark all as read
+    invalidateSpy.mockClear();
     await user.click(screen.getByRole('button', { name: /mark all as read/i }));
     await waitFor(() => {
       expect(apiClient.post).toHaveBeenCalledWith('/notifications/read-all');
+      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['notifications'] });
+      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['dashboard'] });
     });
 
     // Filter unread only

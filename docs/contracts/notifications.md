@@ -1,6 +1,6 @@
 # Budget Alerts & Notifications Module Contract
 
-Status: **Implemented (Dev-B Phase 2)**  
+Status: **Integration-Ready (Dev-B Phase 4)**  
 Owner: **Dev-B**  
 Shared Zod Schemas: `@smart-expense-manager/contracts` (`notificationListQuerySchema`, `notificationParamsSchema`, `notificationSchema`)
 
@@ -71,11 +71,11 @@ Dev-A's Transactions and Budgets modules must invoke `recalculateForFinancialCha
 
 ---
 
-## 4. Budget Snapshot Dependency & Known Limitations
+## 4. Budget Snapshot Dependency & Known Limitations (Phase 4)
 
 - `notifications.service.js` consumes a `budgetSnapshotReader` interface (`getBudgetSnapshotForMonth({ userId, month })`).
-- Because Dev-A's `server/src/modules/budgets/` is not yet merged on `dev-b/implementation`, `budget-snapshot-reader.js` provides a temporary Prisma-backed adapter.
-- Unit and API integration tests use synthetic in-memory fixtures; live PostgreSQL integration with Dev-A's Transactions and Budgets mutations remains to be verified in Phase 4.
+- Because Dev-A's `server/src/modules/budgets/` is not yet merged on `dev-b/implementation`, `budget-snapshot-reader.js` provides a temporary Prisma-backed adapter (`createPrismaBudgetSnapshotReader`).
+- Unit, API, and cross-module integration tests (`server/tests/notifications.test.js`, `server/tests/integration.test.js`) verify threshold evaluation, concurrency locking, deduplication, re-arming, and ownership isolation against synthetic fixtures; wiring Dev-A's live transaction/budget mutations to call `recalculateForFinancialChange` remains an external integration dependency on the integration branch.
 
 ---
 
