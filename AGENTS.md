@@ -80,6 +80,7 @@ Use installed skills as focused references, not as a replacement for reading pro
 | `find-skills` (`vercel-labs/skills`, `.agents/skills/find-skills/`) | Discover and vet installable agent skills via `npx skills` and `skills.sh` before recommending or installing them |
 | `agent-browser` (`vercel-labs/agent-browser`, `.agents/skills/agent-browser/`) | Browser automation CLI stub for UI testing, QA, and screenshots (run `agent-browser skills get core` before using CLI commands) |
 | `ui-ux-engineering` (manual, `.agents/skills/ui-ux-engineering/`) | End-to-end UI/UX engineering, IA, interaction selection, WCAG 2.2 AA, and task-based usability verification (follow as the final UI/UX check) |
+| `zod` (`pproenca/dot-skills`, `.agents/skills/zod/`) | Zod schema definition, parsing, error handling, and composition (skip TypeScript-only `z.infer` patterns; project is JS-only and runs **Zod `^3.25.76`**) |
 | TanStack Query guidance | Installed `@tanstack/react-query` (`^5.90.2`) does not ship TanStack Intent skills; do not enable transitive `@reduxjs/toolkit` Intent skills (Redux is forbidden) |
 
 When relevant, read the skill's linked references and scripts before executing them. Prefer official maintainer skills and version-matched library guidance. Do not install every skill in a repository, use deprecated skills, or trust a skill merely because it exists in the registry. Do not bypass skill security audits. Do not run a skill's destructive or networked scripts without understanding their effects.
