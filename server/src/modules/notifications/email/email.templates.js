@@ -407,6 +407,63 @@ export function renderNotificationEmail({
     };
   }
 
+  if (notificationType === NOTIFICATION_TYPES.SAVING_OPPORTUNITY_HIGH_IMPACT) {
+    const titleText = payload.title || 'New Saving Opportunity Identified';
+    const monthlyDisplay = formatMoneyDisplay(payload.estimatedMonthlySavings, currency);
+    const annualDisplay = formatMoneyDisplay(payload.estimatedAnnualSavings, currency);
+    const ctaPath = safeAppUrl(appUrl, '/opportunities');
+    const subject = 'New High-Impact Money-Saving Opportunity';
+    const content = {
+      badgeLabel: 'Important · Saving Opportunity',
+      badgeTone: 'success',
+      title: subject,
+      greetingName: recipientName,
+      introLines: [payload.message || `We identified a new high-impact opportunity: ${titleText}.`],
+      metrics: [
+        ...(payload.categoryName ? [{ label: 'Category', value: payload.categoryName }] : []),
+        { label: 'Est. Monthly Savings', value: monthlyDisplay },
+        { label: 'Est. Annual Savings', value: annualDisplay },
+      ],
+      closingText:
+        'These figures are estimated opportunities based on your spending history, not guaranteed savings.',
+      ctaLabel: 'View Opportunities',
+      ctaUrl: ctaPath,
+      settingsUrl,
+    };
+    return {
+      subject,
+      html: buildHtmlEmail(content),
+      text: buildTextEmail(content),
+    };
+  }
+
+  if (notificationType === NOTIFICATION_TYPES.SAVING_OPPORTUNITY_ACHIEVED) {
+    const achievedDisplay = formatMoneyDisplay(payload.achievedSavings, currency);
+    const ctaPath = safeAppUrl(appUrl, '/opportunities');
+    const subject = 'You Achieved a Money-Saving Goal';
+    const content = {
+      badgeLabel: 'Progress · Savings Achieved',
+      badgeTone: 'success',
+      title: subject,
+      greetingName: recipientName,
+      introLines: [
+        payload.message ||
+          `You achieved a verified spending reduction for "${payload.title || 'your saving opportunity'}".`,
+      ],
+      metrics: [{ label: 'Observed Reduction', value: achievedDisplay }],
+      closingText:
+        'Keep up the momentum! Open Smart Expense Manager to review your progress and explore more opportunities.',
+      ctaLabel: 'View Progress',
+      ctaUrl: ctaPath,
+      settingsUrl,
+    };
+    return {
+      subject,
+      html: buildHtmlEmail(content),
+      text: buildTextEmail(content),
+    };
+  }
+
   // Fallback for any unexpected eligible notification type.
   const subject = 'New Financial Alert on Smart Expense Manager';
   const content = {

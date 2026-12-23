@@ -30,7 +30,8 @@ model User {
   categoryBudgets CategoryBudget[]
   notifications   Notification[]
   emailDeliveries EmailDelivery[]
-  savingsGoals    SavingsGoal[]
+  savingsGoals        SavingsGoal[]
+  savingOpportunities SavingOpportunity[]
 
   @@map("user")
 }
@@ -101,12 +102,15 @@ enum NotificationType {
   GOAL_PROGRESS_100
   GOAL_UPCOMING_TARGET
   GOAL_OVERDUE
+  SAVING_OPPORTUNITY_HIGH_IMPACT
+  SAVING_OPPORTUNITY_ACHIEVED
 }
 
 enum NotificationScope {
   OVERALL
   CATEGORY
   SAVINGS_GOAL
+  SAVING_OPPORTUNITY
 }
 
 enum EmailDeliveryStatus {
@@ -135,6 +139,19 @@ enum SavingsGoalStatus {
   OVERDUE
   PAUSED
   CANCELLED
+}
+
+enum SavingOpportunityStatus {
+  SUGGESTED
+  ACCEPTED
+  DISMISSED
+  ACHIEVED
+  EXPIRED
+}
+
+enum SavingOpportunityFeedback {
+  HELPFUL
+  NOT_RELEVANT
 }
 
 model Category {
@@ -311,4 +328,33 @@ model SavingsContribution {
 
   @@index([savingsGoalId, contributionDate])
   @@map("savings_contribution")
+}
+
+model SavingOpportunity {
+  id                      String                     @id @default(uuid()) @db.Uuid
+  userId                  String
+  user                    User                       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  opportunityKey          String                     @db.VarChar(180)
+  periodMonth             String                     @db.VarChar(7)
+  type                    String                     @db.VarChar(60)
+  group                   String                     @db.VarChar(40)
+  categoryId              String?                    @db.Uuid
+  savingsGoalId           String?                    @db.Uuid
+  title                   String                     @db.VarChar(160)
+  status                  SavingOpportunityStatus    @default(SUGGESTED)
+  feedback                SavingOpportunityFeedback?
+  baselineAmount          Decimal                    @db.Decimal(14, 2)
+  targetAmount            Decimal                    @db.Decimal(14, 2)
+  estimatedMonthlySavings Decimal                    @db.Decimal(14, 2)
+  achievedSavings         Decimal?                   @db.Decimal(14, 2)
+  acceptedAt              DateTime?
+  dismissedAt             DateTime?
+  achievedAt              DateTime?
+  createdAt               DateTime                   @default(now())
+  updatedAt               DateTime                   @updatedAt
+
+  @@unique([userId, opportunityKey])
+  @@index([userId, periodMonth])
+  @@index([userId, status])
+  @@map("saving_opportunity")
 }

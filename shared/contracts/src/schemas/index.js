@@ -6,3 +6,4 @@ export * from './budgets.js';
 export * from './analytics.js';
 export * from './notifications.js';
 export * from './savings-goals.js';
+export * from './financial-insights.js';
