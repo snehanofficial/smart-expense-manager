@@ -17,11 +17,11 @@ import {
 import { DEPENDENT_BUDGET_QUERY_KEYS, budgetKeys } from './budgets-keys';
 
 function invalidateBudgetDependents(queryClient, month) {
-  return Promise.all([
-    queryClient.invalidateQueries({ queryKey: budgetKeys.month(month) }),
-    queryClient.invalidateQueries({ queryKey: ['budgets'] }),
-    ...DEPENDENT_BUDGET_QUERY_KEYS.map((queryKey) => queryClient.invalidateQueries({ queryKey })),
-  ]);
+  queryClient.invalidateQueries({ queryKey: budgetKeys.month(month) });
+  queryClient.invalidateQueries({ queryKey: ['budgets'] });
+  for (const queryKey of DEPENDENT_BUDGET_QUERY_KEYS) {
+    queryClient.invalidateQueries({ queryKey });
+  }
 }
 
 export function useBudgetSummary(month) {

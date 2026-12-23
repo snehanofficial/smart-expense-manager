@@ -28,9 +28,9 @@ import { DEPENDENT_FINANCIAL_QUERY_KEYS, transactionKeys } from './transactions-
 
 function invalidateFinancialViews(queryClient, primaryKey) {
   const keysToInvalidate = [primaryKey, ...DEPENDENT_FINANCIAL_QUERY_KEYS];
-  return Promise.all(
-    keysToInvalidate.map((queryKey) => queryClient.invalidateQueries({ queryKey }))
-  );
+  for (const queryKey of keysToInvalidate) {
+    queryClient.invalidateQueries({ queryKey });
+  }
 }
 
 export function useCategories(type) {
