@@ -58,9 +58,20 @@ describe('server foundation', () => {
   });
 
   it('rejects unauthenticated requests to protected /api/v1 routes', async () => {
-    const res = await request(app).get('/api/v1/session-check');
-    expect(res.status).toBe(401);
-    expect(res.body.error.code).toBe('UNAUTHORIZED');
+    const paths = [
+      '/api/v1/session-check',
+      '/api/v1/account',
+      '/api/v1/categories',
+      '/api/v1/expenses',
+      '/api/v1/income',
+      '/api/v1/budgets',
+    ];
+
+    for (const path of paths) {
+      const res = await request(app).get(path);
+      expect(res.status, `${path} should return 401, not 404`).toBe(401);
+      expect(res.body.error.code).toBe('UNAUTHORIZED');
+    }
   });
 
   it('returns standard 404 envelope for unknown routes', async () => {

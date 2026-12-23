@@ -21,6 +21,11 @@ export async function requireSession(req, _res, next) {
 
     req.session = session.session;
     req.user = session.user;
+    req.auth = {
+      userId: session.user.id,
+      user: session.user,
+      session: session.session,
+    };
     return next();
   } catch (error) {
     return next(error);
