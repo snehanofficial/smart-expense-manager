@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { LogOut, Settings } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -24,6 +25,7 @@ function getInitials(name = '', email = '') {
 
 export function UserMenu() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { data: session } = useSession();
   const user = session?.user;
   const initials = getInitials(user?.name, user?.email);
@@ -31,6 +33,7 @@ export function UserMenu() {
   async function handleSignOut() {
     try {
       await signOut();
+      queryClient.clear();
       toast.success('Signed out.');
       navigate('/auth/sign-in', { replace: true });
     } catch {

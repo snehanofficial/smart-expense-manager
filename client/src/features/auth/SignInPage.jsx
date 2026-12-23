@@ -1,7 +1,8 @@
-import { z } from 'zod';
+import { useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { AlertCircle, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { useForm } from 'react-hook-form';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -15,15 +16,19 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { signIn } from '@/lib/auth-client';
-
-const signInSchema = z.object({
-  email: z.string().trim().email('Enter a valid email address.'),
-  password: z.string().min(8, 'Password must be at least 8 characters.'),
-});
+import { getAuthErrorMessage } from './auth-errors';
+import { signInSchema } from './auth-schemas';
 
 export function SignInPage() {
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const [showPassword, setShowPassword] = useState(false);
+
+  const isSessionExpired =
+    location.state?.reason === 'session-expired' ||
+    searchParams.get('reason') === 'session-expired';
+
   const returnTo =
     typeof location.state?.from === 'string' && location.state.from.startsWith('/')
       ? location.state.from
@@ -38,20 +43,26 @@ export function SignInPage() {
   });
 
   async function onSubmit(values) {
-    const { error } = await signIn.email({
-      email: values.email,
-      password: values.password,
-    });
-
-    if (error) {
-      form.setError('root', {
-        message: error.message || 'Unable to sign in with those credentials.',
+    try {
+      const { error } = await signIn.email({
+        email: values.email,
+        password: values.password,
       });
-      return;
-    }
 
-    toast.success('Signed in.');
-    navigate(returnTo, { replace: true });
+      if (error) {
+        form.setError('root', {
+          message: getAuthErrorMessage(error, 'Invalid email or password.'),
+        });
+        return;
+      }
+
+      toast.success('Signed in.');
+      navigate(returnTo, { replace: true });
+    } catch (error) {
+      form.setError('root', {
+        message: getAuthErrorMessage(error, 'Unable to sign in right now. Please try again.'),
+      });
+    }
   }
 
   return (
@@ -61,15 +72,26 @@ export function SignInPage() {
         <CardDescription>Access your personal expense and budget workspace.</CardDescription>
       </CardHeader>
       <CardContent className="p-6 pt-4">
+        {isSessionExpired ? (
+          <div
+            role="status"
+            className="mb-4 flex items-start gap-2 rounded-sm border border-warning bg-warning-container px-3 py-2.5 text-sm text-warning"
+          >
+            <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            <span>Your session expired. Sign in again to continue.</span>
+          </div>
+        ) : null}
+
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" noValidate>
             {form.formState.errors.root ? (
-              <p
+              <div
                 role="alert"
-                className="rounded-sm border border-danger bg-danger-container px-3 py-2 text-sm text-danger"
+                className="flex items-start gap-2 rounded-sm border border-danger bg-danger-container px-3 py-2.5 text-sm text-danger"
               >
-                {form.formState.errors.root.message}
-              </p>
+                <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                <span>{form.formState.errors.root.message}</span>
+              </div>
             ) : null}
 
             <FormField
@@ -97,16 +119,45 @@ export function SignInPage() {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Password</FormLabel>
-                  <FormControl>
-                    <Input type="password" autoComplete="current-password" {...field} />
-                  </FormControl>
+                  <div className="relative">
+                    <FormControl>
+                      <Input
+                        type={showPassword ? 'text' : 'password'}
+                        autoComplete="current-password"
+                        className="pr-11"
+                        {...field}
+                      />
+                    </FormControl>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="absolute top-0 right-0 h-11 w-11 text-on-surface-muted hover:bg-transparent hover:text-on-surface"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      aria-pressed={showPassword}
+                    >
+                      {showPassword ? (
+                        <EyeOff className="size-4" aria-hidden="true" />
+                      ) : (
+                        <Eye className="size-4" aria-hidden="true" />
+                      )}
+                    </Button>
+                  </div>
                   <FormMessage />
                 </FormItem>
               )}
             />
 
             <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
-              {form.formState.isSubmitting ? 'Signing in…' : 'Sign in'}
+              {form.formState.isSubmitting ? (
+                <>
+                  <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                  <span>Signing in…</span>
+                </>
+              ) : (
+                'Sign in'
+              )}
             </Button>
           </form>
         </Form>

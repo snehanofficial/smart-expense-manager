@@ -11,7 +11,8 @@ if (typeof OriginalRequest === 'function') {
           return;
         } catch (error) {
           if (error instanceof TypeError && String(error.message).includes('AbortSignal')) {
-            const { signal: _ignored, ...rest } = init;
+            const rest = { ...init };
+            delete rest.signal;
             super(input, rest);
             return;
           }
