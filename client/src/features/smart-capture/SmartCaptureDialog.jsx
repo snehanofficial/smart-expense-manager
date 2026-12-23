@@ -31,6 +31,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { Progress } from '@/components/ui/progress';
 import {
   Table,
   TableBody,
@@ -578,7 +579,16 @@ export function SmartCaptureDialog({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <Label htmlFor="nlp-sentence">Describe or dictate your transaction</Label>
                 {speech.isListening ? (
-                  <StatusBadge variant="warning" label="Listening…" />
+                  <StatusBadge variant="warning" label="Recording…" />
+                ) : speech.isProcessing ? (
+                  <StatusBadge
+                    variant="info"
+                    label={
+                      speech.status === 'loading_model'
+                        ? 'Loading local model'
+                        : 'Transcribing locally'
+                    }
+                  />
                 ) : null}
               </div>
               <Textarea
@@ -588,10 +598,29 @@ export function SmartCaptureDialog({
                 onChange={(e) => setNlpInput(e.target.value)}
                 rows={2}
               />
-              {speech.isListening && speech.interimTranscript ? (
-                <p className="type-body-sm text-on-surface-muted" aria-live="polite">
-                  Hearing: {speech.interimTranscript}
-                </p>
+              {speech.isProcessing ? (
+                <div
+                  className="flex flex-col gap-2 rounded-sm border border-border-subtle bg-surface-sunken p-3"
+                  aria-live="polite"
+                >
+                  <div className="flex items-center justify-between gap-2 type-body-sm">
+                    <span className="text-on-surface-secondary">
+                      {speech.progressLabel || 'Transcribing locally…'}
+                    </span>
+                    <span className="tabular-nums text-on-surface">
+                      {Math.round(Math.max(0, Math.min(100, speech.progress || 0)))}%
+                    </span>
+                  </div>
+                  <Progress
+                    value={speech.progress}
+                    aria-label={speech.progressLabel || 'Local speech transcription progress'}
+                  />
+                  <div className="flex justify-end">
+                    <Button type="button" size="sm" variant="outline" onClick={speech.cancel}>
+                      Cancel
+                    </Button>
+                  </div>
+                </div>
               ) : null}
               <div className="flex flex-wrap items-center gap-2">
                 <Button type="button" variant="secondary" onClick={handleParseNlp}>
@@ -601,13 +630,13 @@ export function SmartCaptureDialog({
                   type="button"
                   variant={speech.isListening ? 'secondary' : 'outline'}
                   aria-pressed={speech.isListening}
-                  disabled={!speech.isSupported}
+                  disabled={!speech.isSupported || speech.isProcessing}
                   onClick={handleToggleVoice}
                 >
                   {speech.isListening ? (
                     <>
                       <MicOff className="size-4" aria-hidden="true" />
-                      <span>Stop recording</span>
+                      <span>Stop & transcribe</span>
                     </>
                   ) : (
                     <>

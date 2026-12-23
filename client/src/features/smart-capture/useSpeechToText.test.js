@@ -2,99 +2,102 @@ import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useSpeechToText } from './useSpeechToText';
 
-function installMockSpeechRecognition() {
-  let latestInstance = null;
+describe('useSpeechToText (local Whisper)', () => {
+  const originalMediaDevices = navigator.mediaDevices;
+  const originalMediaRecorder = window.MediaRecorder;
+  const originalWorker = window.Worker;
 
-  class MockSpeechRecognition {
-    constructor() {
-      this.listeners = new Map();
-      this.lang = '';
-      this.continuous = false;
-      this.interimResults = false;
-      this.start = vi.fn(() => this.emit('start'));
-      this.stop = vi.fn(() => this.emit('end'));
-      this.abort = vi.fn(() => this.emit('end'));
-      latestInstance = this;
-    }
-
-    addEventListener(type, fn) {
-      if (!this.listeners.has(type)) this.listeners.set(type, []);
-      this.listeners.get(type).push(fn);
-    }
-
-    emit(type, payload) {
-      for (const fn of this.listeners.get(type) ?? []) {
-        fn(payload);
-      }
-    }
-  }
-
-  window.SpeechRecognition = MockSpeechRecognition;
-  return () => latestInstance;
-}
-
-describe('useSpeechToText', () => {
   afterEach(() => {
-    delete window.SpeechRecognition;
-    delete window.webkitSpeechRecognition;
+    Object.defineProperty(navigator, 'mediaDevices', {
+      value: originalMediaDevices,
+      configurable: true,
+    });
+    window.MediaRecorder = originalMediaRecorder;
+    window.Worker = originalWorker;
   });
 
-  it('reports unsupported cleanly when browser lacks Web Speech API', () => {
+  it('reports unsupported cleanly when MediaRecorder or Worker is unavailable', async () => {
+    Object.defineProperty(navigator, 'mediaDevices', {
+      value: undefined,
+      configurable: true,
+    });
+    window.MediaRecorder = undefined;
+
     const { result } = renderHook(() => useSpeechToText());
     expect(result.current.isSupported).toBe(false);
 
-    act(() => {
-      result.current.start();
+    await act(async () => {
+      await result.current.start();
     });
+    expect(result.current.status).toBe('error');
     expect(result.current.error).toMatch(/not supported/i);
   });
 
-  it('captures interim and final transcripts and calls onFinalTranscript on end', () => {
-    const getInstance = installMockSpeechRecognition();
-    const onFinalTranscript = vi.fn();
+  it('maps microphone permission denial to a clear error', async () => {
+    const getUserMedia = vi.fn().mockRejectedValue({ name: 'NotAllowedError' });
+    Object.defineProperty(navigator, 'mediaDevices', {
+      value: { getUserMedia },
+      configurable: true,
+    });
+    window.MediaRecorder = class {};
+    window.Worker = class {};
 
-    const { result } = renderHook(() => useSpeechToText({ onFinalTranscript }));
+    const { result } = renderHook(() => useSpeechToText());
     expect(result.current.isSupported).toBe(true);
 
-    act(() => {
-      result.current.start();
+    await act(async () => {
+      await result.current.start();
+    });
+    expect(result.current.status).toBe('error');
+    expect(result.current.error).toMatch(/permission was denied/i);
+  });
+
+  it('records audio and cancels cleanly back to idle', async () => {
+    const stopTrack = vi.fn();
+    const getUserMedia = vi.fn().mockResolvedValue({
+      getTracks: () => [{ stop: stopTrack }],
+    });
+    Object.defineProperty(navigator, 'mediaDevices', {
+      value: { getUserMedia },
+      configurable: true,
+    });
+
+    class FakeMediaRecorder {
+      constructor() {
+        this.state = 'inactive';
+        this.mimeType = 'audio/webm';
+        this.listeners = new Map();
+      }
+      addEventListener(type, fn) {
+        if (!this.listeners.has(type)) this.listeners.set(type, []);
+        this.listeners.get(type).push(fn);
+      }
+      start() {
+        this.state = 'recording';
+      }
+      stop() {
+        this.state = 'inactive';
+      }
+    }
+
+    window.MediaRecorder = FakeMediaRecorder;
+    window.Worker = class {
+      addEventListener() {}
+      postMessage() {}
+      terminate() {}
+    };
+
+    const { result } = renderHook(() => useSpeechToText());
+    await act(async () => {
+      await result.current.start();
     });
     expect(result.current.isListening).toBe(true);
 
-    const instance = getInstance();
     act(() => {
-      instance.emit('result', {
-        resultIndex: 0,
-        results: [{ isFinal: false, 0: { transcript: 'Spent 250' } }],
-      });
+      result.current.cancel();
     });
-    expect(result.current.interimTranscript).toBe('Spent 250');
-
-    act(() => {
-      instance.emit('result', {
-        resultIndex: 0,
-        results: [{ isFinal: true, 0: { transcript: 'Spent 250 on lunch' } }],
-      });
-      instance.emit('end');
-    });
-
+    expect(result.current.status).toBe('idle');
     expect(result.current.isListening).toBe(false);
-    expect(onFinalTranscript).toHaveBeenCalledWith('Spent 250 on lunch');
-  });
-
-  it('maps microphone denial to a helpful plain-English error', () => {
-    const getInstance = installMockSpeechRecognition();
-    const { result } = renderHook(() => useSpeechToText());
-
-    act(() => {
-      result.current.start();
-    });
-
-    act(() => {
-      getInstance().emit('error', { error: 'not-allowed' });
-    });
-
-    expect(result.current.isListening).toBe(false);
-    expect(result.current.error).toMatch(/permission was denied/i);
+    expect(stopTrack).toHaveBeenCalledTimes(1);
   });
 });
