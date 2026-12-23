@@ -23,7 +23,7 @@ export function DashboardNotificationsSection({ notifications }) {
         <div>
           <div className="flex items-center gap-2">
             <CardTitle className="text-base font-semibold text-on-surface">Budget Alerts</CardTitle>
-            <Badge variant={unreadCount > 0 ? 'warning' : 'outline'} className="tabular-nums">
+            <Badge variant={unreadCount > 0 ? 'warning' : 'default'} className="tabular-nums">
               {unreadCount} unread
             </Badge>
           </div>
@@ -59,7 +59,7 @@ export function DashboardNotificationsSection({ notifications }) {
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5">
                     {getNotificationBadge(item.type)}
-                    <Badge variant="outline" className="text-[11px]">
+                    <Badge variant="default" className="text-[11px]">
                       {item.scope === 'CATEGORY' ? item.categoryName || 'Category' : 'Overall'}
                     </Badge>
                   </div>

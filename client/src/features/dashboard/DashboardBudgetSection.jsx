@@ -16,13 +16,13 @@ function getStatusBadge(status) {
   if (status === 'normal') {
     return <Badge variant="success">On track</Badge>;
   }
-  return <Badge variant="outline">Not set</Badge>;
+  return <Badge variant="default">Not set</Badge>;
 }
 
-function getIndicatorClass(status) {
-  if (status === 'danger') return 'bg-danger';
-  if (status === 'warning') return 'bg-warning';
-  return 'bg-primary';
+function getProgressStatus(status) {
+  if (status === 'danger') return 'over';
+  if (status === 'warning') return 'warning';
+  return 'normal';
 }
 
 export function DashboardBudgetSection({ budget, currency }) {
@@ -92,7 +92,7 @@ export function DashboardBudgetSection({ budget, currency }) {
 
             <Progress
               value={Number(budget.utilizationPercent ?? 0)}
-              indicatorClassName={getIndicatorClass(budget.status)}
+              status={getProgressStatus(budget.status)}
               aria-label={`Overall budget utilization ${budget.utilizationPercent ?? 0}%`}
             />
 
@@ -138,7 +138,7 @@ export function DashboardBudgetSection({ budget, currency }) {
                     </div>
                     <Progress
                       value={Number(cat.utilizationPercent ?? 0)}
-                      indicatorClassName={getIndicatorClass(cat.status)}
+                      status={getProgressStatus(cat.status)}
                       aria-label={`${cat.categoryName} budget utilization ${cat.utilizationPercent}%`}
                     />
                     <div className="flex items-center justify-between text-xs text-on-surface-muted tabular-nums">

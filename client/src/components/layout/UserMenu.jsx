@@ -1,4 +1,5 @@
-import { LogOut, Settings } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
+import { ChevronDown, LogOut, Settings } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -24,6 +25,7 @@ function getInitials(name = '', email = '') {
 
 export function UserMenu() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { data: session } = useSession();
   const user = session?.user;
   const initials = getInitials(user?.name, user?.email);
@@ -31,6 +33,7 @@ export function UserMenu() {
   async function handleSignOut() {
     try {
       await signOut();
+      queryClient.clear();
       toast.success('Signed out.');
       navigate('/auth/sign-in', { replace: true });
     } catch {
@@ -43,24 +46,28 @@ export function UserMenu() {
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
-          className="h-10 gap-2 rounded-full px-1.5 hover:bg-surface-hover"
+          className="h-10 gap-2.5 rounded-sm border border-border-subtle bg-surface px-2 hover:border-border-default hover:bg-surface-hover pointer-coarse:min-h-11"
           aria-label="Open account menu"
         >
           <Avatar className="size-8">
             <AvatarFallback>{initials}</AvatarFallback>
           </Avatar>
-          <span className="hidden max-w-[140px] truncate text-sm font-medium text-on-surface md:inline">
+          <span className="hidden max-w-[140px] truncate type-label-md text-on-surface md:inline">
             {user?.name || 'Account'}
           </span>
+          <ChevronDown
+            className="hidden size-4 shrink-0 text-on-surface-muted md:block"
+            aria-hidden="true"
+          />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuLabel className="space-y-0.5">
-          <div className="truncate text-sm font-semibold text-on-surface">
-            {user?.name || 'Signed in'}
-          </div>
+          <div className="truncate type-label-lg text-on-surface">{user?.name || 'Signed in'}</div>
           {user?.email ? (
-            <div className="truncate text-xs font-normal text-on-surface-muted">{user.email}</div>
+            <div className="truncate type-body-sm font-normal text-on-surface-muted">
+              {user.email}
+            </div>
           ) : null}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />

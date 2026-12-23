@@ -16,7 +16,13 @@ export function createPrismaBudgetSnapshotReader(prismaClient) {
       const fromDate = parseDateOnlyUtc(from);
       const toDate = parseDateOnlyUtc(to);
 
-      const [monthlyBudget, expenseGroups] = await Promise.all([
+      const [user, monthlyBudget, expenseGroups] = await Promise.all([
+        prismaClient.user?.findUnique
+          ? prismaClient.user.findUnique({
+              where: { id: userId },
+              select: { currency: true },
+            })
+          : Promise.resolve(null),
         prismaClient.monthlyBudget.findUnique({
           where: {
             userId_month: {
@@ -71,7 +77,7 @@ export function createPrismaBudgetSnapshotReader(prismaClient) {
 
       return {
         month,
-        currency: DEFAULT_CURRENCY,
+        currency: user?.currency ?? DEFAULT_CURRENCY,
         overallLimit: monthlyBudget
           ? formatPaiseToMoney(parseMoneyToPaise(monthlyBudget.amount))
           : null,

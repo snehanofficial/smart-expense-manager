@@ -65,7 +65,7 @@ export function DashboardRecentTransactions({ transactions, currency }) {
                         <p className="truncate text-sm font-medium text-on-surface">
                           {tx.description || tx.categoryName}
                         </p>
-                        <Badge variant="outline" className="text-[11px]">
+                        <Badge variant="default" className="text-[11px]">
                           {tx.categoryName}
                         </Badge>
                       </div>

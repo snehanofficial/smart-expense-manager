@@ -5,6 +5,7 @@ function Toaster(props) {
     <Sonner
       theme="dark"
       position="bottom-right"
+      duration={4000}
       toastOptions={{
         classNames: {
           toast:

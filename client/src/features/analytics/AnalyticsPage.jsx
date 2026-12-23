@@ -120,7 +120,7 @@ export function AnalyticsPage() {
       {data ? (
         <div className="flex flex-wrap items-center gap-2 text-xs text-on-surface-secondary">
           <Badge
-            variant="outline"
+            variant="default"
             className="gap-1.5 border-border-default bg-surface text-on-surface"
           >
             <Calendar className="size-3.5 text-primary" aria-hidden="true" />
@@ -129,13 +129,13 @@ export function AnalyticsPage() {
             </span>
           </Badge>
           <Badge
-            variant="outline"
+            variant="default"
             className="border-border-subtle bg-surface-sunken text-on-surface-muted"
           >
             Currency: {data.currency}
           </Badge>
           <Badge
-            variant="outline"
+            variant="default"
             className="border-border-subtle bg-surface-sunken text-on-surface-muted"
           >
             Timezone: {data.timezone}

@@ -35,7 +35,7 @@ const TableRow = React.forwardRef(({ className, ...props }, ref) => (
   <tr
     ref={ref}
     className={cn(
-      'h-14 border-b border-border-subtle transition-colors duration-120 ease-out hover:bg-surface-hover data-[state=selected]:bg-surface-selected',
+      'h-14 border-b border-border-subtle transition-colors duration-[var(--motion-state-change-duration)] ease-out hover:bg-surface-hover data-[disabled=true]:pointer-events-none data-[disabled=true]:text-on-surface-disabled data-[state=selected]:bg-surface-selected',
       className
     )}
     {...props}
@@ -47,7 +47,7 @@ const TableHead = React.forwardRef(({ className, ...props }, ref) => (
   <th
     ref={ref}
     className={cn(
-      'h-10 px-3 text-left align-middle text-[11px] font-medium text-on-surface-muted [&:has([role=checkbox])]:pr-0',
+      'h-10 px-3 text-left align-middle type-label-sm text-on-surface-muted [&:has([role=checkbox])]:pr-0',
       className
     )}
     {...props}

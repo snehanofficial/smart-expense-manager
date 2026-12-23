@@ -84,7 +84,7 @@ export function NotificationsPage() {
         actions={
           <div className="flex flex-wrap items-center gap-3">
             <Badge
-              variant={meta.unreadCount > 0 ? 'warning' : 'outline'}
+              variant={meta.unreadCount > 0 ? 'warning' : 'default'}
               className="h-9 gap-1.5 px-3 text-xs"
             >
               <Bell className="size-3.5" aria-hidden="true" />
@@ -184,14 +184,14 @@ export function NotificationsPage() {
                           </Badge>
 
                           <Badge
-                            variant="outline"
+                            variant="default"
                             className="border-border-default bg-surface-sunken text-on-surface-secondary"
                           >
                             {scopeLabel}
                           </Badge>
 
                           <Badge
-                            variant="outline"
+                            variant="default"
                             className="tabular-nums border-border-subtle bg-surface-sunken text-on-surface-muted"
                           >
                             {item.budgetPeriod}

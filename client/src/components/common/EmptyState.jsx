@@ -9,9 +9,9 @@ export function EmptyState({ title, description, action, className }) {
       )}
     >
       <div className="space-y-1">
-        <h3 className="text-base font-semibold text-on-surface">{title}</h3>
+        <h3 className="type-headline-sm text-on-surface">{title}</h3>
         {description ? (
-          <p className="max-w-xl text-sm text-on-surface-secondary">{description}</p>
+          <p className="max-w-xl type-body-md text-on-surface-secondary">{description}</p>
         ) : null}
       </div>
       {action ? <div className="pt-1">{action}</div> : null}
