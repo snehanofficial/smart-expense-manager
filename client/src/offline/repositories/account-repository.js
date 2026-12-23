@@ -1,5 +1,11 @@
 import { getOfflineDb, STORES } from '../db';
 import { emitOfflineEvent } from '../events';
+import {
+  enqueueOutboxOperation,
+  ENTITY_TYPES,
+  OPERATION_TYPES,
+  OUTBOX_STATUS,
+} from '../outbox';
 import { recordStorageWarning } from '../storage';
 
 const LAST_USER_KEY = 'ledgerline:last-user-id';
@@ -66,6 +72,60 @@ export async function getCachedAccount(userId) {
   } catch {
     return null;
   }
+}
+
+/**
+ * Updates cached account preferences locally and queues an ACCOUNT UPSERT
+ * outbox operation so edits work offline without blocking on the server.
+ */
+export async function updateAccountPreferencesLocal(userId, patch) {
+  if (!userId) return null;
+  const db = await getOfflineDb();
+  const existing = (await db.get(STORES.ACCOUNTS, userId)) ?? {
+    userId,
+    id: userId,
+    currency: 'INR',
+    timezone: 'Asia/Kolkata',
+    emailNotificationsEnabled: true,
+    offlineEnabled: true,
+  };
+
+  const allowedPatch = {};
+  if (patch.name !== undefined) allowedPatch.name = patch.name;
+  if (patch.currency !== undefined) allowedPatch.currency = patch.currency;
+  if (patch.timezone !== undefined) allowedPatch.timezone = patch.timezone;
+  if (patch.emailNotificationsEnabled !== undefined) {
+    allowedPatch.emailNotificationsEnabled = Boolean(patch.emailNotificationsEnabled);
+  }
+
+  const updated = {
+    ...existing,
+    ...allowedPatch,
+    userId,
+    syncStatus: OUTBOX_STATUS.PENDING,
+    updatedAt: new Date().toISOString(),
+  };
+
+  try {
+    const tx = db.transaction([STORES.ACCOUNTS, STORES.OUTBOX], 'readwrite');
+    await tx.objectStore(STORES.ACCOUNTS).put(updated);
+    await enqueueOutboxOperation({
+      tx,
+      userId,
+      entityType: ENTITY_TYPES.ACCOUNT,
+      entityId: userId,
+      operation: OPERATION_TYPES.UPSERT,
+      payload: allowedPatch,
+    });
+    await tx.done;
+  } catch (error) {
+    await recordStorageWarning(userId, error);
+    throw error;
+  }
+
+  emitOfflineEvent('account-updated', { userId });
+  emitOfflineEvent('outbox-changed', { userId });
+  return updated;
 }
 
 export async function clearLastAuthorizedUser() {

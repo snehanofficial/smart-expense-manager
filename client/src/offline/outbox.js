@@ -9,11 +9,14 @@ export const OUTBOX_STATUS = {
 };
 
 export const ENTITY_TYPES = {
+  ACCOUNT: 'account',
   EXPENSE: 'expense',
   INCOME: 'income',
   MONTHLY_BUDGET: 'monthlyBudget',
   CATEGORY_BUDGET: 'categoryBudget',
   NOTIFICATION: 'notification',
+  SAVINGS_GOAL: 'savingsGoal',
+  SAVINGS_CONTRIBUTION: 'savingsContribution',
 };
 
 export const OPERATION_TYPES = {

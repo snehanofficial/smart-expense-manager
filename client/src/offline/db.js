@@ -1,7 +1,7 @@
 import { openDB } from 'idb';
 
 export const OFFLINE_DB_NAME = 'ledgerline-offline-db';
-export const OFFLINE_DB_VERSION = 1;
+export const OFFLINE_DB_VERSION = 2;
 
 export const STORES = {
   ACCOUNTS: 'accounts',
@@ -12,6 +12,7 @@ export const STORES = {
   CATEGORY_BUDGETS: 'categoryBudgets',
   NOTIFICATIONS: 'notifications',
   SAVINGS_GOALS: 'savingsGoals',
+  SAVINGS_CONTRIBUTIONS: 'savingsContributions',
   SYNC_META: 'syncMeta',
   OUTBOX: 'outbox',
   CONFLICTS: 'conflicts',
@@ -73,6 +74,14 @@ function createSchema(db) {
     const store = db.createObjectStore(STORES.SAVINGS_GOALS, { keyPath: ['userId', 'id'] });
     store.createIndex('byUser', 'userId');
     store.createIndex('byUserStatus', ['userId', 'status']);
+  }
+
+  if (!db.objectStoreNames.contains(STORES.SAVINGS_CONTRIBUTIONS)) {
+    const store = db.createObjectStore(STORES.SAVINGS_CONTRIBUTIONS, {
+      keyPath: ['userId', 'id'],
+    });
+    store.createIndex('byUser', 'userId');
+    store.createIndex('byUserGoal', ['userId', 'savingsGoalId']);
   }
 
   if (!db.objectStoreNames.contains(STORES.SYNC_META)) {

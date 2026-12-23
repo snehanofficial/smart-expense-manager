@@ -33,6 +33,21 @@ import {
   listNotificationsLocal,
 } from './repositories/notifications-repository';
 import {
+  getCachedAccount,
+  saveCachedAccount,
+  updateAccountPreferencesLocal,
+} from './repositories/account-repository';
+import {
+  addSavingsContributionLocal,
+  createSavingsGoalLocal,
+  deleteSavingsContributionLocal,
+  getSavingsGoalByIdLocal,
+  listSavingsContributionsLocal,
+  listSavingsGoalsLocal,
+  reconcileSavingsGoalsFromServer,
+  updateSavingsGoalStatusLocal,
+} from './repositories/savings-goals-repository';
+import {
   createTransactionLocal,
   deleteTransactionLocal,
   exportTransactionsToCsv,
@@ -249,5 +264,67 @@ describe('Local repositories & account isolation', () => {
     await resolveConflict({ userId, conflictId: conflict.conflictId, choice: 'keep_server' });
     expect(await listOpenConflicts(userId)).toHaveLength(0);
     expect(await listOutboxOperations(userId)).toHaveLength(0);
+  });
+
+  it('stores account preference updates locally in outbox', async () => {
+    const userId = 'user-prefs';
+    await saveCachedAccount({
+      id: userId,
+      name: 'Initial',
+      email: 'test@example.com',
+      currency: 'INR',
+      timezone: 'Asia/Kolkata',
+    });
+
+    await updateAccountPreferencesLocal(userId, { name: 'Updated Name', currency: 'USD' });
+    const cached = await getCachedAccount(userId);
+    expect(cached.name).toBe('Updated Name');
+    expect(cached.currency).toBe('USD');
+    expect(cached.syncStatus).toBe(OUTBOX_STATUS.PENDING);
+
+    const ops = await listOutboxOperations(userId);
+    expect(ops).toHaveLength(1);
+    expect(ops[0].entityType).toBe(ENTITY_TYPES.ACCOUNT);
+    expect(ops[0].operation).toBe(OPERATION_TYPES.UPSERT);
+  });
+
+  it('manages savings goals and contributions offline via outbox with BigInt progress', async () => {
+    const userId = 'user-goals';
+    const goal = await createSavingsGoalLocal(userId, {
+      name: 'Laptop Fund',
+      description: 'Save for laptop',
+      category: 'ELECTRONICS',
+      targetAmount: '1000.00',
+      startDate: '2026-12-01',
+      targetDate: '2027-06-01',
+    });
+
+    const contrib = await addSavingsContributionLocal(userId, goal.id, {
+      amount: '250.00',
+      contributionDate: '2026-12-05',
+      note: 'First deposit',
+    });
+
+    const detail = await getSavingsGoalByIdLocal(userId, goal.id);
+    expect(detail.savedAmount).toBe('250.00');
+    expect(detail.remainingAmount).toBe('750.00');
+    expect(detail.progressPercent).toBe('25.00');
+    expect(detail.status).toBe('IN_PROGRESS');
+
+    await updateSavingsGoalStatusLocal(userId, goal.id, 'PAUSE');
+    expect((await getSavingsGoalByIdLocal(userId, goal.id)).status).toBe('PAUSED');
+
+    // Reconcile must not overwrite goal with pending outbox op.
+    await reconcileSavingsGoalsFromServer(userId, [
+      { ...goal, name: 'Stale Server Name', updatedAt: '2026-12-01T00:00:00.000Z' },
+    ]);
+    const list = await listSavingsGoalsLocal(userId);
+    expect(list.items[0].name).toBe('Laptop Fund');
+
+    const contribs = await listSavingsContributionsLocal(userId, goal.id);
+    expect(contribs.items).toHaveLength(1);
+
+    await deleteSavingsContributionLocal(userId, goal.id, contrib.id);
+    expect((await listSavingsContributionsLocal(userId, goal.id)).items).toHaveLength(0);
   });
 });

@@ -13,7 +13,7 @@ import {
 } from './outbox';
 import {
   getSyncMeta,
-  saveCachedSavingsGoals,
+  saveCachedAccount,
   updateSyncMeta,
 } from './repositories/account-repository';
 import { reconcileBudgetSummaryFromServer } from './repositories/budgets-repository';
@@ -22,6 +22,7 @@ import {
   evaluateLocalBudgetAlerts,
   reconcileNotificationsFromServer,
 } from './repositories/notifications-repository';
+import { reconcileSavingsGoalsFromServer } from './repositories/savings-goals-repository';
 import {
   reconcileTransactionsFromServer,
   saveCategoriesLocal,
@@ -165,7 +166,6 @@ async function executeOutboxOperation(userId, op) {
     }
 
     if (op.operation === OPERATION_TYPES.UPDATE) {
-      // Conflict check against latest server updatedAt before mutating.
       if (op.baseUpdatedAt) {
         try {
           const check = await apiClient.get(`${basePath}/${op.entityId}`);
@@ -299,6 +299,194 @@ async function executeOutboxOperation(userId, op) {
     return { ok: true };
   }
 
+  if (op.entityType === ENTITY_TYPES.ACCOUNT) {
+    const res = await apiClient.patch('/account', op.payload, getIdempotencyHeaders(op));
+    if (res.data?.data) {
+      await saveCachedAccount(res.data.data);
+    }
+    await db.delete(STORES.OUTBOX, op.operationId);
+    emitOfflineEvent('account-updated', { userId });
+    return { ok: true };
+  }
+
+  if (op.entityType === ENTITY_TYPES.SAVINGS_GOAL) {
+    const isStatusOp = String(op.entityId).endsWith(':status');
+    if (isStatusOp) {
+      const goalId = op.payload?.id ?? String(op.entityId).split(':')[0];
+      const res = await apiClient.patch(
+        `/savings-goals/${goalId}/status`,
+        { action: op.payload?.action },
+        getIdempotencyHeaders(op)
+      );
+      if (res.data?.data) {
+        await markEntitySynced(userId, STORES.SAVINGS_GOALS, goalId, res.data.data);
+      }
+      await db.delete(STORES.OUTBOX, op.operationId);
+      return { ok: true };
+    }
+
+    if (op.operation === OPERATION_TYPES.CREATE) {
+      const res = await apiClient.post('/savings-goals', op.payload, getIdempotencyHeaders(op));
+      const created = res.data?.data;
+      const tx = db.transaction(
+        [STORES.SAVINGS_GOALS, STORES.SAVINGS_CONTRIBUTIONS, STORES.OUTBOX],
+        'readwrite'
+      );
+      await tx.objectStore(STORES.SAVINGS_GOALS).delete([userId, op.entityId]);
+      if (created?.id) {
+        await tx.objectStore(STORES.SAVINGS_GOALS).put({
+          ...created,
+          userId,
+          serverUpdatedAt: created.updatedAt ?? null,
+          syncStatus: 'synced',
+          localOnly: false,
+          deletedLocally: false,
+        });
+        const outboxStore = tx.objectStore(STORES.OUTBOX);
+        const queued = await outboxStore.index('byUser').getAll(userId);
+        for (const q of queued) {
+          if (
+            q.entityType === ENTITY_TYPES.SAVINGS_CONTRIBUTION &&
+            q.payload?.goalId === op.entityId
+          ) {
+            await outboxStore.put({
+              ...q,
+              payload: { ...q.payload, goalId: created.id },
+            });
+          } else if (
+            q.entityType === ENTITY_TYPES.SAVINGS_GOAL &&
+            String(q.entityId) === `${op.entityId}:status`
+          ) {
+            await outboxStore.put({
+              ...q,
+              entityId: `${created.id}:status`,
+              payload: { ...q.payload, id: created.id },
+            });
+          }
+        }
+        const localContribs = await tx
+          .objectStore(STORES.SAVINGS_CONTRIBUTIONS)
+          .index('byUserGoal')
+          .getAll([userId, op.entityId]);
+        for (const c of localContribs) {
+          await tx.objectStore(STORES.SAVINGS_CONTRIBUTIONS).put({
+            ...c,
+            savingsGoalId: created.id,
+          });
+        }
+      }
+      await tx.objectStore(STORES.OUTBOX).delete(op.operationId);
+      await tx.done;
+      emitOfflineEvent('data-changed', { userId, store: STORES.SAVINGS_GOALS });
+      return { ok: true };
+    }
+
+    if (op.operation === OPERATION_TYPES.UPDATE) {
+      const res = await apiClient.patch(
+        `/savings-goals/${op.entityId}`,
+        op.payload,
+        getIdempotencyHeaders(op)
+      );
+      if (res.data?.data) {
+        await markEntitySynced(userId, STORES.SAVINGS_GOALS, op.entityId, res.data.data);
+      }
+      await db.delete(STORES.OUTBOX, op.operationId);
+      return { ok: true };
+    }
+
+    if (op.operation === OPERATION_TYPES.DELETE) {
+      try {
+        await apiClient.delete(`/savings-goals/${op.entityId}`, getIdempotencyHeaders(op));
+      } catch (err) {
+        if (err?.status !== 404) throw err;
+      }
+      const tx = db.transaction([STORES.SAVINGS_GOALS, STORES.OUTBOX], 'readwrite');
+      await tx.objectStore(STORES.SAVINGS_GOALS).delete([userId, op.entityId]);
+      await tx.objectStore(STORES.OUTBOX).delete(op.operationId);
+      await tx.done;
+      emitOfflineEvent('data-changed', { userId, store: STORES.SAVINGS_GOALS });
+      return { ok: true };
+    }
+  }
+
+  if (op.entityType === ENTITY_TYPES.SAVINGS_CONTRIBUTION) {
+    const { goalId, ...body } = op.payload ?? {};
+    if (op.operation === OPERATION_TYPES.CREATE) {
+      const res = await apiClient.post(
+        `/savings-goals/${goalId}/contributions`,
+        body,
+        getIdempotencyHeaders(op)
+      );
+      const created = res.data?.data;
+      const tx = db.transaction([STORES.SAVINGS_CONTRIBUTIONS, STORES.OUTBOX], 'readwrite');
+      await tx.objectStore(STORES.SAVINGS_CONTRIBUTIONS).delete([userId, op.entityId]);
+      if (created?.id) {
+        await tx.objectStore(STORES.SAVINGS_CONTRIBUTIONS).put({
+          ...created,
+          userId,
+          savingsGoalId: goalId,
+          syncStatus: 'synced',
+          localOnly: false,
+          deletedLocally: false,
+        });
+      }
+      await tx.objectStore(STORES.OUTBOX).delete(op.operationId);
+      await tx.done;
+      emitOfflineEvent('data-changed', {
+        userId,
+        store: STORES.SAVINGS_CONTRIBUTIONS,
+        entityId: goalId,
+      });
+      return { ok: true };
+    }
+
+    if (op.operation === OPERATION_TYPES.UPDATE) {
+      const res = await apiClient.patch(
+        `/savings-goals/${goalId}/contributions/${op.entityId}`,
+        body,
+        getIdempotencyHeaders(op)
+      );
+      if (res.data?.data) {
+        await db.put(STORES.SAVINGS_CONTRIBUTIONS, {
+          ...res.data.data,
+          userId,
+          savingsGoalId: goalId,
+          syncStatus: 'synced',
+          localOnly: false,
+          deletedLocally: false,
+        });
+      }
+      await db.delete(STORES.OUTBOX, op.operationId);
+      emitOfflineEvent('data-changed', {
+        userId,
+        store: STORES.SAVINGS_CONTRIBUTIONS,
+        entityId: goalId,
+      });
+      return { ok: true };
+    }
+
+    if (op.operation === OPERATION_TYPES.DELETE) {
+      try {
+        await apiClient.delete(
+          `/savings-goals/${goalId}/contributions/${op.entityId}`,
+          getIdempotencyHeaders(op)
+        );
+      } catch (err) {
+        if (err?.status !== 404) throw err;
+      }
+      const tx = db.transaction([STORES.SAVINGS_CONTRIBUTIONS, STORES.OUTBOX], 'readwrite');
+      await tx.objectStore(STORES.SAVINGS_CONTRIBUTIONS).delete([userId, op.entityId]);
+      await tx.objectStore(STORES.OUTBOX).delete(op.operationId);
+      await tx.done;
+      emitOfflineEvent('data-changed', {
+        userId,
+        store: STORES.SAVINGS_CONTRIBUTIONS,
+        entityId: goalId,
+      });
+      return { ok: true };
+    }
+  }
+
   await db.delete(STORES.OUTBOX, op.operationId);
   return { ok: true };
 }
@@ -397,7 +585,6 @@ export async function pushOutbox(userId) {
       emitOfflineEvent('outbox-changed', { userId });
 
       if (status === 0) {
-        // Offline mid-sync: stop pounding the network for remaining ops.
         break;
       }
     }
@@ -435,10 +622,9 @@ export async function pullServerData(userId, { windowMonths = DEFAULT_WINDOW_MON
   await reconcileNotificationsFromServer(userId, notificationsRes.data?.data ?? []);
 
   if (goalsRes?.data?.data) {
-    await saveCachedSavingsGoals(userId, goalsRes.data.data);
+    await reconcileSavingsGoalsFromServer(userId, goalsRes.data.data, { pruneDeleted: true });
   }
 
-  // Pull budgets for each month in the window sequentially to avoid request spikes.
   for (const month of months) {
     try {
       const budgetRes = await apiClient.get('/budgets', { params: { month } });
@@ -488,7 +674,6 @@ export async function runSyncCycle(userId, options = {}) {
     const windowMonths = options.windowMonths ?? existingMeta?.windowMonths ?? DEFAULT_WINDOW_MONTHS;
     const pullMeta = await pullServerData(userId, { windowMonths });
 
-    // Evaluate local budget alerts for current month without duplicating.
     await evaluateLocalBudgetAlerts(userId, getCurrentMonthKey(), options.currency, options.timezone);
 
     emitOfflineEvent('sync-completed', { userId, pushResult, syncMeta: pullMeta });

@@ -110,7 +110,11 @@ export function SettingsPage() {
   async function onSubmit(values) {
     try {
       await updatePreferences.mutateAsync(values);
-      toast.success('Account preferences saved.');
+      toast.success(
+        isOnline
+          ? 'Account preferences saved.'
+          : 'Preferences saved on this device. Will sync when online.'
+      );
     } catch (error) {
       form.setError('root', {
         message: error?.message || 'Could not save account preferences. Please try again.',
