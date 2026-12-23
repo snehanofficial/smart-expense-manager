@@ -4,17 +4,21 @@ export function EmptyState({ title, description, action, className }) {
   return (
     <div
       className={cn(
-        'flex flex-col items-start gap-3 rounded-lg border border-border-subtle bg-surface p-6 text-left',
+        'flex flex-col items-center justify-center gap-3 rounded-lg border border-border-subtle bg-surface px-6 py-10 text-center',
         className
       )}
     >
-      <div className="space-y-1">
-        <h3 className="type-headline-sm text-on-surface">{title}</h3>
+      <div className="flex flex-col items-center gap-1.5">
+        <h3 className="text-balance type-headline-sm text-on-surface">{title}</h3>
         {description ? (
-          <p className="max-w-xl type-body-md text-on-surface-secondary">{description}</p>
+          <p className="max-w-md text-pretty type-body-md text-on-surface-secondary">
+            {description}
+          </p>
         ) : null}
       </div>
-      {action ? <div className="pt-1">{action}</div> : null}
+      {action ? (
+        <div className="flex flex-wrap items-center justify-center gap-2 pt-2">{action}</div>
+      ) : null}
     </div>
   );
 }

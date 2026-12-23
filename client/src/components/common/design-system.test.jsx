@@ -4,6 +4,7 @@ import { ReceiptText } from 'lucide-react';
 import { describe, expect, it, vi } from 'vitest';
 import { BudgetCard, getBudgetStatus } from '@/components/common/BudgetCard';
 import { DatePicker } from '@/components/common/DatePicker';
+import { EmptyState } from '@/components/common/EmptyState';
 import { FilterChip } from '@/components/common/FilterChip';
 import { InlineAlert } from '@/components/common/InlineAlert';
 import { Pagination } from '@/components/common/Pagination';
@@ -144,5 +145,35 @@ describe('Ledgerline design system components', () => {
     expect(formatMoneyString('999999999999.99', 'INR')).toBe('₹9,99,99,99,99,999.99');
     expect(shiftMonthKey('2026-01', -1)).toBe('2025-12');
     expect(shiftMonthKey('2026-12', 1)).toBe('2027-01');
+  });
+
+  it('supports month mode in DatePicker and centers EmptyState content', async () => {
+    const user = userEvent.setup();
+    const onMonthChange = vi.fn();
+
+    const { container } = render(
+      <div>
+        <DatePicker
+          mode="month"
+          value={new Date(2026, 11, 1)}
+          onChange={onMonthChange}
+          ariaLabel="Select month"
+        />
+        <EmptyState title="Nothing here yet" description="Add your first item." />
+      </div>
+    );
+
+    const monthTrigger = screen.getByRole('button', { name: 'Select month' });
+    expect(monthTrigger).toHaveTextContent('December 2026');
+
+    await user.click(monthTrigger);
+    expect(screen.getByRole('grid', { name: '2026 months' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'March 2026' }));
+    expect(onMonthChange).toHaveBeenCalledTimes(1);
+    expect(onMonthChange.mock.calls[0][0].getFullYear()).toBe(2026);
+    expect(onMonthChange.mock.calls[0][0].getMonth()).toBe(2);
+
+    const emptyBox = container.querySelector('.text-center.items-center');
+    expect(emptyBox).toBeInTheDocument();
   });
 });

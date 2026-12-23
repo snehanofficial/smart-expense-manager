@@ -249,7 +249,7 @@ export function TransactionsPageView({ kind = 'expense' }) {
                 : 'Add your first expense to start tracking your spending history.'
             }
             action={
-              <Button type="button" onClick={openCreateDialog}>
+              <Button type="button" variant="secondary" onClick={openCreateDialog}>
                 <Plus className="size-4" aria-hidden="true" />
                 {addLabel}
               </Button>

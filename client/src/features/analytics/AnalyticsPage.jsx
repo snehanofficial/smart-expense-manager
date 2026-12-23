@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Calendar } from 'lucide-react';
+import { DatePicker } from '@/components/common/DatePicker';
 import { EmptyState } from '@/components/common/EmptyState';
 import { ErrorState } from '@/components/common/ErrorState';
 import { LoadingState } from '@/components/common/LoadingState';
@@ -8,9 +9,8 @@ import { PageHeader } from '@/components/common/PageHeader';
 import { PeriodNavigator } from '@/components/common/PeriodNavigator';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { dateOnlyToLocalDate, dateToDateOnly } from '@/lib/format';
 import { AnalyticsCharts } from './AnalyticsCharts';
 import { AnalyticsSummaryCards } from './AnalyticsSummaryCards';
 import { CategoryBreakdownTable } from './CategoryBreakdownTable';
@@ -64,35 +64,27 @@ export function AnalyticsPage() {
               onNext={() => handleStepPeriod(1)}
             >
               {period === 'monthly' ? (
-                <>
-                  <Label htmlFor="analytics-month-picker" className="sr-only">
-                    Select month
-                  </Label>
-                  <Input
-                    id="analytics-month-picker"
-                    type="month"
-                    value={month}
-                    onChange={(event) => {
-                      if (event.target.value) setMonth(event.target.value);
-                    }}
-                    className="h-9 w-[156px] border-0 bg-transparent px-2 text-center tabular-nums focus-visible:outline-offset-[-2px]"
-                  />
-                </>
+                <DatePicker
+                  mode="month"
+                  value={dateOnlyToLocalDate(`${month}-01`)}
+                  onChange={(date) => {
+                    const key = dateToDateOnly(date).slice(0, 7);
+                    if (key) setMonth(key);
+                  }}
+                  ariaLabel="Select month"
+                  className="h-9 min-w-[152px] justify-center border-0 bg-transparent px-2 text-on-surface hover:bg-surface-hover focus-visible:outline-offset-[-2px]"
+                />
               ) : (
-                <>
-                  <Label htmlFor="analytics-week-picker" className="sr-only">
-                    Select week date
-                  </Label>
-                  <Input
-                    id="analytics-week-picker"
-                    type="date"
-                    value={weekStart}
-                    onChange={(event) => {
-                      if (event.target.value) setWeekStart(event.target.value);
-                    }}
-                    className="h-9 w-[156px] border-0 bg-transparent px-2 text-center tabular-nums focus-visible:outline-offset-[-2px]"
-                  />
-                </>
+                <DatePicker
+                  mode="date"
+                  value={dateOnlyToLocalDate(weekStart)}
+                  onChange={(date) => {
+                    const value = dateToDateOnly(date);
+                    if (value) setWeekStart(value);
+                  }}
+                  ariaLabel="Select week date"
+                  className="h-9 min-w-[152px] justify-center border-0 bg-transparent px-2 text-on-surface hover:bg-surface-hover focus-visible:outline-offset-[-2px]"
+                />
               )}
             </PeriodNavigator>
           </div>

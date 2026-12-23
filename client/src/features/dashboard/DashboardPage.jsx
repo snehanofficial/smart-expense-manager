@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Calendar, Plus } from 'lucide-react';
+import { DatePicker } from '@/components/common/DatePicker';
 import { EmptyState } from '@/components/common/EmptyState';
 import { ErrorState } from '@/components/common/ErrorState';
 import { InlineAlert } from '@/components/common/InlineAlert';
@@ -10,9 +11,8 @@ import { PageHeader } from '@/components/common/PageHeader';
 import { PeriodNavigator } from '@/components/common/PeriodNavigator';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { getDefaultMonthKey, shiftMonthKey } from '@/features/analytics/analytics.formatters';
+import { dateOnlyToLocalDate, dateToDateOnly } from '@/lib/format';
 import { DashboardBudgetSection } from './DashboardBudgetSection';
 import { DashboardCategoryChart } from './DashboardCategoryChart';
 import { DashboardNotificationsSection } from './DashboardNotificationsSection';
@@ -45,17 +45,15 @@ export function DashboardPage() {
               onPrevious={() => setMonth((current) => shiftMonthKey(current, -1))}
               onNext={() => setMonth((current) => shiftMonthKey(current, 1))}
             >
-              <Label htmlFor="dashboard-month-picker" className="sr-only">
-                Select month
-              </Label>
-              <Input
-                id="dashboard-month-picker"
-                type="month"
-                value={month}
-                onChange={(event) => {
-                  if (event.target.value) setMonth(event.target.value);
+              <DatePicker
+                mode="month"
+                value={dateOnlyToLocalDate(`${month}-01`)}
+                onChange={(date) => {
+                  const key = dateToDateOnly(date).slice(0, 7);
+                  if (key) setMonth(key);
                 }}
-                className="h-9 w-[156px] border-0 bg-transparent px-2 text-center tabular-nums focus-visible:outline-offset-[-2px]"
+                ariaLabel="Select month"
+                className="h-9 min-w-[152px] justify-center border-0 bg-transparent px-2 text-on-surface hover:bg-surface-hover focus-visible:outline-offset-[-2px]"
               />
             </PeriodNavigator>
 
@@ -123,8 +121,8 @@ export function DashboardPage() {
               title="No transactions recorded for this month"
               description="Record your first expense or income, or configure a monthly budget to track your spending health."
               action={
-                <div className="flex flex-wrap items-center gap-2">
-                  <Button asChild size="sm">
+                <>
+                  <Button asChild size="sm" variant="secondary">
                     <Link to="/expenses">Add expense</Link>
                   </Button>
                   <Button asChild size="sm" variant="outline">
@@ -133,7 +131,7 @@ export function DashboardPage() {
                   <Button asChild size="sm" variant="outline">
                     <Link to="/budgets">Set budget</Link>
                   </Button>
-                </div>
+                </>
               }
             />
           ) : null}

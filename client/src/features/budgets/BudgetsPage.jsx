@@ -3,6 +3,7 @@ import { Loader2, Pencil, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { BudgetCard, getBudgetStatus } from '@/components/common/BudgetCard';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
+import { DatePicker } from '@/components/common/DatePicker';
 import { EmptyState } from '@/components/common/EmptyState';
 import { ErrorState } from '@/components/common/ErrorState';
 import { InlineAlert } from '@/components/common/InlineAlert';
@@ -17,6 +18,7 @@ import { Progress } from '@/components/ui/progress';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatMoneyString, useCategories } from '@/features/transactions';
 import { useSession } from '@/lib/auth-client';
+import { dateOnlyToLocalDate, dateToDateOnly } from '@/lib/format';
 import { CategoryBudgetDialog } from './CategoryBudgetDialog';
 import { MonthlyBudgetDialog } from './MonthlyBudgetDialog';
 import {
@@ -139,10 +141,20 @@ export function BudgetsPage() {
               ariaLabel="Select budget month"
               previousLabel="Previous month"
               nextLabel="Next month"
-              label={formatMonthLabel(selectedMonth)}
               onPrevious={() => setSelectedMonth((prev) => shiftMonthKey(prev, -1))}
               onNext={() => setSelectedMonth((prev) => shiftMonthKey(prev, 1))}
-            />
+            >
+              <DatePicker
+                mode="month"
+                value={dateOnlyToLocalDate(`${selectedMonth}-01`)}
+                onChange={(date) => {
+                  const key = dateToDateOnly(date).slice(0, 7);
+                  if (key) setSelectedMonth(key);
+                }}
+                ariaLabel="Select month"
+                className="h-9 min-w-[152px] justify-center border-0 bg-transparent px-2 text-on-surface hover:bg-surface-hover focus-visible:outline-offset-[-2px]"
+              />
+            </PeriodNavigator>
           </div>
         }
       />
@@ -185,13 +197,7 @@ export function BudgetsPage() {
 
           <EmptyState
             title="Category allocations appear after setting a monthly limit"
-            description="Once you choose a monthly spending limit, you can divide it across expense categories."
-            action={
-              <Button type="button" onClick={() => setMonthlyDialogOpen(true)}>
-                <Plus className="size-4" aria-hidden="true" />
-                Set monthly budget
-              </Button>
-            }
+            description="Once you choose a monthly spending limit above, you can divide it across expense categories."
           />
         </div>
       ) : (
@@ -280,6 +286,7 @@ export function BudgetsPage() {
                 action={
                   <Button
                     type="button"
+                    variant="secondary"
                     onClick={() => {
                       setEditingAllocation(null);
                       setCategoryDialogOpen(true);
