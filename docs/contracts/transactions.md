@@ -311,4 +311,5 @@ On any successful create, update, or delete mutation, the Transactions module in
 ```
 
 - The Transactions module does **not** create notification records or evaluate alert thresholds.
-- Integration pending Dev-B mounting `createTransactionsRouters` in `server/src/routes/index.js` and supplying `recalculateForFinancialChange` when Notifications is ready.
+- Routes are mounted in `server/src/routes/index.js` (`fe688a2`) using the shared `requireSession` middleware.
+- Pending Dev-B dependency: supply `recalculateForFinancialChange` as `onExpenseChange` when the Notifications module is implemented.

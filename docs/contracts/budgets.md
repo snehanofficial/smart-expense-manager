@@ -61,6 +61,8 @@ apiV1Router.use(
 );
 ```
 
+Status: Mounted in `server/src/routes/index.js` (`fe688a2`) using the shared `requireSession` middleware. Pending Dev-B dependency: pass `recalculateForFinancialChange` once Notifications is implemented.
+
 ---
 
 ## 4. HTTP Endpoints (`/api/v1/budgets`)
