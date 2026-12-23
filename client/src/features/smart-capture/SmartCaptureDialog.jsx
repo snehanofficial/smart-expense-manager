@@ -9,6 +9,7 @@ import {
 } from '@smart-expense-manager/contracts';
 import { AmountInput } from '@/components/common/AmountInput';
 import { DatePicker } from '@/components/common/DatePicker';
+import { FileDropzone } from '@/components/common/FileDropzone';
 import { InlineAlert } from '@/components/common/InlineAlert';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { Button } from '@/components/ui/button';
@@ -83,12 +84,15 @@ export function SmartCaptureDialog({
   const [isSavingNlp, setIsSavingNlp] = useState(false);
 
   // --- CSV State ---
+  const [csvFile, setCsvFile] = useState(null);
   const [csvFileName, setCsvFileName] = useState('');
+  const [csvFileSize, setCsvFileSize] = useState(null);
   const [csvHeaders, setCsvHeaders] = useState([]);
   const [csvRawRows, setCsvRawRows] = useState([]);
   const [csvMapping, setCsvMapping] = useState({ date: '', description: '', amount: '', debit: '', credit: '' });
   const [csvPreviewRows, setCsvPreviewRows] = useState([]);
   const [csvError, setCsvError] = useState(null);
+  const [csvProgress, setCsvProgress] = useState(0);
   const [isParsingCsv, setIsParsingCsv] = useState(false);
   const [isCommittingCsv, setIsCommittingCsv] = useState(false);
 
@@ -162,30 +166,47 @@ export function SmartCaptureDialog({
     }
   }
 
-  async function handleCsvFileChange(event) {
-    const file = event.target.files?.[0];
+  async function handleCsvFileSelected(file) {
     if (!file) return;
     setCsvError(null);
     setCsvPreviewRows([]);
+    setCsvHeaders([]);
+    setCsvRawRows([]);
+    setCsvFile(file);
+    setCsvFileName(file.name);
+    setCsvFileSize(file.size);
 
     if (file.size > MAX_FILE_BYTES) {
-      setCsvError('CSV file exceeds the 10 MB limit.');
+      setCsvError('CSV file exceeds the 10 MB limit. Nothing was imported.');
       return;
     }
 
     setIsParsingCsv(true);
+    setCsvProgress(35);
     try {
       const text = await file.text();
+      setCsvProgress(65);
       const parsed = await parseCsvInWorker(text);
-      setCsvFileName(file.name);
+      setCsvProgress(100);
       setCsvHeaders(parsed.headers);
       setCsvRawRows(parsed.rows);
       setCsvMapping(autoDetectColumns(parsed.headers));
     } catch (err) {
-      setCsvError(err?.message || 'Unable to parse CSV file.');
+      setCsvError(err?.message || 'Unable to parse CSV file. Check the format and try again.');
     } finally {
       setIsParsingCsv(false);
     }
+  }
+
+  function handleRemoveCsv() {
+    setCsvFile(null);
+    setCsvFileName('');
+    setCsvFileSize(null);
+    setCsvHeaders([]);
+    setCsvRawRows([]);
+    setCsvPreviewRows([]);
+    setCsvError(null);
+    setCsvProgress(0);
   }
 
   async function handleBuildCsvPreview() {
@@ -321,26 +342,40 @@ export function SmartCaptureDialog({
     }
   }
 
-  function handleReceiptFileChange(event) {
-    const file = event.target.files?.[0];
+  function handleReceiptFileSelected(file) {
     if (!file) return;
     setReceiptError(null);
     setReceiptNotice(null);
+    setReceiptParsed(null);
+    setReceiptFile(file);
+    setReceiptFileName(file.name);
     if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
+      if (receiptPreviewUrl) URL.revokeObjectURL(receiptPreviewUrl);
+      setReceiptPreviewUrl(null);
       setReceiptError('Only PNG, JPEG, or WebP receipt images are supported.');
       return;
     }
     if (file.size > MAX_FILE_BYTES) {
+      if (receiptPreviewUrl) URL.revokeObjectURL(receiptPreviewUrl);
+      setReceiptPreviewUrl(null);
       setReceiptError('Receipt image exceeds the 10 MB limit.');
       return;
     }
-    setReceiptFile(file);
-    setReceiptFileName(file.name);
+    if (receiptPreviewUrl) URL.revokeObjectURL(receiptPreviewUrl);
     const url = URL.createObjectURL(file);
     setReceiptPreviewUrl(url);
     setReceiptNotice(
       'Local image preview loaded. Click "Run local OCR" to extract text in your browser without uploading the image, or paste text manually below.'
     );
+  }
+
+  function handleRemoveReceipt() {
+    if (receiptPreviewUrl) URL.revokeObjectURL(receiptPreviewUrl);
+    setReceiptPreviewUrl(null);
+    setReceiptFile(null);
+    setReceiptFileName('');
+    setReceiptError(null);
+    setReceiptNotice(null);
   }
 
   async function handleRunLocalOcr() {
@@ -460,6 +495,33 @@ export function SmartCaptureDialog({
     invalid: csvPreviewRows.filter((r) => !r.isValid).length,
     ready: csvPreviewRows.filter((r) => r.include && r.isValid).length,
   };
+
+  const csvHasIssues = csvSummary.invalid > 0 || csvSummary.duplicates > 0;
+  const csvDropzoneState = isParsingCsv || isCommittingCsv
+    ? 'progress'
+    : csvError
+      ? 'failed'
+      : csvHasIssues
+        ? 'issues'
+        : csvFileName
+          ? 'uploaded'
+          : 'empty';
+  const csvIssueMessage = csvHasIssues
+    ? `${csvSummary.invalid} invalid row${csvSummary.invalid === 1 ? '' : 's'} and ${csvSummary.duplicates} possible duplicate${csvSummary.duplicates === 1 ? '' : 's'} detected. Review the table below before importing.`
+    : undefined;
+
+  const receiptDropzoneState = isRunningOcr
+    ? 'progress'
+    : receiptError
+      ? 'failed'
+      : receiptParsed?.requiresReview
+        ? 'issues'
+        : receiptFileName
+          ? 'uploaded'
+          : 'empty';
+  const receiptIssueMessage = receiptParsed?.requiresReview
+    ? 'Some receipt fields need review before saving. Verify merchant, total amount, date, and category below.'
+    : undefined;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -592,22 +654,26 @@ export function SmartCaptureDialog({
           </TabsContent>
 
           <TabsContent value="csv" className="flex flex-col gap-4">
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="csv-file">Upload bank statement CSV</Label>
-              <Input
-                id="csv-file"
-                type="file"
-                accept=".csv,text/csv"
-                onChange={handleCsvFileChange}
-              />
-              {isParsingCsv ? (
-                <span className="type-body-sm text-on-surface-muted">
-                  Parsing CSV in background worker…
-                </span>
-              ) : null}
-            </div>
-
-            {csvError ? <InlineAlert variant="error" message={csvError} /> : null}
+            <FileDropzone
+              id="csv-file"
+              label="Upload bank statement CSV"
+              accept=".csv,text/csv"
+              formatsHint="CSV bank or card statements"
+              maxSizeBytes={MAX_FILE_BYTES}
+              state={csvDropzoneState}
+              file={csvFile}
+              fileName={csvFileName}
+              fileSize={csvFileSize}
+              progress={isCommittingCsv ? 75 : csvProgress}
+              progressLabel={
+                isCommittingCsv ? 'Importing selected transactions…' : 'Parsing CSV in background worker…'
+              }
+              issueMessage={csvIssueMessage}
+              errorMessage={csvError}
+              onFileSelect={handleCsvFileSelected}
+              onRemove={handleRemoveCsv}
+              onRetry={csvFile ? () => handleCsvFileSelected(csvFile) : undefined}
+            />
 
             {csvHeaders.length > 0 ? (
               <div className="flex flex-col gap-3 rounded-sm border border-border-subtle bg-surface-sunken p-4">
@@ -738,66 +804,36 @@ export function SmartCaptureDialog({
           </TabsContent>
 
           <TabsContent value="receipt" className="flex flex-col gap-4">
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="receipt-file">Select receipt image (local preview only)</Label>
-              <Input
-                id="receipt-file"
-                type="file"
-                accept="image/png,image/jpeg,image/webp"
-                onChange={handleReceiptFileChange}
-              />
-            </div>
+            <FileDropzone
+              id="receipt-file"
+              label="Select receipt image (processed locally)"
+              accept="image/png,image/jpeg,image/webp"
+              formatsHint="PNG, JPEG, or WebP images"
+              maxSizeBytes={MAX_FILE_BYTES}
+              state={receiptDropzoneState}
+              file={receiptFile}
+              fileName={receiptFileName}
+              previewUrl={receiptPreviewUrl}
+              previewAlt="Local receipt preview"
+              progress={ocrProgress?.progress ?? 0}
+              progressLabel={ocrProgress?.status || 'Running local OCR…'}
+              issueMessage={receiptIssueMessage}
+              errorMessage={receiptError}
+              onFileSelect={handleReceiptFileSelected}
+              onRemove={handleRemoveReceipt}
+              onCancel={isRunningOcr ? handleCancelOcr : undefined}
+              onRetry={receiptFile && !isRunningOcr ? handleRunLocalOcr : undefined}
+              actions={
+                receiptPreviewUrl && !isRunningOcr ? (
+                  <Button type="button" size="sm" onClick={handleRunLocalOcr}>
+                    Run local OCR
+                  </Button>
+                ) : null
+              }
+            />
 
-            {receiptNotice ? <InlineAlert variant="info" message={receiptNotice} /> : null}
-            {receiptError ? <InlineAlert variant="error" message={receiptError} /> : null}
-
-            {receiptPreviewUrl ? (
-              <div className="flex items-center gap-3 rounded-sm border border-border-subtle bg-surface-sunken p-3">
-                <img
-                  src={receiptPreviewUrl}
-                  alt="Local receipt preview"
-                  width={96}
-                  height={96}
-                  className="size-24 shrink-0 rounded-sm object-cover"
-                />
-                <div className="flex flex-col gap-2">
-                  <span className="type-label-md text-on-surface">{receiptFileName}</span>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Button
-                      type="button"
-                      size="sm"
-                      disabled={isRunningOcr}
-                      onClick={handleRunLocalOcr}
-                    >
-                      {isRunningOcr ? 'Running local OCR…' : 'Run local OCR'}
-                    </Button>
-                    {isRunningOcr ? (
-                      <Button type="button" size="sm" variant="outline" onClick={handleCancelOcr}>
-                        Cancel
-                      </Button>
-                    ) : null}
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      disabled={isRunningOcr}
-                      onClick={() => {
-                        URL.revokeObjectURL(receiptPreviewUrl);
-                        setReceiptPreviewUrl(null);
-                        setReceiptFile(null);
-                        setReceiptFileName('');
-                      }}
-                    >
-                      Remove image
-                    </Button>
-                  </div>
-                  {isRunningOcr && ocrProgress ? (
-                    <span className="type-body-sm tabular-nums text-on-surface-muted">
-                      {ocrProgress.status} ({ocrProgress.progress}%)
-                    </span>
-                  ) : null}
-                </div>
-              </div>
+            {receiptNotice && !receiptError ? (
+              <InlineAlert variant="info" message={receiptNotice} />
             ) : null}
 
             <div className="flex flex-col gap-2">
